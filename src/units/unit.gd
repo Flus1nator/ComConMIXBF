@@ -22,6 +22,9 @@ var wants_jump: bool = false
 
 @onready var health: HealthComponent = $HealthComponent
 @onready var head: Marker3D = $Head
+## KI-Steuerung (optional). Ist beim Start aktiv; der ModeManager tauscht sie beim
+## Übernehmen gegen die Spielersteuerung (AP 1.10).
+@onready var ai_controller: UnitController = get_node_or_null("AIController")
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 
@@ -33,6 +36,9 @@ func _ready() -> void:
 	health.died.connect(_on_died)
 	add_to_group("units")
 	add_to_group("team_%d" % team)
+	_apply_team_color()
+	if ai_controller != null:
+		ai_controller.activate(self)
 
 
 func _physics_process(delta: float) -> void:
@@ -94,7 +100,18 @@ func _apply_look(delta: float) -> void:
 	rotation.y = rotate_toward(rotation.y, target_yaw, max_step)
 
 
+func _apply_team_color() -> void:
+	var body := get_node_or_null("Body") as MeshInstance3D
+	if body == null:
+		return
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Teams.color_of(team)
+	body.material_override = material
+
+
 func _on_died() -> void:
+	if ai_controller != null and ai_controller.is_active():
+		ai_controller.deactivate()
 	clear_intents()
 	unit_died.emit(self)
 	if has_node("/root/GameEvents"):

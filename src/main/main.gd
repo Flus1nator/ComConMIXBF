@@ -1,21 +1,53 @@
 extends Node3D
-## Einstiegsszene: Testkarte mit Kommandokamera.
+## Einstiegsszene: Testkarte, Kommandokamera, Startaufstellung.
 ## Wird in Phase 1 schrittweise erweitert (siehe docs/ROADMAP.md).
 
-## Platzhalter-Ziel für "possess", bis es Auswahl (AP 1.7) und Soldaten (AP 1.6) gibt.
-@onready var _dummy_unit: Node3D = $DummyUnit
+const SoldierScene := preload("res://src/units/soldier/soldier.tscn")
+
+## Soldaten pro Team zu Spielbeginn.
+@export var soldiers_per_team: int = 5
+
+@onready var _map: TestMap = $TestMap
+@onready var _units: Node3D = $Units
 @onready var _mode_label: Label = $Hud/ModeLabel
 
 
 func _ready() -> void:
 	print("[Main] Testkarte geladen (Godot %s)" % Engine.get_version_info().string)
+	_spawn_team(Teams.Team.BLUE)
+	_spawn_team(Teams.Team.RED)
 	ModeManager.possess_requested.connect(_on_possess_requested)
 	ModeManager.mode_changed.connect(_on_mode_changed)
 	_update_mode_label(ModeManager.mode)
 
 
+## Alle lebenden Einheiten eines Teams in dieser Partie.
+func get_team_units(team: Teams.Team) -> Array[Unit]:
+	var result: Array[Unit] = []
+	for child in _units.get_children():
+		var unit := child as Unit
+		if unit != null and unit.team == team and not unit.is_queued_for_deletion():
+			result.append(unit)
+	return result
+
+
+func _spawn_team(team: Teams.Team) -> void:
+	var points := _map.get_spawn_points(team)
+	var facing := Vector3.FORWARD if team == Teams.Team.BLUE else Vector3.BACK
+	for i in mini(soldiers_per_team, points.size()):
+		var soldier: Unit = SoldierScene.instantiate()
+		soldier.team = team
+		soldier.name = "%s_Soldier%d" % [Teams.name_of(team), i + 1]
+		_units.add_child(soldier)
+		soldier.global_position = points[i] + Vector3.UP * 0.1
+		soldier.look_at(soldier.global_position + facing, Vector3.UP)
+
+
+## Übergangslösung bis zur Auswahl (AP 1.7): übernimmt den ersten blauen Soldaten.
 func _on_possess_requested() -> void:
-	ModeManager.possess(_dummy_unit)
+	var blue := get_team_units(Teams.PLAYER_TEAM)
+	if not blue.is_empty():
+		ModeManager.possess(blue[0])
 
 
 func _on_mode_changed(new_mode: int, _old_mode: int) -> void:

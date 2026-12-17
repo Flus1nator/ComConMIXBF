@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://src/data/unit_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Soldat"
+max_health = 100.0
+move_speed = 5.0
+sprint_multiplier = 1.6
+acceleration = 40.0
+jump_velocity = 4.5
+turn_speed = 540.0
