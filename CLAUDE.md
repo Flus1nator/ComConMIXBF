@@ -102,8 +102,10 @@ einer Sache liegen nebeneinander.
 ## Versionen, Releases und Updates
 
 - Die Spielversion steht in `project.godot` unter `application/config/version` (SemVer, z. B. `0.1.0-alpha.2`).
-- Ein Release entsteht durch Tag-Push `v<version>` auf `main`; `.github/workflows/release.yml` baut Windows/Linux,
-  legt den Release an (Vorabversion, wenn der Tag ein `-` enthält) und nimmt `docs/releases/<tag>.md` als Notizen.
+- **Ein Release entsteht durch Merge nach `main`:** Version in `project.godot` erhöhen und
+  `docs/releases/v<version>.md` anlegen. `.github/workflows/release.yml` sieht beim Push auf `main` die neue
+  Version ohne Tag, baut Windows/Linux, legt Tag und Release an (Vorabversion, wenn die Version ein `-` enthält)
+  und hängt die Downloads an. Ohne Notizdatei oder bei schon vorhandenem Tag passiert nichts.
 - **Vor jedem Release** die Version in `project.godot` auf genau den Tag (ohne `v`) setzen, sonst bietet der
   Updater dieselbe Version immer wieder an.
 - `UpdateService` (Autoload, `src/update/`) prüft nur im exportierten Spiel die GitHub-Releases-API. Fehler dürfen
