@@ -31,7 +31,7 @@ Reihenfolge = empfohlene Bearbeitungsreihenfolge. **Definition of Done** für je
   - GitHub-Actions-Workflow: Godot 4.8 headless laden, Import, Rauchtest, GUT
   - *Abnahme:* `tools/check.sh` lokal grün, CI-Lauf auf dem PR grün
 
-- [ ] **AP 1.2 – Eingabeaktionen und Modus-Verwaltung**
+- [x] **AP 1.2 – Eingabeaktionen und Modus-Verwaltung**
   - Input-Aktionen in `project.godot`: `cam_pan_*`, `cam_zoom_in/out`, `cam_rotate_*`, `cmd_select`,
     `cmd_order`, `cmd_add_to_selection`, `possess`, `release`, `next_unit`, `prev_unit`,
     `move_*`, `jump`, `sprint`, `fire`, `aim`, `reload`
