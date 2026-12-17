@@ -10,6 +10,7 @@ var _other_unit: Node3D
 
 func before_each() -> void:
 	_manager = ModeManagerScript.new()
+	_manager.transition_duration = 0.0
 	_unit = Node3D.new()
 	_other_unit = Node3D.new()
 	add_child_autofree(_manager)

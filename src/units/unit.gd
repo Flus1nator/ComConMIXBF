@@ -19,6 +19,10 @@ var move_direction: Vector3 = Vector3.ZERO
 var look_direction: Vector3 = Vector3.ZERO
 var wants_sprint: bool = false
 var wants_jump: bool = false
+## true = Blickrichtung sofort übernehmen (Maus), false = mit turn_speed drehen (KI).
+var snap_look: bool = false
+## Neigung des Kopfes in Bogenmaß (Zielen nach oben/unten).
+var aim_pitch: float = 0.0
 
 ## Von der Auswahl in der Kommandoansicht gesetzt (nur Darstellung).
 var is_selected: bool = false
@@ -74,6 +78,8 @@ func clear_intents() -> void:
 	look_direction = Vector3.ZERO
 	wants_sprint = false
 	wants_jump = false
+	snap_look = false
+	aim_pitch = 0.0
 
 
 ## Schaden über die HealthComponent (Kurzform für Waffen).
@@ -97,16 +103,25 @@ func set_selected(value: bool) -> void:
 		ring.visible = value
 
 
+## Kamera für die Ego-Perspektive (oder null).
+func get_first_person_camera() -> Camera3D:
+	return get_node_or_null("Head/FirstPersonCamera") as Camera3D
+
+
 ## Weltposition der Augen (Kamera im Direktmodus, Sichtprüfung der KI).
 func get_eye_position() -> Vector3:
 	return head.global_position
 
 
 func _apply_look(delta: float) -> void:
+	head.rotation.x = aim_pitch
 	var flat := Vector3(look_direction.x, 0.0, look_direction.z)
 	if flat.length_squared() < 0.0001:
 		return
 	var target_yaw := atan2(-flat.x, -flat.z)
+	if snap_look:
+		rotation.y = target_yaw
+		return
 	var max_step := deg_to_rad(data.turn_speed) * delta
 	rotation.y = rotate_toward(rotation.y, target_yaw, max_step)
 

@@ -31,7 +31,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton and event.is_action("cmd_select"):
 		var mouse := event as InputEventMouseButton
-		if mouse.pressed:
+		if mouse.pressed and mouse.double_click:
+			_pressing = false
+			_try_possess_at(mouse.position)
+		elif mouse.pressed:
 			_pressing = true
 			_press_position = mouse.position
 		elif _pressing:
@@ -87,6 +90,18 @@ func pick_unit(screen_position: Vector2, camera: Camera3D) -> Unit:
 	if hit.is_empty():
 		return null
 	return hit["collider"] as Unit
+
+
+## Doppelklick auf eine eigene Einheit: auswählen und direkt übernehmen.
+func _try_possess_at(screen_position: Vector2) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var unit := pick_unit(screen_position, camera)
+	if unit != null and _is_selectable(unit):
+		select_units([unit])
+		if has_node("/root/ModeManager"):
+			ModeManager.possess(unit)
 
 
 func _finish_selection(start: Vector2, end: Vector2) -> void:

@@ -73,13 +73,13 @@ Reihenfolge = empfohlene Bearbeitungsreihenfolge. **Definition of Done** für je
 
 ### Block C – Direkte Steuerung (Kernfeature)
 
-- [ ] **AP 1.9 – Spieler-Controller Infanterie**
+- [x] **AP 1.9 – Spieler-Controller Infanterie**
   - `PlayerController`: Ego-Perspektive, WASD, Maus-Umsehen, Springen, Sprinten
   - Nutzt dieselben Intents wie der `AIController` (Architekturregel 4)
   - Zum Testen: Debug-Taste übernimmt fest einen Soldaten
   - *Abnahme:* Steuerung fühlt sich wie ein Shooter an, keine Kollisionsfehler
 
-- [ ] **AP 1.10 – Übernehmen und Zurückwechseln** 🎯 *Meilenstein „Kernmechanik“*
+- [x] **AP 1.10 – Übernehmen und Zurückwechseln** 🎯 *Meilenstein „Kernmechanik“*
   - In der Kommandoansicht: ausgewählte Einheit mit `possess` (z. B. F) oder Doppelklick übernehmen
   - `ModeManager.possess(unit)`: KI-Controller aus, Spieler-Controller an, weicher Kameraflug in die Einheit, Maus einfangen
   - `release` (z. B. Tab): zurück in die Kommandoansicht, KI übernimmt wieder, Kamera zentriert auf die Einheit
