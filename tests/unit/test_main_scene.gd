@@ -28,8 +28,17 @@ func test_teams_start_in_their_zones() -> void:
 		assert_lt(unit.global_position.z, -60.0, "Roter Soldat nicht in der nördlichen Startzone")
 
 
-func test_possess_request_takes_first_blue_soldier() -> void:
+func test_possess_without_selection_does_nothing() -> void:
+	_main.selection.clear_selection()
 	ModeManager.possess_requested.emit()
+	assert_true(ModeManager.is_command_mode())
+
+
+func test_possess_request_takes_selected_soldier() -> void:
+	var blue: Array = _main.get_team_units(Teams.Team.BLUE)
+	_main.selection.select_units([blue[2]])
+	ModeManager.possess_requested.emit()
+	assert_eq(ModeManager.possessed_unit, blue[2])
 	assert_true(ModeManager.is_direct_mode())
 	assert_eq((ModeManager.possessed_unit as Unit).team, Teams.Team.BLUE)
 	ModeManager.release()
