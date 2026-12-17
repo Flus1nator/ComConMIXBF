@@ -25,6 +25,8 @@ Unter [Releases](https://github.com/Flus1nator/ComConMIXBF/releases) liegt für 
 (`ComConMIXBF.exe` entpacken und starten) und ein Linux-Archiv. Die Builds erzeugt der Workflow
 `.github/workflows/release.yml` automatisch, sobald ein Release veröffentlicht wird.
 
+Ab Version 0.1.0-alpha.2 prüft das Spiel beim Start selbst auf neue Versionen und kann sich mit einem Klick aktualisieren.
+
 ## Steuerung (Stand Phase 1, frei belegbar unter Projekt → Projekteinstellungen → Eingabe)
 
 | Kommandoansicht | | Direktmodus | |

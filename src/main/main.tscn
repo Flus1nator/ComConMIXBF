@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://src/camera/command_camera.tscn" id="3_cam"]
 [ext_resource type="Script" path="res://src/selection/selection_manager.gd" id="4_sel"]
 [ext_resource type="Script" path="res://src/commands/command_orders.gd" id="5_orders"]
+[ext_resource type="Script" path="res://src/ui/update_banner.gd" id="6_update"]
 
 [sub_resource type="Environment" id="Environment_sky"]
 background_mode = 1
@@ -45,3 +46,6 @@ offset_top = 12.0
 offset_right = 600.0
 offset_bottom = 40.0
 text = "Modus: Kommando"
+
+[node name="UpdateBanner" type="PanelContainer" parent="Hud"]
+script = ExtResource("6_update")

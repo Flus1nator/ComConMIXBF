@@ -99,6 +99,17 @@ einer Sache liegen nebeneinander.
   nie über feste Tasten im Code.
 - Platzhaltergrafik (CSG, Primitive) ist ausdrücklich erwünscht, bis die Mechanik steht.
 
+## Versionen, Releases und Updates
+
+- Die Spielversion steht in `project.godot` unter `application/config/version` (SemVer, z. B. `0.1.0-alpha.2`).
+- Ein Release entsteht durch Tag-Push `v<version>` auf `main`; `.github/workflows/release.yml` baut Windows/Linux,
+  legt den Release an (Vorabversion, wenn der Tag ein `-` enthält) und nimmt `docs/releases/<tag>.md` als Notizen.
+- **Vor jedem Release** die Version in `project.godot` auf genau den Tag (ohne `v`) setzen, sonst bietet der
+  Updater dieselbe Version immer wieder an.
+- `UpdateService` (Autoload, `src/update/`) prüft nur im exportierten Spiel die GitHub-Releases-API. Fehler dürfen
+  den Start nie blockieren. Der Dateitausch läuft über ein Hilfsskript (`UpdateScript`) nach dem Beenden.
+- Die Dateinamen der Downloads (`ComConMIXBF-<tag>-windows.zip`, `-linux.tar.gz`) sind Teil der Update-Schnittstelle.
+
 ## Arbeitsweise mit Claude
 
 - **Ein Arbeitspaket (AP) = ein Branch = ein Pull Request.** Die APs stehen in `docs/ROADMAP.md`.
