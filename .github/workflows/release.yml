@@ -1,7 +1,12 @@
 name: Release
 
-# Baut Windows- und Linux-Versionen und hängt sie an einen veröffentlichten GitHub-Release.
+# Baut Windows- und Linux-Versionen und hängt sie an einen GitHub-Release.
+# Auslöser: Tag v* pushen, Workflow manuell mit Tag starten, oder Release veröffentlichen.
+# Gibt es den Release noch nicht, legt der Workflow ihn an; die Release-Notes kommen
+# aus docs/releases/<tag>.md (falls vorhanden). Tags mit "-" werden Vorabversionen.
 on:
+  push:
+    tags: ["v*"]
   release:
     types: [published]
   # Probelauf ohne Upload, wenn sich der Export ändert.
@@ -26,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      TAG: ${{ github.event.release.tag_name || inputs.tag || 'probe' }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag || (github.ref_type == 'tag' && github.ref_name) || 'probe' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -81,6 +86,19 @@ jobs:
           cp README.md build/windows/ && cp README.md build/linux/
           (cd build/windows && zip -q -r "../ComConMIXBF-${TAG}-windows.zip" .)
           (cd build/linux && chmod +x ComConMIXBF.x86_64 && tar -czf "../ComConMIXBF-${TAG}-linux.tar.gz" .)
+
+      - name: Release anlegen (falls noch nicht vorhanden)
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            NOTES="docs/releases/${TAG}.md"
+            ARGS=(--title "$TAG – Testversion" --verify-tag)
+            if [ -f "$NOTES" ]; then ARGS+=(--notes-file "$NOTES"); else ARGS+=(--generate-notes); fi
+            if [[ "$TAG" == *-* ]]; then ARGS+=(--prerelease); fi
+            gh release create "$TAG" "${ARGS[@]}"
+          fi
 
       - name: An den Release hängen
         if: github.event_name != 'pull_request'
