@@ -66,7 +66,7 @@ Reihenfolge = empfohlene Bearbeitungsreihenfolge. **Definition of Done** für je
   - Nur eigene Einheiten auswählbar; `SelectionManager`
   - *Abnahme:* GUT-Test für Rechteck-Auswahl (Bildschirm → Einheiten); manuell: Auswahl sichtbar
 
-- [ ] **AP 1.8 – Bewegungsbefehle**
+- [x] **AP 1.8 – Bewegungsbefehle**
   - Rechtsklick auf Boden = Bewegungsbefehl an Auswahl; Formation mit Abständen; Zielmarker
   - `AIController` führt Befehl über `NavigationAgent3D` aus (Intents: `move_direction`)
   - *Abnahme:* GUT-Test für Formationsversatz; manuell: Trupp läuft um Hindernisse herum

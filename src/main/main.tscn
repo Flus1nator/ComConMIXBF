@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://src/maps/test_map/test_map.tscn" id="2_map"]
 [ext_resource type="PackedScene" path="res://src/camera/command_camera.tscn" id="3_cam"]
 [ext_resource type="Script" path="res://src/selection/selection_manager.gd" id="4_sel"]
+[ext_resource type="Script" path="res://src/commands/command_orders.gd" id="5_orders"]
 
 [sub_resource type="Environment" id="Environment_sky"]
 background_mode = 1
@@ -31,6 +32,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 72)
 
 [node name="SelectionManager" type="Node" parent="."]
 script = ExtResource("4_sel")
+
+[node name="CommandOrders" type="Node" parent="." node_paths=PackedStringArray("selection")]
+script = ExtResource("5_orders")
+selection = NodePath("../SelectionManager")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 

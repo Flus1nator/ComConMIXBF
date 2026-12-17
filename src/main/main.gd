@@ -10,6 +10,7 @@ const SoldierScene := preload("res://src/units/soldier/soldier.tscn")
 @onready var _map: TestMap = $TestMap
 @onready var _units: Node3D = $Units
 @onready var selection: SelectionManager = $SelectionManager
+@onready var orders: CommandOrders = $CommandOrders
 @onready var _mode_label: Label = $Hud/ModeLabel
 
 
@@ -58,5 +59,5 @@ func _on_mode_changed(new_mode: int, _old_mode: int) -> void:
 
 
 func _update_mode_label(mode: int) -> void:
-	var hint := "Klicken: auswählen · F: Übernehmen" if mode == ModeManager.Mode.COMMAND else "Tab: Kommandoansicht"
+	var hint := "Linksklick: auswählen · Rechtsklick: bewegen · F: Übernehmen" if mode == ModeManager.Mode.COMMAND else "Tab: Kommandoansicht"
 	_mode_label.text = "Modus: %s   (%s)" % [ModeManager.mode_name(mode), hint]
