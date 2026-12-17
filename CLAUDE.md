@@ -1,0 +1,108 @@
+# CLAUDE.md – Arbeitsregeln für ComConMIXBF
+
+Dieses Dokument ist die verbindliche Arbeitsgrundlage für Claude (und Menschen) in diesem Repo.
+Bei Widerspruch zu älteren Notizen gilt diese Datei. Änderungen an Architekturregeln immer hier nachziehen.
+
+## Projekt in einem Satz
+
+Einzelspieler-Strategiespiel gegen KI: Man führt Truppen aus der Kommandoansicht (RTS, Vogelperspektive)
+und kann jederzeit in eine eigene Einheit springen und sie selbst steuern (Ego-Perspektive), danach zurück
+in die Kommandoansicht oder direkt in die nächste Einheit wechseln.
+
+## Technik
+
+- **Engine:** Godot 4.8 (stable), Renderer *Forward+*
+- **Sprache:** GDScript mit **statischer Typisierung** überall (`var x: int`, `func f() -> void`)
+- **Tests:** GUT (Godot Unit Test) für Logik, eigener Headless-Rauchtest für Szenen
+- **Plattform:** Windows/Linux-Desktop; Mehrspieler ist ausdrücklich **später** (Phase 4+)
+
+## Befehle
+
+`godot` steht für die Godot-4.8-Binärdatei (unter Windows z. B. `Godot_v4.8-stable_win64_console.exe`;
+für Terminal-Ausgaben immer die `_console`-Variante verwenden).
+
+| Zweck | Befehl |
+|---|---|
+| Editor öffnen | `godot --editor --path .` |
+| Spiel starten | `godot --path .` |
+| Import (nötig nach frischem Checkout, vor Headless-Läufen) | `godot --headless --path . --import` |
+| Rauchtest Hauptszene | `godot --headless --path . -s res://tests/smoke/smoke_main_scene.gd` |
+| GUT-Tests (ab AP 1.1) | `godot --headless --path . -s res://addons/gut/gut_cmdln.gd -gdir=res://tests/unit -ginclude_subdirs -gexit` |
+| Alles zusammen | `GODOT=/pfad/zu/godot tools/check.sh` |
+
+Exit-Code 0 = grün. Vor jedem Pull Request muss `tools/check.sh` grün sein (sofern Godot verfügbar ist).
+Ist in der Arbeitsumgebung kein Godot verfügbar, das im PR klar sagen und manuelle Prüfschritte angeben.
+
+## Ordnerstruktur
+
+```
+project.godot
+src/
+  main/          Einstiegsszene (Testkarte), Spielstart
+  core/          Autoloads: GameState, ModeManager, GameEvents
+  camera/        CommandCamera (RTS), Kamera-Übergänge
+  controllers/   UnitController (Basis), AIController, PlayerController
+  units/         Unit-Basis + je Einheitentyp ein Unterordner (soldier/, tank/, …)
+  components/    Wiederverwendbare Bausteine: Health, Weapon, Selectable, …
+  weapons/       Waffenszenen und -logik
+  ui/            HUD, Kommando-UI, Debug-Overlay
+  data/          Ressourcen (.tres): UnitData, WeaponData, …
+assets/          Modelle, Texturen, Sounds (mit Herkunft/Lizenz in assets/CREDITS.md)
+addons/          Drittanbieter (z. B. addons/gut)
+tests/
+  smoke/         Headless-Rauchtests (SceneTree-Skripte, ohne GUT)
+  unit/          GUT-Tests, Dateien heißen test_*.gd
+docs/            ROADMAP.md und weitere Planung
+tools/           Hilfsskripte (check.sh, …)
+```
+
+Ordner werden erst angelegt, wenn ein Arbeitspaket sie braucht. Szene (`.tscn`) und Skript (`.gd`)
+einer Sache liegen nebeneinander.
+
+## Architekturregeln (wichtig)
+
+1. **Einheit ≠ Steuerung.** Eine Einheit (`Unit`, später `CharacterBody3D`/`VehicleBody3D`) enthält
+   Körper, Komponenten und Fähigkeiten, aber **keinen** Eingabe- und **keinen** KI-Code.
+2. **Genau ein aktiver Controller pro Einheit.** Jede Einheit hat einen `AIController` und kann
+   vorübergehend einen `PlayerController` bekommen. Beide erben von `UnitController`
+   (`src/controllers/unit_controller.gd`).
+3. **Übernehmen = Controller tauschen + Kamera umschalten.** Nur der `ModeManager` darf das tun:
+   `possess(unit)` deaktiviert den KI-Controller, aktiviert den Spieler-Controller und schaltet auf die
+   Einheitenkamera; `release()` macht es rückgängig. Stirbt die übernommene Einheit, ruft der
+   ModeManager automatisch `release()` auf.
+4. **Gleiche Schnittstelle für KI und Spieler.** Controller steuern Einheiten nur über Absichten
+   („Intents“): `move_direction`, `look_direction`, `fire()`, `reload()`, `use_ability()`. KI und Spieler
+   haben damit dieselben Möglichkeiten und Grenzen. Das erleichtert auch späteren Mehrspieler.
+5. **Zwei Modi, ein Zustand.** `ModeManager.mode` ist `COMMAND` oder `DIRECT`. UI, Eingabe und Kamera
+   reagieren auf das Signal `mode_changed`, statt den Modus selbst zu prüfen.
+6. **Signale nach oben, Aufrufe nach unten.** Kinder rufen Eltern nicht direkt auf. Globale Ereignisse
+   (Einheit gestorben, Sieg …) laufen sparsam über das Autoload `GameEvents`.
+7. **Daten in Ressourcen.** Werte wie Leben, Tempo, Schaden, Reichweite liegen in `.tres`-Dateien
+   (`UnitData`, `WeaponData`), nicht im Code. Balancing ohne Codeänderung.
+8. **Testbare Logik.** Rechnungen (Auswahlrechteck, Schaden, Kamera-Begrenzung, Zielwahl) gehören in
+   statische Funktionen oder `RefCounted`-Klassen und bekommen GUT-Tests. Szenen bleiben dünn.
+9. **Keine Netzwerkannahmen jetzt, aber keine Sackgassen.** Spielzustand ändert sich nur in der
+   Spiellogik, nie direkt im Eingabe-Code.
+
+## Code-Konventionen
+
+- Offizieller GDScript-Styleguide; Einrückung mit **Tabs**.
+- Bezeichner (Klassen, Funktionen, Variablen, Signale, Input-Aktionen) auf **Englisch**;
+  Kommentare, Doku, Commit-Nachrichten und PR-Texte auf **Deutsch**.
+- Dateien `snake_case.gd`/`.tscn`, Klassen `PascalCase` mit `class_name`, Konstanten `UPPER_SNAKE_CASE`,
+  private Member mit `_`-Präfix.
+- Öffentliche Funktionen bekommen einen `##`-Doc-Kommentar.
+- Keine Warnungen aus dem Editor einchecken (ungenutzte Variablen mit `_` präfixen).
+- Eingaben nur über benannte Input-Aktionen aus `project.godot` (z. B. `cmd_select`, `possess`),
+  nie über feste Tasten im Code.
+- Platzhaltergrafik (CSG, Primitive) ist ausdrücklich erwünscht, bis die Mechanik steht.
+
+## Arbeitsweise mit Claude
+
+- **Ein Arbeitspaket (AP) = ein Branch = ein Pull Request.** Die APs stehen in `docs/ROADMAP.md`.
+- Vor dem Start: AP und Abnahmekriterien lesen; bei Unklarheit die wahrscheinlichste Auslegung
+  wählen und im PR nennen.
+- Im PR: was geändert wurde, **manuelle Prüfschritte** (Claude sieht das gerenderte Spiel nicht),
+  Testergebnis, ggf. offene Punkte. Im AP in `docs/ROADMAP.md` das Kästchen abhaken.
+- Robin spielt jeden Stand an und gibt Rückmeldung; Feedback wird als neue APs oder Fixes erfasst.
+- Neue Architekturentscheidungen hier in CLAUDE.md festhalten.

@@ -1,0 +1,16 @@
+# Godot 4
+.godot/
+/android/
+*.translation
+
+# Exporte
+/build/
+*.exe
+*.pck
+*.x86_64
+
+# Betriebssystem / Editoren
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

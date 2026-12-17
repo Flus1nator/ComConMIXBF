@@ -1,0 +1,9 @@
+# Einheitliche Zeilenenden (Godot erwartet LF)
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ogg binary
+*.wav binary
+*.glb binary
+*.gltf text
+*.blend binary
