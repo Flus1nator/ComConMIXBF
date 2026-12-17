@@ -70,7 +70,8 @@ einer Sache liegen nebeneinander.
 3. **Übernehmen = Controller tauschen + Kamera umschalten.** Nur der `ModeManager` darf das tun:
    `possess(unit)` deaktiviert den KI-Controller, aktiviert den Spieler-Controller und schaltet auf die
    Einheitenkamera; `release()` macht es rückgängig. Stirbt die übernommene Einheit, ruft der
-   ModeManager automatisch `release()` auf.
+   ModeManager automatisch `release()` auf. Es gibt genau einen `PlayerController`; er gehört dem
+   ModeManager und wandert beim Übernehmen zur Einheit. Kameraflüge laufen über `CameraTransition`.
 4. **Gleiche Schnittstelle für KI und Spieler.** Controller steuern Einheiten nur über Absichten
    („Intents“): `move_direction`, `look_direction`, `fire()`, `reload()`, `use_ability()`. KI und Spieler
    haben damit dieselben Möglichkeiten und Grenzen. Das erleichtert auch späteren Mehrspieler.

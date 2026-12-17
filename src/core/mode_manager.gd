@@ -3,8 +3,11 @@ extends Node
 ##
 ## COMMAND = Kommandoansicht (RTS), DIRECT = eine Einheit wird selbst gesteuert.
 ## Nur der ModeManager wechselt den Modus. UI, Kamera und Eingabe reagieren auf
-## das Signal mode_changed. Das Tauschen der Controller (KI <-> Spieler) und die
-## Kamerafahrt kommen in AP 1.10 hinzu.
+## das Signal mode_changed.
+##
+## Übernehmen einer Unit: KI-Controller aus, der eine PlayerController des
+## ModeManagers an, Kameraflug in die Ego-Kamera. Zurückwechseln macht das
+## rückgängig; die KI nimmt ihren laufenden Befehl wieder auf.
 ##
 ## Kein class_name, damit es keinen Namenskonflikt mit dem Autoload gibt. In Tests:
 ## preload("res://src/core/mode_manager.gd").new()
@@ -18,9 +21,22 @@ signal mode_changed(new_mode: Mode, old_mode: Mode)
 signal possess_requested
 ## Die übernommene Einheit hat sich geändert (null = keine).
 signal possessed_unit_changed(unit: Node3D)
+## Die Einheit wurde abgegeben (Kommandokamera fokussiert sie).
+signal unit_released(unit: Node3D)
+
+## Dauer des Kameraflugs in Sekunden (0 = sofort umschalten).
+@export var transition_duration: float = 0.45
 
 var mode: Mode = Mode.COMMAND
 var possessed_unit: Node3D = null
+## Die eine Spielersteuerung, die beim Übernehmen an die Einheit geht.
+var player_controller: PlayerController
+
+
+func _ready() -> void:
+	player_controller = PlayerController.new()
+	player_controller.name = "PlayerController"
+	add_child(player_controller)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -39,24 +55,41 @@ func possess(unit: Node3D) -> bool:
 	if unit == null or not is_instance_valid(unit) or not unit.is_inside_tree():
 		push_warning("ModeManager.possess: ungültige Einheit")
 		return false
+	if unit is Unit and not (unit as Unit).is_alive():
+		push_warning("ModeManager.possess: Einheit ist tot")
+		return false
 	if unit == possessed_unit:
 		return true
 
-	_disconnect_possessed()
+	var from: Variant = _current_camera_transform()
+	_release_control()
 	possessed_unit = unit
 	possessed_unit.tree_exiting.connect(_on_possessed_unit_tree_exiting)
+	if unit is Unit:
+		var u := unit as Unit
+		if u.ai_controller != null and u.ai_controller.is_active():
+			u.ai_controller.deactivate()
+		player_controller.activate(u)
 	possessed_unit_changed.emit(possessed_unit)
 	_set_mode(Mode.DIRECT)
+	_fly_from(from)
 	return true
 
 
 ## Gibt die übernommene Einheit ab und kehrt in die Kommandoansicht zurück.
 func release() -> void:
-	if possessed_unit != null:
-		_disconnect_possessed()
-		possessed_unit = null
-		possessed_unit_changed.emit(null)
+	if possessed_unit == null:
+		_set_mode(Mode.COMMAND)
+		return
+	var from: Variant = _current_camera_transform()
+	var old := possessed_unit
+	_release_control()
+	possessed_unit = null
+	possessed_unit_changed.emit(null)
+	if is_instance_valid(old):
+		unit_released.emit(old)
 	_set_mode(Mode.COMMAND)
+	_fly_from(from)
 
 
 func is_command_mode() -> bool:
@@ -79,6 +112,33 @@ func _set_mode(new_mode: Mode) -> void:
 	mode = new_mode
 	print("[ModeManager] %s -> %s" % [mode_name(old_mode), mode_name(new_mode)])
 	mode_changed.emit(new_mode, old_mode)
+
+
+## Gibt die Steuerung der aktuellen Einheit an ihre KI zurück (ohne Moduswechsel).
+func _release_control() -> void:
+	if possessed_unit == null or not is_instance_valid(possessed_unit):
+		return
+	_disconnect_possessed()
+	if possessed_unit is Unit:
+		var u := possessed_unit as Unit
+		if player_controller.unit == u:
+			player_controller.deactivate()
+		var alive := u.is_alive() and not u.is_queued_for_deletion()
+		if alive and u.ai_controller != null and not u.ai_controller.is_active():
+			u.ai_controller.activate(u)
+
+
+func _current_camera_transform() -> Variant:
+	if not is_inside_tree():
+		return null
+	var camera := get_viewport().get_camera_3d()
+	return null if camera == null else camera.global_transform
+
+
+func _fly_from(from: Variant) -> void:
+	if from == null or transition_duration <= 0.0:
+		return
+	CameraTransition.fly(from, get_viewport().get_camera_3d(), transition_duration)
 
 
 func _disconnect_possessed() -> void:

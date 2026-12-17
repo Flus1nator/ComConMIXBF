@@ -42,6 +42,7 @@ func _ready() -> void:
 	_apply_zoom()
 	if has_node("/root/ModeManager"):
 		ModeManager.mode_changed.connect(_on_mode_changed)
+		ModeManager.unit_released.connect(_on_unit_released)
 		_set_active(ModeManager.is_command_mode())
 
 
@@ -118,4 +119,12 @@ func _set_active(active: bool) -> void:
 
 
 func _on_mode_changed(new_mode: int, _old_mode: int) -> void:
-	_set_active(new_mode == ModeManager.Mode.COMMAND)
+	var active := new_mode == ModeManager.Mode.COMMAND
+	_set_active(active)
+	if active:
+		camera.make_current()
+
+
+## Nach dem Zurückwechseln auf die zuletzt gesteuerte Einheit schauen.
+func _on_unit_released(unit: Node3D) -> void:
+	focus_on(unit.global_position)

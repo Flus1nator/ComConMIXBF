@@ -34,6 +34,10 @@ mesh = SubResource("CapsuleMesh_body")
 [node name="Head" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 
+[node name="FirstPersonCamera" type="Camera3D" parent="Head"]
+near = 0.05
+fov = 75.0
+
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("2_health")
 
