@@ -1,0 +1,17 @@
+class_name UnitData
+extends Resource
+## Werte eines Einheitentyps (Architekturregel 7: Balancing ohne Codeänderung).
+## Instanzen liegen als .tres unter src/data/units/.
+
+@export var display_name: String = "Einheit"
+@export_range(1.0, 10000.0) var max_health: float = 100.0
+## Gehtempo in m/s.
+@export_range(0.0, 100.0) var move_speed: float = 5.0
+## Faktor beim Sprinten.
+@export_range(1.0, 3.0) var sprint_multiplier: float = 1.6
+## Beschleunigung in m/s², wie schnell das Zieltempo erreicht wird.
+@export_range(0.1, 200.0) var acceleration: float = 40.0
+## Sprunggeschwindigkeit nach oben in m/s (0 = kann nicht springen).
+@export_range(0.0, 20.0) var jump_velocity: float = 4.5
+## Drehgeschwindigkeit des Körpers in Grad/s, wenn die KI steuert.
+@export_range(1.0, 1080.0) var turn_speed: float = 540.0

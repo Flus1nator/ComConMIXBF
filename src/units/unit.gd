@@ -1,0 +1,102 @@
+class_name Unit
+extends CharacterBody3D
+## Basisklasse aller Bodeneinheiten.
+##
+## Architekturregeln 1 und 4: Die Einheit enthält KEINEN Eingabe- und KEINEN
+## KI-Code. Controller setzen nur Absichten (Intents); die Einheit führt sie im
+## Physik-Schritt aus. KI und Spieler haben dadurch dieselben Möglichkeiten.
+
+## Die Einheit ist gestorben (nach dem Signal wird sie entfernt).
+signal unit_died(unit: Unit)
+
+@export var data: UnitData
+@export var team: Teams.Team = Teams.Team.BLUE
+
+## --- Intents (werden von Controllern gesetzt) ---
+## Gewünschte Bewegungsrichtung in Weltkoordinaten (y wird ignoriert, Länge ≤ 1).
+var move_direction: Vector3 = Vector3.ZERO
+## Gewünschte Blickrichtung in Weltkoordinaten (ZERO = keine Änderung).
+var look_direction: Vector3 = Vector3.ZERO
+var wants_sprint: bool = false
+var wants_jump: bool = false
+
+@onready var health: HealthComponent = $HealthComponent
+@onready var head: Marker3D = $Head
+
+var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
+
+
+func _ready() -> void:
+	if data == null:
+		data = UnitData.new()
+	health.setup(data.max_health)
+	health.died.connect(_on_died)
+	add_to_group("units")
+	add_to_group("team_%d" % team)
+
+
+func _physics_process(delta: float) -> void:
+	velocity = compute_velocity(velocity, delta, is_on_floor())
+	_apply_look(delta)
+	wants_jump = false
+	move_and_slide()
+
+
+## Berechnet die neue Geschwindigkeit aus den Intents (ohne Seiteneffekte, testbar).
+func compute_velocity(current: Vector3, delta: float, on_floor: bool) -> Vector3:
+	var result := current
+	if not on_floor:
+		result.y -= _gravity * delta
+	elif wants_jump and data.jump_velocity > 0.0:
+		result.y = data.jump_velocity
+
+	var flat := Vector3(move_direction.x, 0.0, move_direction.z).limit_length(1.0)
+	var speed := data.move_speed * (data.sprint_multiplier if wants_sprint else 1.0)
+	var target := flat * speed
+	var horizontal := Vector3(result.x, 0.0, result.z).move_toward(target, data.acceleration * delta)
+	result.x = horizontal.x
+	result.z = horizontal.z
+	return result
+
+
+## Setzt alle Intents zurück (z. B. beim Controllerwechsel).
+func clear_intents() -> void:
+	move_direction = Vector3.ZERO
+	look_direction = Vector3.ZERO
+	wants_sprint = false
+	wants_jump = false
+
+
+## Schaden über die HealthComponent (Kurzform für Waffen).
+func take_damage(amount: float, source: Node = null) -> float:
+	return health.take_damage(amount, source)
+
+
+func is_alive() -> bool:
+	return not health.is_dead()
+
+
+func is_enemy_of(other: Unit) -> bool:
+	return other != null and Teams.are_enemies(team, other.team)
+
+
+## Weltposition der Augen (Kamera im Direktmodus, Sichtprüfung der KI).
+func get_eye_position() -> Vector3:
+	return head.global_position
+
+
+func _apply_look(delta: float) -> void:
+	var flat := Vector3(look_direction.x, 0.0, look_direction.z)
+	if flat.length_squared() < 0.0001:
+		return
+	var target_yaw := atan2(-flat.x, -flat.z)
+	var max_step := deg_to_rad(data.turn_speed) * delta
+	rotation.y = rotate_toward(rotation.y, target_yaw, max_step)
+
+
+func _on_died() -> void:
+	clear_intents()
+	unit_died.emit(self)
+	if has_node("/root/GameEvents"):
+		GameEvents.unit_died.emit(self)
+	queue_free()
