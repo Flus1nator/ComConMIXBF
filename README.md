@@ -19,6 +19,12 @@ Soldaten über Sniper, Artillerie und Panzer bis zu Hubschrauber und Kampfjet.
 2. Repo klonen, in Godot **Importieren** → `project.godot` wählen.
 3. **F5** startet die Testkarte.
 
+### Fertige Testversion spielen
+
+Unter [Releases](https://github.com/Flus1nator/ComConMIXBF/releases) liegt für jede Version ein Windows-Zip
+(`ComConMIXBF.exe` entpacken und starten) und ein Linux-Archiv. Die Builds erzeugt der Workflow
+`.github/workflows/release.yml` automatisch, sobald ein Release veröffentlicht wird.
+
 ## Steuerung (Stand Phase 1, frei belegbar unter Projekt → Projekteinstellungen → Eingabe)
 
 | Kommandoansicht | | Direktmodus | |
