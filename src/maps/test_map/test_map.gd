@@ -7,8 +7,6 @@ extends Node3D
 ## Kollisionsformen gebacken, damit Kartenänderungen nie ein veraltetes Navmesh
 ## hinterlassen. Startzonen und Spawnpunkte liegen außerhalb der Navigation.
 
-enum Team { BLUE, RED }
-
 ## Das Navmesh ist gebacken und die Navigationskarte nutzbar.
 signal navigation_ready
 
@@ -22,8 +20,8 @@ func _ready() -> void:
 
 
 ## Spawnpunkte (globale Positionen) eines Teams.
-func get_spawn_points(team: Team) -> Array[Vector3]:
-	var zone := $BlueStartZone if team == Team.BLUE else $RedStartZone
+func get_spawn_points(team: Teams.Team) -> Array[Vector3]:
+	var zone := $BlueStartZone if team == Teams.Team.BLUE else $RedStartZone
 	var points: Array[Vector3] = []
 	for marker in zone.get_node("SpawnPoints").get_children():
 		points.append((marker as Node3D).global_position)
@@ -31,8 +29,8 @@ func get_spawn_points(team: Team) -> Array[Vector3]:
 
 
 ## Mittelpunkt der Startzone eines Teams.
-func get_start_zone_center(team: Team) -> Vector3:
-	var zone: Node3D = $BlueStartZone if team == Team.BLUE else $RedStartZone
+func get_start_zone_center(team: Teams.Team) -> Vector3:
+	var zone: Node3D = $BlueStartZone if team == Teams.Team.BLUE else $RedStartZone
 	return zone.global_position
 
 

@@ -50,7 +50,7 @@ Reihenfolge = empfohlene Bearbeitungsreihenfolge. **Definition of Done** für je
   - Begrenzung auf Kartenbereich, Geschwindigkeit abhängig von der Zoomstufe
   - *Abnahme:* GUT-Tests für Begrenzungs- und Zoomrechnung; Kamera fühlt sich flüssig an
 
-- [ ] **AP 1.5 – Einheiten-Basis**
+- [x] **AP 1.5 – Einheiten-Basis**
   - `Unit` (Basisszene), `UnitData`-Ressource (Name, Team, max. Leben, Tempo), `HealthComponent`
     (`take_damage()`, `heal()`, Signale `health_changed`, `died`), Teamzugehörigkeit
   - *Abnahme:* GUT-Tests für HealthComponent (Schaden, Tod, kein Leben unter 0)
