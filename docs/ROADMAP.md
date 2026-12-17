@@ -55,7 +55,7 @@ Reihenfolge = empfohlene Bearbeitungsreihenfolge. **Definition of Done** für je
     (`take_damage()`, `heal()`, Signale `health_changed`, `died`), Teamzugehörigkeit
   - *Abnahme:* GUT-Tests für HealthComponent (Schaden, Tod, kein Leben unter 0)
 
-- [ ] **AP 1.6 – Soldat und KI-Controller-Grundgerüst**
+- [x] **AP 1.6 – Soldat und KI-Controller-Grundgerüst**
   - Soldaten-Szene (Kapsel-Platzhalter, Kollision, `NavigationAgent3D`, Kopf-Kamera-Punkt)
   - `AIController` mit leerer Befehlsliste, standardmäßig aktiv
   - Je 5 blaue und 5 rote Soldaten auf der Testkarte
