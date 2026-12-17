@@ -23,10 +23,17 @@ func _press(action: String) -> void:
 	_cam._unhandled_input(event)
 
 
+## Treibt die Kamera mit festen Zeitschritten an (unabhängig von der Headless-Bildrate).
+func _simulate(seconds: float) -> void:
+	var step := 1.0 / 60.0
+	for _i in int(seconds / step):
+		_cam._process(step)
+
+
 func test_zoom_in_moves_camera_closer() -> void:
 	var before := _cam.get_distance()
 	_press("cam_zoom_in")
-	await wait_process_frames(30)
+	_simulate(0.5)
 	assert_lt(_cam.get_distance(), before)
 	assert_almost_eq(_cam.camera.position.length(), _cam.get_distance(), 0.01)
 
@@ -34,7 +41,7 @@ func test_zoom_in_moves_camera_closer() -> void:
 func test_zoom_respects_minimum() -> void:
 	for _i in 30:
 		_press("cam_zoom_in")
-	await wait_process_frames(120)
+	_simulate(3.0)
 	assert_almost_eq(_cam.get_distance(), _cam.min_distance, 0.05)
 
 
