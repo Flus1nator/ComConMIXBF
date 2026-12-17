@@ -1,0 +1,45 @@
+class_name TestMap
+extends Node3D
+## Testkarte für Phase 1 (ca. 200 × 200 m).
+##
+## Alle begehbaren und blockierenden Objekte liegen als StaticBody3D unter dem
+## NavigationRegion3D "Navigation". Das Navmesh wird beim Start aus diesen
+## Kollisionsformen gebacken, damit Kartenänderungen nie ein veraltetes Navmesh
+## hinterlassen. Startzonen und Spawnpunkte liegen außerhalb der Navigation.
+
+enum Team { BLUE, RED }
+
+## Das Navmesh ist gebacken und die Navigationskarte nutzbar.
+signal navigation_ready
+
+@onready var navigation_region: NavigationRegion3D = $Navigation
+
+
+func _ready() -> void:
+	navigation_region.bake_finished.connect(_on_bake_finished, CONNECT_ONE_SHOT)
+	# Synchron backen: die Karte ist klein, und Einheiten brauchen das Navmesh sofort.
+	navigation_region.bake_navigation_mesh(false)
+
+
+## Spawnpunkte (globale Positionen) eines Teams.
+func get_spawn_points(team: Team) -> Array[Vector3]:
+	var zone := $BlueStartZone if team == Team.BLUE else $RedStartZone
+	var points: Array[Vector3] = []
+	for marker in zone.get_node("SpawnPoints").get_children():
+		points.append((marker as Node3D).global_position)
+	return points
+
+
+## Mittelpunkt der Startzone eines Teams.
+func get_start_zone_center(team: Team) -> Vector3:
+	var zone: Node3D = $BlueStartZone if team == Team.BLUE else $RedStartZone
+	return zone.global_position
+
+
+func is_navigation_ready() -> bool:
+	return navigation_region.navigation_mesh.get_polygon_count() > 0
+
+
+func _on_bake_finished() -> void:
+	print("[TestMap] Navmesh gebacken: %d Polygone" % navigation_region.navigation_mesh.get_polygon_count())
+	navigation_ready.emit()

@@ -38,7 +38,8 @@ Ist in der Arbeitsumgebung kein Godot verfügbar, das im PR klar sagen und manue
 ```
 project.godot
 src/
-  main/          Einstiegsszene (Testkarte), Spielstart
+  main/          Einstiegsszene, Spielstart
+  maps/          Karten (test_map/ = Phase-1-Testkarte); Navmesh wird beim Start gebacken
   core/          Autoloads: GameState, ModeManager, GameEvents
   camera/        CommandCamera (RTS), Kamera-Übergänge
   controllers/   UnitController (Basis), AIController, PlayerController
