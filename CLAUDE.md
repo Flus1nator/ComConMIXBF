@@ -13,7 +13,7 @@ in die Kommandoansicht oder direkt in die nächste Einheit wechseln.
 
 - **Engine:** Godot 4.8 (stable), Renderer *Forward+*
 - **Sprache:** GDScript mit **statischer Typisierung** überall (`var x: int`, `func f() -> void`)
-- **Tests:** GUT (Godot Unit Test) für Logik, eigener Headless-Rauchtest für Szenen
+- **Tests:** GUT 9.7.1 (`addons/gut`, Konfiguration `.gutconfig.json`) für Logik, eigener Headless-Rauchtest für Szenen
 - **Plattform:** Windows/Linux-Desktop; Mehrspieler ist ausdrücklich **später** (Phase 4+)
 
 ## Befehle
@@ -27,7 +27,7 @@ für Terminal-Ausgaben immer die `_console`-Variante verwenden).
 | Spiel starten | `godot --path .` |
 | Import (nötig nach frischem Checkout, vor Headless-Läufen) | `godot --headless --path . --import` |
 | Rauchtest Hauptszene | `godot --headless --path . -s res://tests/smoke/smoke_main_scene.gd` |
-| GUT-Tests (ab AP 1.1) | `godot --headless --path . -s res://addons/gut/gut_cmdln.gd -gdir=res://tests/unit -ginclude_subdirs -gexit` |
+| GUT-Tests | `godot --headless --path . -s res://addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json` |
 | Alles zusammen | `GODOT=/pfad/zu/godot tools/check.sh` |
 
 Exit-Code 0 = grün. Vor jedem Pull Request muss `tools/check.sh` grün sein (sofern Godot verfügbar ist).

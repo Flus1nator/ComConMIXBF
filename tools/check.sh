@@ -13,7 +13,7 @@ echo "== Rauchtest =="
 
 if [ -f addons/gut/gut_cmdln.gd ]; then
   echo "== GUT-Tests =="
-  "$GODOT" --headless --path . -s res://addons/gut/gut_cmdln.gd -gdir=res://tests/unit -ginclude_subdirs -gexit
+  "$GODOT" --headless --path . -s res://addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json
 else
-  echo "== GUT nicht installiert, übersprungen (siehe docs/ROADMAP.md, AP 1.1) =="
+  echo "== GUT fehlt in addons/gut, übersprungen =="
 fi

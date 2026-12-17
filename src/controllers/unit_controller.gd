@@ -17,6 +17,12 @@ signal deactivated(unit: Node3D)
 var unit: Node3D = null
 
 
+## Startet inaktiv. Unterklassen mit eigenem _ready() rufen super() auf.
+func _ready() -> void:
+	set_physics_process(false)
+	set_process_unhandled_input(false)
+
+
 ## Übernimmt die Steuerung der Einheit. Unterklassen rufen super() auf.
 func activate(target_unit: Node3D) -> void:
 	unit = target_unit
