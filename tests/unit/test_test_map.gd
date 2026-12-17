@@ -18,7 +18,9 @@ func _await_navigation_sync() -> void:
 	var nav_map := _map.navigation_region.get_navigation_map()
 	var probe := _map.get_start_zone_center(TestMap.Team.BLUE)
 	for _i in 120:
-		if NavigationServer3D.map_get_closest_point(nav_map, probe).distance_to(probe) < 1.0:
+		# Vor der ersten Synchronisation (iteration 0) sind Abfragen ein Engine-Fehler.
+		if NavigationServer3D.map_get_iteration_id(nav_map) > 0 \
+				and NavigationServer3D.map_get_closest_point(nav_map, probe).distance_to(probe) < 1.0:
 			return
 		await wait_physics_frames(1)
 	gut.p("Navigation nicht synchron: iteration=%d regions=%d polygons=%d" % [
@@ -67,7 +69,10 @@ func test_spawn_points_are_on_navmesh() -> void:
 	for team in [TestMap.Team.BLUE, TestMap.Team.RED]:
 		for point in _map.get_spawn_points(team):
 			var closest := NavigationServer3D.map_get_closest_point(nav_map, point)
-			assert_lt(closest.distance_to(point), 0.5, "Spawnpunkt nicht auf dem Navmesh: %s" % point)
+			# Das Navmesh liegt einige Zentimeter über dem Boden, daher Höhe großzügiger prüfen.
+			var horizontal := Vector2(closest.x - point.x, closest.z - point.z).length()
+			assert_lt(horizontal, 0.3, "Spawnpunkt nicht auf dem Navmesh: %s" % point)
+			assert_lt(absf(closest.y - point.y), 1.0, "Spawnpunkt zu weit über/unter dem Navmesh: %s" % point)
 
 
 func _get_path(from: Vector3, to: Vector3) -> PackedVector3Array:
