@@ -61,7 +61,7 @@ Reihenfolge = empfohlene Bearbeitungsreihenfolge. **Definition of Done** für je
   - Je 5 blaue und 5 rote Soldaten auf der Testkarte
   - *Abnahme:* Soldaten stehen auf der Karte, Rauchtest grün
 
-- [ ] **AP 1.7 – Auswahl**
+- [x] **AP 1.7 – Auswahl**
   - Linksklick wählt aus, Shift ergänzt, Ziehen erzeugt Auswahlrechteck; Auswahlring unter Einheiten
   - Nur eigene Einheiten auswählbar; `SelectionManager`
   - *Abnahme:* GUT-Test für Rechteck-Auswahl (Bildschirm → Einheiten); manuell: Auswahl sichtbar

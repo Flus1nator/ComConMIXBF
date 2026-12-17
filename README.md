@@ -29,7 +29,7 @@ Soldaten über Sniper, Artillerie und Panzer bis zu Hubschrauber und Kampfjet.
 | Auswählen / Befehl | LMT / RMT (Shift ergänzt) | Nächste / vorige Einheit | V / C |
 | **Einheit übernehmen** | **F** | **Zurück zur Kommandoansicht** | **Tab** |
 
-F3 Debug-Anzeige, Esc Pause. Aktuell (AP 1.2) schaltet F/Tab nur den Modus um, die Funktionen folgen in den nächsten Arbeitspaketen.
+F3 Debug-Anzeige, Esc Pause. Aktuell übernimmt F die ausgewählte Einheit nur „logisch“ (Steuerung und Kamera folgen in AP 1.9/1.10).
 
 Tests und weitere Befehle: siehe [CLAUDE.md](CLAUDE.md#befehle).
 

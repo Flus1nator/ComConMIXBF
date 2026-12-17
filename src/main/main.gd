@@ -9,6 +9,7 @@ const SoldierScene := preload("res://src/units/soldier/soldier.tscn")
 
 @onready var _map: TestMap = $TestMap
 @onready var _units: Node3D = $Units
+@onready var selection: SelectionManager = $SelectionManager
 @onready var _mode_label: Label = $Hud/ModeLabel
 
 
@@ -43,11 +44,13 @@ func _spawn_team(team: Teams.Team) -> void:
 		soldier.look_at(soldier.global_position + facing, Vector3.UP)
 
 
-## Übergangslösung bis zur Auswahl (AP 1.7): übernimmt den ersten blauen Soldaten.
+## F in der Kommandoansicht: übernimmt die erste ausgewählte Einheit.
 func _on_possess_requested() -> void:
-	var blue := get_team_units(Teams.PLAYER_TEAM)
-	if not blue.is_empty():
-		ModeManager.possess(blue[0])
+	var selected := selection.get_selected()
+	if selected.is_empty():
+		print("[Main] Keine Einheit ausgewählt – erst eine eigene Einheit anklicken")
+		return
+	ModeManager.possess(selected[0])
 
 
 func _on_mode_changed(new_mode: int, _old_mode: int) -> void:
@@ -55,5 +58,5 @@ func _on_mode_changed(new_mode: int, _old_mode: int) -> void:
 
 
 func _update_mode_label(mode: int) -> void:
-	var hint := "F: Übernehmen" if mode == ModeManager.Mode.COMMAND else "Tab: Kommandoansicht"
+	var hint := "Klicken: auswählen · F: Übernehmen" if mode == ModeManager.Mode.COMMAND else "Tab: Kommandoansicht"
 	_mode_label.text = "Modus: %s   (%s)" % [ModeManager.mode_name(mode), hint]

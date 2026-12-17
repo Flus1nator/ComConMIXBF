@@ -20,6 +20,9 @@ var look_direction: Vector3 = Vector3.ZERO
 var wants_sprint: bool = false
 var wants_jump: bool = false
 
+## Von der Auswahl in der Kommandoansicht gesetzt (nur Darstellung).
+var is_selected: bool = false
+
 @onready var health: HealthComponent = $HealthComponent
 @onready var head: Marker3D = $Head
 ## KI-Steuerung (optional). Ist beim Start aktiv; der ModeManager tauscht sie beim
@@ -84,6 +87,14 @@ func is_alive() -> bool:
 
 func is_enemy_of(other: Unit) -> bool:
 	return other != null and Teams.are_enemies(team, other.team)
+
+
+## Zeigt oder versteckt den Auswahlring.
+func set_selected(value: bool) -> void:
+	is_selected = value
+	var ring := get_node_or_null("SelectionRing") as Node3D
+	if ring != null:
+		ring.visible = value
 
 
 ## Weltposition der Augen (Kamera im Direktmodus, Sichtprüfung der KI).

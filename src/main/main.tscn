@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/main/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://src/maps/test_map/test_map.tscn" id="2_map"]
 [ext_resource type="PackedScene" path="res://src/camera/command_camera.tscn" id="3_cam"]
+[ext_resource type="Script" path="res://src/selection/selection_manager.gd" id="4_sel"]
 
 [sub_resource type="Environment" id="Environment_sky"]
 background_mode = 1
@@ -27,6 +28,9 @@ shadow_enabled = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 72)
 
 [node name="Units" type="Node3D" parent="."]
+
+[node name="SelectionManager" type="Node" parent="."]
+script = ExtResource("4_sel")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 
