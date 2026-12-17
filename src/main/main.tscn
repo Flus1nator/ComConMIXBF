@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/main/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://src/maps/test_map/test_map.tscn" id="2_map"]
 
 [sub_resource type="Environment" id="Environment_sky"]
 background_mode = 1
@@ -8,19 +9,6 @@ background_color = Color(0.56, 0.7, 0.84, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.75, 0.75, 0.75, 1)
 ambient_light_energy = 0.6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
-albedo_color = Color(0.33, 0.43, 0.27, 1)
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
-material = SubResource("StandardMaterial3D_ground")
-size = Vector2(200, 200)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
-size = Vector3(200, 1, 200)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_landmark"]
-albedo_color = Color(0.55, 0.5, 0.42, 1)
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -32,42 +20,15 @@ environment = SubResource("Environment_sky")
 transform = Transform3D(1, 0, 0, 0, 0.6428, -0.766, 0, 0.766, 0.6428, 0, 30, 0)
 shadow_enabled = true
 
-[node name="Ground" type="StaticBody3D" parent="."]
-
-[node name="Mesh" type="MeshInstance3D" parent="Ground"]
-mesh = SubResource("PlaneMesh_ground")
-
-[node name="Collision" type="CollisionShape3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
-shape = SubResource("BoxShape3D_ground")
-
-[node name="Landmarks" type="Node3D" parent="."]
-
-[node name="BunkerA" type="CSGBox3D" parent="Landmarks"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 1.5, 10)
-use_collision = true
-size = Vector3(8, 3, 4)
-material = SubResource("StandardMaterial3D_landmark")
-
-[node name="BunkerB" type="CSGBox3D" parent="Landmarks"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.5, -10)
-use_collision = true
-size = Vector3(8, 3, 4)
-material = SubResource("StandardMaterial3D_landmark")
-
-[node name="Tower" type="CSGBox3D" parent="Landmarks"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
-use_collision = true
-size = Vector3(3, 8, 3)
-material = SubResource("StandardMaterial3D_landmark")
+[node name="TestMap" parent="." instance=ExtResource("2_map")]
 
 [node name="CommandCamera" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.5736, -0.8192, 0, 0.8192, 0.5736, 0, 40, 28)
+transform = Transform3D(1, 0, 0, 0, 0.5736, -0.8192, 0, 0.8192, 0.5736, 0, 45, 112)
 current = true
 fov = 60.0
 
 [node name="DummyUnit" type="CSGCylinder3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 74)
 radius = 0.4
 height = 1.8
 

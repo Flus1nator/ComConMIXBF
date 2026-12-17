@@ -38,7 +38,7 @@ Reihenfolge = empfohlene Bearbeitungsreihenfolge. **Definition of Done** für je
   - Autoloads `GameEvents` (globale Signale) und `ModeManager` (`mode: COMMAND | DIRECT`, Signal `mode_changed`)
   - *Abnahme:* GUT-Test für Moduswechsel; Taste `possess`/`release` schaltet Modus (Log-Ausgabe genügt)
 
-- [ ] **AP 1.3 – Testkarte mit Navigation**
+- [x] **AP 1.3 – Testkarte mit Navigation**
   - Karte ca. 200 × 200 m: Boden, ein paar Hügel/Rampen, Deckung (Mauern, Bunker), zwei Startzonen (Team Blau/Rot)
   - `NavigationRegion3D` mit gebackenem Navmesh
   - *Abnahme:* Navmesh deckt begehbare Flächen ab (im Editor sichtbar), Rauchtest grün
