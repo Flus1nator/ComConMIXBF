@@ -19,6 +19,18 @@ Soldaten über Sniper, Artillerie und Panzer bis zu Hubschrauber und Kampfjet.
 2. Repo klonen, in Godot **Importieren** → `project.godot` wählen.
 3. **F5** startet die Testkarte.
 
+## Steuerung (Stand Phase 1, frei belegbar unter Projekt → Projekteinstellungen → Eingabe)
+
+| Kommandoansicht | | Direktmodus | |
+|---|---|---|---|
+| Kamera schwenken | WASD / Pfeiltasten | Laufen | WASD |
+| Zoomen | Mausrad | Springen / Sprinten / Ducken | Leertaste / Shift / Strg |
+| Drehen | Q / E, mittlere Maustaste | Schießen / Zielen / Nachladen | LMT / RMT / R |
+| Auswählen / Befehl | LMT / RMT (Shift ergänzt) | Nächste / vorige Einheit | V / C |
+| **Einheit übernehmen** | **F** | **Zurück zur Kommandoansicht** | **Tab** |
+
+F3 Debug-Anzeige, Esc Pause. Aktuell (AP 1.2) schaltet F/Tab nur den Modus um, die Funktionen folgen in den nächsten Arbeitspaketen.
+
 Tests und weitere Befehle: siehe [CLAUDE.md](CLAUDE.md#befehle).
 
 ## Roadmap
