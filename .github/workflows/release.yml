@@ -1,11 +1,16 @@
 name: Release
 
 # Baut Windows- und Linux-Versionen und hängt sie an einen GitHub-Release.
-# Auslöser: Tag v* pushen, Workflow manuell mit Tag starten, oder Release veröffentlichen.
+# Auslöser:
+# - Push auf main: Gibt es für die Version aus project.godot (application/config/version)
+#   noch keinen Tag, aber Notizen unter docs/releases/v<version>.md, wird automatisch
+#   veröffentlicht (Tag + Release + Downloads). Ein Release = Version erhöhen + Notizen anlegen + mergen.
+# - Tag v* pushen, Workflow manuell mit Tag starten, oder Release veröffentlichen.
 # Gibt es den Release noch nicht, legt der Workflow ihn an; die Release-Notes kommen
 # aus docs/releases/<tag>.md (falls vorhanden). Tags mit "-" werden Vorabversionen.
 on:
   push:
+    branches: [main]
     tags: ["v*"]
   release:
     types: [published]
@@ -27,15 +32,47 @@ env:
   GODOT_VERSION: "4.8"
 
 jobs:
+  # Ermittelt den Tag. Bei Push auf main nur, wenn eine neue Version mit Notizen vorliegt.
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      ref: ${{ steps.plan.outputs.ref }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_TAG: ${{ github.event.release.tag_name || inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "tag=probe" >> "$GITHUB_OUTPUT"; echo "ref=${{ github.sha }}" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ -n "$EVENT_TAG" ]; then
+            echo "tag=$EVENT_TAG" >> "$GITHUB_OUTPUT"; echo "ref=$EVENT_TAG" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          VERSION=$(sed -n 's/^config\/version="\(.*\)"$/\1/p' project.godot)
+          TAG="v${VERSION}"
+          if [ -z "$VERSION" ]; then echo "Keine Version in project.godot"; exit 0; fi
+          if [ ! -f "docs/releases/${TAG}.md" ]; then echo "Keine Notizen für ${TAG}, kein Release"; exit 0; fi
+          if gh api "repos/${{ github.repository }}/git/ref/tags/${TAG}" >/dev/null 2>&1; then
+            echo "${TAG} gibt es schon, kein Release"; exit 0
+          fi
+          echo "Neue Version ${TAG} wird veröffentlicht"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"; echo "ref=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+
   export:
+    needs: plan
+    if: needs.plan.outputs.tag != ''
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      TAG: ${{ github.event.release.tag_name || inputs.tag || (github.ref_type == 'tag' && github.ref_name) || 'probe' }}
+      TAG: ${{ needs.plan.outputs.tag }}
+      REF: ${{ needs.plan.outputs.ref }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.sha || env.TAG }}
+          ref: ${{ env.REF }}
 
       - name: Godot-Cache
         id: cache-godot
@@ -94,7 +131,7 @@ jobs:
         run: |
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             NOTES="docs/releases/${TAG}.md"
-            ARGS=(--title "$TAG – Testversion" --verify-tag)
+            ARGS=(--title "$TAG – Testversion" --target "$(git rev-parse HEAD)")
             if [ -f "$NOTES" ]; then ARGS+=(--notes-file "$NOTES"); else ARGS+=(--generate-notes); fi
             if [[ "$TAG" == *-* ]]; then ARGS+=(--prerelease); fi
             gh release create "$TAG" "${ARGS[@]}"
