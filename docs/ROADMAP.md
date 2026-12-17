@@ -25,7 +25,7 @@ Reihenfolge = empfohlene Bearbeitungsreihenfolge. **Definition of Done** für je
 
 ### Block A – Werkzeuge & Grundlagen
 
-- [ ] **AP 1.1 – Testwerkzeuge und CI**
+- [x] **AP 1.1 – Testwerkzeuge und CI**
   - GUT (aktuelle Version für Godot 4.8) nach `addons/gut/` einbinden, `.gutconfig.json` anlegen
   - Erster GUT-Test `tests/unit/test_unit_controller.gd` (activate/deactivate)
   - GitHub-Actions-Workflow: Godot 4.8 headless laden, Import, Rauchtest, GUT
