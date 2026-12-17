@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://src/main/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://src/maps/test_map/test_map.tscn" id="2_map"]
+[ext_resource type="PackedScene" path="res://src/camera/command_camera.tscn" id="3_cam"]
 
 [sub_resource type="Environment" id="Environment_sky"]
 background_mode = 1
@@ -22,10 +23,8 @@ shadow_enabled = true
 
 [node name="TestMap" parent="." instance=ExtResource("2_map")]
 
-[node name="CommandCamera" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.5736, -0.8192, 0, 0.8192, 0.5736, 0, 45, 112)
-current = true
-fov = 60.0
+[node name="CommandCamera" parent="." instance=ExtResource("3_cam")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 72)
 
 [node name="DummyUnit" type="CSGCylinder3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 74)

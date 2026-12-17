@@ -45,7 +45,7 @@ Reihenfolge = empfohlene Bearbeitungsreihenfolge. **Definition of Done** für je
 
 ### Block B – Kommandoansicht
 
-- [ ] **AP 1.4 – RTS-Kamera**
+- [x] **AP 1.4 – RTS-Kamera**
   - Schwenken (WASD + Bildschirmrand), Zoomen (Mausrad, mit Neigung), Drehen (Q/E oder mittlere Maustaste)
   - Begrenzung auf Kartenbereich, Geschwindigkeit abhängig von der Zoomstufe
   - *Abnahme:* GUT-Tests für Begrenzungs- und Zoomrechnung; Kamera fühlt sich flüssig an
