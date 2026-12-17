@@ -81,10 +81,12 @@ func handle_releases_response(result: int, code: int, body: PackedByteArray) -> 
 	if code != 200:
 		_finish_check("error", "GitHub antwortet mit HTTP %d" % code)
 		return
-	var data: Variant = JSON.parse_string(body.get_string_from_utf8())
-	if typeof(data) != TYPE_ARRAY:
+	# JSON.new().parse() statt JSON.parse_string(): meldet Fehler still über den Rückgabewert.
+	var json := JSON.new()
+	if json.parse(body.get_string_from_utf8()) != OK or typeof(json.data) != TYPE_ARRAY:
 		_finish_check("error", "Unerwartete Antwort von GitHub")
 		return
+	var data: Array = json.data
 	var suffix := ReleasePicker.asset_suffix_for(OS.get_name())
 	latest = ReleasePicker.pick_update(data, current_version, suffix, include_prereleases)
 	if latest.is_empty():
