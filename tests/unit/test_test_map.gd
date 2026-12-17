@@ -10,8 +10,21 @@ func before_all() -> void:
 	# Karte nur einmal laden und backen, das spart Zeit.
 	_map = TestMapScene.instantiate()
 	add_child(_map)
-	# Navigationskarte synchronisiert sich mit dem nächsten Physik-Frame.
-	await wait_physics_frames(3)
+
+
+## Wartet, bis die Navigationskarte das gebackene Navmesh übernommen hat
+## (Synchronisation läuft in Physik-Frames), höchstens 2 Sekunden.
+func _await_navigation_sync() -> void:
+	var nav_map := _map.navigation_region.get_navigation_map()
+	var probe := _map.get_start_zone_center(TestMap.Team.BLUE)
+	for _i in 120:
+		if NavigationServer3D.map_get_closest_point(nav_map, probe).distance_to(probe) < 1.0:
+			return
+		await wait_physics_frames(1)
+	gut.p("Navigation nicht synchron: iteration=%d regions=%d polygons=%d" % [
+		NavigationServer3D.map_get_iteration_id(nav_map),
+		NavigationServer3D.map_get_regions(nav_map).size(),
+		_map.navigation_region.navigation_mesh.get_polygon_count()])
 
 
 func after_all() -> void:
@@ -28,6 +41,7 @@ func test_each_team_has_six_spawn_points() -> void:
 
 
 func test_path_from_blue_to_red_exists() -> void:
+	await _await_navigation_sync()
 	var from := _map.get_start_zone_center(TestMap.Team.BLUE)
 	var to := _map.get_start_zone_center(TestMap.Team.RED)
 	var path := _get_path(from, to)
@@ -37,6 +51,7 @@ func test_path_from_blue_to_red_exists() -> void:
 
 
 func test_hill_plateau_is_reachable() -> void:
+	await _await_navigation_sync()
 	var from := _map.get_start_zone_center(TestMap.Team.BLUE)
 	var top := Vector3(-8, 4, 8)
 	var path := _get_path(from, top)
@@ -47,6 +62,7 @@ func test_hill_plateau_is_reachable() -> void:
 
 
 func test_spawn_points_are_on_navmesh() -> void:
+	await _await_navigation_sync()
 	var nav_map := _map.navigation_region.get_navigation_map()
 	for team in [TestMap.Team.BLUE, TestMap.Team.RED]:
 		for point in _map.get_spawn_points(team):
