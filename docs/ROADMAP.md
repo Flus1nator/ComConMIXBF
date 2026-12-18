@@ -307,16 +307,18 @@ Versionen 0.5.0-alpha.N, Abschluss v0.5.0 mit Gameplay-Video.
 - Renderer bleibt *Forward+*. Realismus kommt von PBR-Materialien, Licht, Atmosphäre und Effekten, nicht von
   Shader-Tricks. Ziel sind 60 FPS bei 1080p auf einer Mittelklasse-Grafikkarte.
 - Assets nur mit klarer Lizenz (CC0 bevorzugt: Poly Haven, ambientCG; Animationen z. B. Mixamo). Jede Datei
-  kommt mit Herkunft und Lizenz in `assets/CREDITS.md`, große Dateien über Git LFS.
+  kommt mit Herkunft und Lizenz in `assets/CREDITS.md`. Statt Git LFS gilt ein Größenbudget (8 MB pro Datei,
+  300 MB gesamt), weil LFS-Bandbreite bei GitHub knapp ist.
+- Phase 4 wird blockweise gemergt: ein Pull Request pro Block (O–T), Robins Entscheidung vom 2026-12-18.
 - Grafik- und Tonqualität ist einstellbar (Optionsmenü). Die Headless-Tests bleiben ohne Grafikkarte grün.
 - Platzhalter werden Stück für Stück ersetzt. Jede Einheit bleibt jederzeit spielbar.
 
 ### Block O – Grundlagen der Optik
-- [ ] **AP 4.1 – Asset-Pipeline:** Git LFS, Ordnerstruktur `assets/` (models, textures, audio), Importvorgaben
+- [x] **AP 4.1 – Asset-Pipeline:** Git LFS, Ordnerstruktur `assets/` (models, textures, audio), Importvorgaben
   (Kompression, LOD, Kollision), `assets/CREDITS.md`-Pflicht mit Prüftest (jede Datei hat einen Eintrag)
-- [ ] **AP 4.2 – Licht und Atmosphäre:** physikalischer Himmel mit Tageszeit, Sonnenschatten mit Kaskaden,
+- [x] **AP 4.2 – Licht und Atmosphäre:** physikalischer Himmel mit Tageszeit, Sonnenschatten mit Kaskaden,
   SDFGI bzw. VoxelGI, volumetrischer Nebel, Tonemapping (Filmic/AgX), Belichtung, SSAO/SSR, TAA bzw. FSR
-- [ ] **AP 4.3 – Grafikoptionen:** Voreinstellungen Niedrig/Mittel/Hoch/Ultra, Auflösungsskalierung,
+- [x] **AP 4.3 – Grafikoptionen:** Voreinstellungen Niedrig/Mittel/Hoch/Ultra, Auflösungsskalierung,
   Schatten- und GI-Qualität, gespeichert in `user://settings.cfg`
 
 ### Block P – Gelände und Umgebung

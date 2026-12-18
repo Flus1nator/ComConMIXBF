@@ -58,6 +58,9 @@ func resume() -> void:
 	get_tree().paused = false
 	Input.mouse_mode = _mouse_mode_before
 	_panel.visible = false
+	var options := find_child("Options", true, false) as Control
+	if options != null:
+		options.visible = false
 
 
 ## Zeigt das Ergebnis der Partie (Spiel läuft im Hintergrund weiter).
@@ -107,7 +110,17 @@ func _build() -> void:
 	_resume_button.pressed.connect(resume)
 	_retry_button = _add_button(column, "Nochmal")
 	_retry_button.pressed.connect(restart)
+	var options_button := _add_button(column, "Optionen")
 	_add_button(column, "Hauptmenü").pressed.connect(to_main_menu)
+	var options := OptionsMenu.new()
+	options.name = "Options"
+	center.add_child(options)
+	options_button.pressed.connect(func() -> void:
+		_panel.visible = false
+		options.open())
+	options.closed.connect(func() -> void:
+		_panel.visible = true
+		options_button.grab_focus())
 	_add_button(column, "Beenden").pressed.connect(func() -> void: get_tree().quit())
 
 

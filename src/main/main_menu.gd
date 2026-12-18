@@ -67,6 +67,16 @@ func _build() -> void:
 
 	_start_button = _add_button(column, "Gefecht starten")
 	_start_button.pressed.connect(start_battle)
+	var options_button := _add_button(column, "Optionen")
+	var options := OptionsMenu.new()
+	options.name = "Options"
+	center.add_child(options)
+	options_button.pressed.connect(func() -> void:
+		column.visible = false
+		options.open())
+	options.closed.connect(func() -> void:
+		column.visible = true
+		options_button.grab_focus())
 	_quit_button = _add_button(column, "Beenden")
 	_quit_button.pressed.connect(func() -> void: get_tree().quit())
 
