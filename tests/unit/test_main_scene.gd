@@ -42,3 +42,39 @@ func test_possess_request_takes_selected_soldier() -> void:
 	assert_true(ModeManager.is_direct_mode())
 	assert_eq((ModeManager.possessed_unit as Unit).team, Teams.Team.BLUE)
 	ModeManager.release()
+
+
+func test_switch_unit_jumps_to_other_blue_soldier_in_direct_mode() -> void:
+	var blue: Array = _main.get_team_units(Teams.Team.BLUE)
+	_main.selection.clear_selection()
+	ModeManager.possess(blue[0])
+	var next: Unit = _main.switch_unit(1)
+	assert_not_null(next)
+	assert_ne(next, blue[0])
+	assert_eq(next.team, Teams.Team.BLUE)
+	assert_eq(ModeManager.possessed_unit, next)
+	assert_true(ModeManager.is_direct_mode(), "kein Umweg über die Kommandoansicht")
+	ModeManager.release()
+
+
+func test_switch_unit_cycles_through_selection() -> void:
+	var blue: Array = _main.get_team_units(Teams.Team.BLUE)
+	_main.selection.select_units([blue[1], blue[3]])
+	ModeManager.possess(blue[1])
+	assert_eq(_main.switch_unit(1), blue[3])
+	assert_eq(_main.switch_unit(1), blue[1])
+	ModeManager.release()
+	_main.selection.clear_selection()
+
+
+func test_next_unit_action_emits_request_in_direct_mode_only() -> void:
+	watch_signals(ModeManager)
+	var press := InputEventAction.new()
+	press.action = "next_unit"
+	press.pressed = true
+	ModeManager._unhandled_input(press)
+	assert_signal_not_emitted(ModeManager, "switch_unit_requested")
+	ModeManager.possess(_main.get_team_units(Teams.Team.BLUE)[0])
+	ModeManager._unhandled_input(press)
+	assert_signal_emitted_with_parameters(ModeManager, "switch_unit_requested", [1])
+	ModeManager.release()
