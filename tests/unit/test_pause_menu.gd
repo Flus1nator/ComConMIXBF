@@ -40,13 +40,14 @@ func test_toggle_twice_returns_to_running() -> void:
 
 
 func test_resume_restores_mouse_mode() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	# Headless kennt keinen echten Mausmodus; geprüft wird, dass der vorige Wert gemerkt
+	# und beim Weiterspielen wiederhergestellt wird.
+	var before := Input.mouse_mode
 	_menu.pause()
-	var during := Input.mouse_mode
+	var remembered: Input.MouseMode = _menu._mouse_mode_before
 	_menu.resume()
-	assert_eq(during, Input.MOUSE_MODE_VISIBLE)
-	assert_eq(Input.mouse_mode, Input.MOUSE_MODE_HIDDEN)
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	assert_eq(remembered, before)
+	assert_eq(Input.mouse_mode, before)
 
 
 func test_no_pause_after_result() -> void:
