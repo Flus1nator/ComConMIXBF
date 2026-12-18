@@ -3,6 +3,8 @@ extends Control
 ## Hauptmenü: Startszene des Spiels. „Gefecht starten“ lädt die Partie, „Beenden“ schließt das Spiel.
 
 const BATTLE_SCENE := "res://src/main/main.tscn"
+const MENU_MUSIC := &"music_menu"
+const CLICK_SOUND := &"ui_click"
 
 var _start_button: Button
 var _quit_button: Button
@@ -13,6 +15,9 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_build()
 	_start_button.grab_focus()
+	var audio := Sfx.service(self)
+	if audio != null:
+		audio.call("play_music", MENU_MUSIC)
 
 
 ## Startet ein neues Gefecht.
@@ -127,5 +132,6 @@ func _add_button(parent: Control, text: String) -> Button:
 	var button := Button.new()
 	button.text = text
 	button.custom_minimum_size = Vector2(280, 48)
+	button.pressed.connect(func() -> void: Sfx.play_ui(self, CLICK_SOUND))
 	parent.add_child(button)
 	return button

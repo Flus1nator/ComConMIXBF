@@ -35,6 +35,7 @@ func _ready() -> void:
 	add_to_group("team_%d" % team)
 	_build_placeholder()
 	_create_status_markers()
+	_create_damage_stages()
 
 
 func _physics_process(delta: float) -> void:
@@ -239,4 +240,17 @@ func _on_died() -> void:
 	destroyed.emit(self)
 	if has_node("/root/GameEvents"):
 		GameEvents.building_destroyed.emit(self)
+	if is_inside_tree() and get_parent() != null:
+		Wreck.rubble(get_parent(), global_transform, data.size if data != null else Vector3(6, 4, 6), get_instance_id())
 	queue_free()
+
+
+## Rauch und Feuer bei starkem Schaden (reine Darstellung, AP 4.10).
+func _create_damage_stages() -> void:
+	var stages := DamageStages.new()
+	stages.name = "DamageStages"
+	var footprint := data.size if data != null else Vector3(6, 4, 6)
+	stages.object_size = clampf(maxf(footprint.x, footprint.z) * 0.6, 1.5, 8.0)
+	stages.position.y = footprint.y * 0.8
+	add_child(stages)
+	stages.watch(health)

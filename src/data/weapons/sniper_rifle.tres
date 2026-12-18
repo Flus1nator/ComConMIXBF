@@ -17,3 +17,4 @@ vehicle_damage_factor = 0.1
 projectile_speed = 350.0
 gravity_scale = 1.0
 air_damage_factor = 0.1
+fire_sound = &"sniper_shot"

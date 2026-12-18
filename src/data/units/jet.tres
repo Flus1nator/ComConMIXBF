@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
 [ext_resource type="Script" path="res://src/data/unit_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://assets/models/units/jet_mig29.glb" id="10_model"]
 
 [resource]
 script = ExtResource("1_data")
@@ -26,3 +27,7 @@ sight_range = 120.0
 reaction_time = 0.4
 aim_error_degrees = 1.0
 metal_cost = 250
+engine_sound = &"engine_jet"
+model_scene = ExtResource("10_model")
+model_length = 15.0
+model_yaw_degrees = 180.0

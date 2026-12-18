@@ -37,6 +37,10 @@ var vertical_input: float = 0.0
 
 ## Von der Auswahl in der Kommandoansicht gesetzt (nur Darstellung).
 var is_selected: bool = false
+## Box des eingesetzten Modells im Raum der Einheit (leer ohne Modell).
+var model_aabb: AABB
+## Transformation des Modells unter dem Knoten „Model“ (für Zusatzteile wie Rotoren).
+var model_transform: Transform3D
 ## Tempofaktor durch Untergrund (z. B. 0.5 beim Waten durch Wasser), gesetzt von `WaterBody`.
 var terrain_speed_factor: float = 1.0
 
@@ -65,8 +69,11 @@ func _ready() -> void:
 	if data.is_vehicle and not data.is_aircraft:
 		# Bodenfahrzeuge prallen an Wassersperren ab, Soldaten waten hindurch.
 		set_collision_mask_value(WaterBody.VEHICLE_BLOCKER_LAYER, true)
+	_apply_model()
 	_apply_team_color()
 	_create_status_markers()
+	_create_sound_components()
+	_create_visual_components()
 	if ai_controller != null:
 		ai_controller.activate(self)
 
@@ -272,4 +279,87 @@ func _on_died() -> void:
 	unit_died.emit(self)
 	if has_node("/root/GameEvents"):
 		GameEvents.unit_died.emit(self)
+	if data.is_vehicle and is_inside_tree() and get_parent() != null:
+		Wreck.from_unit(self, get_parent())
 	queue_free()
+
+
+## Motorgeräusch für Fahrzeuge, Schritte für Soldaten (reine Darstellung, AP 4.13).
+func _create_sound_components() -> void:
+	if data.engine_sound != &"":
+		var engine := EngineSound.new()
+		engine.name = "EngineSound"
+		engine.sound_id = data.engine_sound
+		engine.top_speed = data.move_speed
+		add_child(engine)
+	elif not data.is_vehicle and not data.is_structure:
+		var steps := Footsteps.new()
+		steps.name = "Footsteps"
+		add_child(steps)
+
+
+## Schadensstufen und Fahrstaub (reine Darstellung, AP 4.8).
+func _create_visual_components() -> void:
+	if data.is_vehicle or data.is_structure:
+		var stages := DamageStages.new()
+		stages.name = "DamageStages"
+		stages.object_size = 2.5 if data.is_structure else 3.5
+		stages.position.y = 1.5
+		add_child(stages)
+		stages.watch(health)
+	if data.is_vehicle and not data.is_aircraft and not data.is_structure:
+		var dust := VehicleDust.new()
+		dust.name = "VehicleDust"
+		dust.position = Vector3(0.0, 0.2, 2.6)
+		add_child(dust)
+
+
+## Hat die Einheit ein echtes Modell statt der Platzhaltergrafik?
+func has_model() -> bool:
+	return get_node_or_null("Model") != null
+
+
+## Setzt das Modell aus UnitData ein und blendet die Platzhalter aus (reine Darstellung, AP 4.7–4.9).
+func _apply_model() -> void:
+	if data.model_scene == null:
+		return
+	var model := data.model_scene.instantiate() as Node3D
+	if model == null:
+		return
+	for mesh in ModelFitter.meshes_under(self):
+		if mesh.name != &"SelectionRing":
+			mesh.visible = false
+	model_aabb = ModelFitter.attach(self, model, data.model_length, data.model_yaw_degrees, data.model_fit_height)
+	model_transform = model.transform
+	ModelFitter.apply_team_overlay(model, Teams.color_of(team))
+	if data.model_turret_split > 0.0:
+		_split_turret(model)
+	if not data.is_vehicle and not data.is_structure:
+		var animator := ModelAnimator.new()
+		animator.name = "ModelAnimator"
+		add_child(animator)
+
+
+## Hängt die oberen Modellteile (Turm, Rohr) an „Head“, damit sie mit dem Turm drehen.
+func _split_turret(model: Node3D) -> void:
+	var head := get_node_or_null("Head") as Node3D
+	if head == null:
+		return
+	var split_y := model_aabb.position.y + model_aabb.size.y * data.model_turret_split
+	var turret_parts: Array[MeshInstance3D] = []
+	var turret_box := AABB()
+	for mesh in ModelFitter.meshes_under(model):
+		var box := global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb()
+		if box.get_center().y > split_y:
+			turret_box = box if turret_parts.is_empty() else turret_box.merge(box)
+			turret_parts.append(mesh)
+	if turret_parts.is_empty():
+		return
+	# Drehpunkt des Turms in die Mitte der Turmteile.
+	var pivot := turret_box.get_center()
+	head.position = Vector3(pivot.x, head.position.y, pivot.z)
+	for mesh in turret_parts:
+		var keep := mesh.global_transform
+		mesh.get_parent().remove_child(mesh)
+		head.add_child(mesh)
+		mesh.global_transform = keep

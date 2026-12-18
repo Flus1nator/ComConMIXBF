@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
 [ext_resource type="Script" path="res://src/data/unit_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://assets/models/units/helicopter_body.glb" id="10_model"]
+[ext_resource type="PackedScene" path="res://assets/models/units/helicopter_rotor.glb" id="11_model"]
 
 [resource]
 script = ExtResource("1_data")
@@ -25,3 +27,8 @@ sight_range = 90.0
 reaction_time = 0.6
 aim_error_degrees = 1.5
 metal_cost = 200
+engine_sound = &"rotor_heli"
+model_scene = ExtResource("10_model")
+rotor_model_scene = ExtResource("11_model")
+model_length = 9.0
+model_yaw_degrees = -90.0

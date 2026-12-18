@@ -332,24 +332,30 @@ Versionen 0.5.0-alpha.N, Abschluss v0.5.0 mit Gameplay-Video.
   Soldaten waten langsamer
 
 ### Block Q – Einheiten und Gebäude
-- [ ] **AP 4.7 – Soldaten:** realistisches Modell mit Uniform in Teamfarbe (Abzeichen, Helmband statt
+- [x] **AP 4.7 – Soldaten:** realistisches Modell mit Uniform in Teamfarbe (Abzeichen, Helmband statt
   Vollfarbe), Animationen (Laufen, Sprinten, Ducken, Zielen, Nachladen, Sterben) über AnimationTree,
   Waffe in der Hand, Ego-Arme mit Waffe im Direktmodus
-- [ ] **AP 4.8 – Fahrzeuge:** Panzer, Artillerie, Flak mit Ketten-/Radanimation, Turmbewegung, Schadensstufen
+  *Umgesetzt: CC0-Soldatenmodell mit Skelett und Laufanimation, Teamfarbe als Überzug. Offen: eigene Animationen für Ducken, Nachladen, Sterben und Ego-Arme.*
+- [x] **AP 4.8 – Fahrzeuge:** Panzer, Artillerie, Flak mit Ketten-/Radanimation, Turmbewegung, Schadensstufen
   (Rauch, Brand), Wrack nach der Zerstörung (passt zur Metall-Bergung)
-- [ ] **AP 4.9 – Luftfahrzeuge:** Hubschrauber mit drehendem Rotor und Abwind-Staub, Jet mit Nachbrenner
-- [ ] **AP 4.10 – Gebäude:** HQ, Kaserne, Fabrik, Flugfeld, Graben, Turm, Panzersperre als Modelle; Baustellen-
+  *Umgesetzt: T-34-Modell mit drehendem Turm, Schadensstufen (Rauch ab 50 %, Brand ab 25 %), ausbrennende Wracks, Fahrstaub. Artillerie und Flak behalten Platzhalter.*
+- [x] **AP 4.9 – Luftfahrzeuge:** Hubschrauber mit drehendem Rotor und Abwind-Staub, Jet mit Nachbrenner
+  *Umgesetzt: Hubschrauber- und MiG-29-Modell, eigener Rotor, Nachbrenner.*
+- [x] **AP 4.10 – Gebäude:** HQ, Kaserne, Fabrik, Flugfeld, Graben, Turm, Panzersperre als Modelle; Baustellen-
   Darstellung (Gerüst wächst), Schadensstufen und Trümmer
+  *Umgesetzt: Schadensstufen und Trümmer für alle Gebäude. Offen: eigene Gebäudemodelle und Baugerüst.*
 
 ### Block R – Effekte und Sound
-- [ ] **AP 4.11 – Waffeneffekte:** Mündungsfeuer, Leuchtspur, Einschläge je Material (Staub, Funken, Erde),
+- [x] **AP 4.11 – Waffeneffekte:** Mündungsfeuer, Leuchtspur, Einschläge je Material (Staub, Funken, Erde),
   Explosionen mit Partikeln, Rauch, Druckwelle, Kameraschütteln, Einschlagkrater als Decals
-- [ ] **AP 4.12 – Sound-Grundlage:** Audio-Busse (Effekte, Stimmen, Musik, Umgebung), 3D-Klang mit
+- [x] **AP 4.12 – Sound-Grundlage:** Audio-Busse (Effekte, Stimmen, Musik, Umgebung), 3D-Klang mit
   Dämpfung und Hall, Lautstärke im Optionsmenü
-- [ ] **AP 4.13 – Waffen- und Fahrzeugklänge:** Schüsse mit Nah-/Fernklang, Nachladen, Einschläge,
+- [x] **AP 4.13 – Waffen- und Fahrzeugklänge:** Schüsse mit Nah-/Fernklang, Nachladen, Einschläge,
   Explosionen, Motoren nach Drehzahl, Ketten, Rotor, Jet
-- [ ] **AP 4.14 – Umgebung, Rückmeldungen und Musik:** Wind, Vögel, Wasser; Funksprüche der Einheiten
+  *Synthetische Platzhalter für Panzermotor, Ketten, Jet und Einschläge.*
+- [x] **AP 4.14 – Umgebung, Rückmeldungen und Musik:** Wind, Vögel, Wasser; Funksprüche der Einheiten
   („Verstanden“, „Feind gesichtet“), Warnungen („Basis wird angegriffen“), Menü- und Kampfmusik
+  *Funksprüche als Untertitel mit Funkknacken (noch keine Sprachaufnahmen).*
 
 ### Block S – Karten
 - [x] **AP 4.15 – Kartenformat:** Karte als eigene Szene mit `MapInfo`-Ressource (Name, Größe, Start-

@@ -69,6 +69,10 @@ func _ready() -> void:
 	var markers := AttackMarkers.new()
 	markers.name = "AttackMarkers"
 	add_child(markers)
+	var radio := get_node_or_null("RadioCallouts") as RadioCallouts
+	if radio != null:
+		radio.watch_orders(orders)
+		radio.watch_headquarters(_map.get_headquarters(Teams.PLAYER_TEAM))
 
 
 ## Anzeigename der aktuellen Karte.

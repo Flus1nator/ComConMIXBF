@@ -54,3 +54,5 @@ func can_hit_air() -> bool:
 ## Kann die Waffe Bodeneinheiten bekämpfen?
 func can_hit_ground() -> bool:
 	return ground_damage_factor > 0.0
+## Schussgeräusch (Eintrag in der SoundLibrary, leer = still).
+@export var fire_sound: StringName = &""

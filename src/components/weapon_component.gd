@@ -19,6 +19,10 @@ const FLASH_TIME := 0.05
 const IMPACT_TIME := 0.25
 const TRACER_TIME := 0.07
 const EXPLOSION_TIME := 0.6
+const IMPACT_SOUND := &"bullet_impact"
+const IMPACT_METAL_SOUND := &"bullet_impact_metal"
+## Ab diesem sichtbaren Radius (m) klingt eine Explosion schwer.
+const LARGE_EXPLOSION_RADIUS := 2.5
 
 @export var data: WeaponData
 
@@ -29,7 +33,6 @@ var _flash: OmniLight3D
 var _flash_left: float = 0.0
 ## [MeshInstance3D, verbleibende Zeit]
 var _impacts: Array = []
-var _impact_mesh: SphereMesh
 
 
 func _ready() -> void:
@@ -43,13 +46,6 @@ func _ready() -> void:
 	_flash.omni_range = 3.0
 	_flash.visible = false
 	add_child(_flash)
-	_impact_mesh = SphereMesh.new()
-	_impact_mesh.radius = 0.08
-	_impact_mesh.height = 0.16
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = Color(1.0, 0.9, 0.3)
-	_impact_mesh.material = material
 
 
 func _physics_process(delta: float) -> void:
@@ -80,6 +76,7 @@ func try_fire(origin: Vector3, direction: Vector3, shooter: Unit = null, spread_
 	if not state.try_fire():
 		return false
 	var dir := WeaponState.apply_spread(direction, data.spread_degrees * maxf(spread_factor, 0.0), rng)
+	_play_fire_feedback(dir)
 	if data.projectile_speed > 0.0 and is_inside_tree():
 		_launch_projectile(origin, dir, shooter)
 		fired.emit(origin, origin + dir * data.max_range, null)
@@ -89,6 +86,7 @@ func try_fire(origin: Vector3, direction: Vector3, shooter: Unit = null, spread_
 		return true
 	var end_point := origin + dir * data.max_range
 	var collider: Object = null
+	var hit_normal := Vector3.UP
 	if is_inside_tree():
 		var query := PhysicsRayQueryParameters3D.create(origin, end_point)
 		if shooter != null:
@@ -97,7 +95,8 @@ func try_fire(origin: Vector3, direction: Vector3, shooter: Unit = null, spread_
 		if not result.is_empty():
 			end_point = result["position"]
 			collider = result["collider"]
-	_show_effects(end_point, collider != null)
+			hit_normal = result["normal"]
+	_show_effects(end_point, collider != null, collider, hit_normal)
 	fired.emit(origin, end_point, collider)
 	ammo_changed.emit(state.ammo, data.magazine_size)
 	_apply_hit(end_point, collider, shooter)
@@ -132,7 +131,7 @@ func _on_projectile_impacted(point: Vector3, collider: Object, shooter: Unit, ha
 	# Ist der Schütze inzwischen gefallen, verfällt der Treffer (Freund/Feind ist nicht mehr prüfbar).
 	if had_shooter and shooter == null:
 		return
-	_show_effects(point, collider != null)
+	_show_effects(point, collider != null, collider)
 	_apply_hit(point, collider, shooter)
 
 
@@ -229,7 +228,7 @@ static func should_damage(shooter: Unit, target: Unit) -> bool:
 	return shooter == null or shooter.is_enemy_of(target)
 
 
-func _show_effects(end_point: Vector3, did_hit: bool) -> void:
+func _show_effects(end_point: Vector3, did_hit: bool, collider: Object = null, normal: Vector3 = Vector3.UP) -> void:
 	_flash_left = FLASH_TIME
 	_flash.visible = true
 	if not is_inside_tree():
@@ -241,13 +240,18 @@ func _show_effects(end_point: Vector3, did_hit: bool) -> void:
 	if data.is_explosive():
 		_spawn_explosion(end_point)
 		return
-	var impact := MeshInstance3D.new()
-	impact.mesh = _impact_mesh
-	impact.top_level = true
-	impact.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(impact)
-	impact.global_position = end_point
-	_impacts.append([impact, IMPACT_TIME])
+	var surface := WeaponEffects.surface_of(collider)
+	WeaponEffects.spawn_impact(self, end_point, normal, surface)
+	Sfx.play_3d(self, IMPACT_METAL_SOUND if surface == WeaponEffects.Surface.METAL else IMPACT_SOUND, end_point)
+
+
+## Schussgeräusch und Mündungsfeuer beim Abfeuern (reine Darstellung).
+func _play_fire_feedback(direction: Vector3) -> void:
+	if not is_inside_tree():
+		return
+	Sfx.play_3d(self, data.fire_sound, global_position)
+	var size := 1.4 if data.is_explosive() else 0.45
+	WeaponEffects.spawn_muzzle_flash(self, global_position, direction, size)
 
 
 ## Größe der sichtbaren Explosion (Radius in m) einer Waffe mit Sprengwirkung.
@@ -317,3 +321,11 @@ func _spawn_explosion(point: Vector3) -> void:
 	tween.tween_property(material, "albedo_color:a", 0.0, EXPLOSION_TIME)
 	tween.tween_property(light, "light_energy", 0.0, EXPLOSION_TIME)
 	tween.chain().tween_callback(ball.queue_free)
+	WeaponEffects.spawn_explosion_extras(self, point, radius)
+	Sfx.play_3d(self, explosion_sound(radius), point)
+	GameEvents.explosion_happened.emit(point, radius)
+
+
+## Geräusch einer Explosion nach ihrem sichtbaren Radius.
+static func explosion_sound(radius: float) -> StringName:
+	return &"explosion_large" if radius >= LARGE_EXPLOSION_RADIUS else &"explosion_small"

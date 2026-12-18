@@ -13,6 +13,26 @@ const ROTOR_SPEED := 4.0
 @onready var _body_mesh: Node3D = get_node_or_null("Body")
 
 
+func _ready() -> void:
+	super()
+	_attach_rotor_model()
+	if has_model():
+		_body_mesh = get_node("Model")
+
+
+## Setzt das Rotormodell so unter „Rotor“, dass es um die Nabe dreht (Modell im selben Raum wie die Zelle).
+func _attach_rotor_model() -> void:
+	if data.rotor_model_scene == null or _rotor == null or not has_model():
+		return
+	var rotor_model := data.rotor_model_scene.instantiate() as Node3D
+	if rotor_model == null:
+		return
+	_rotor.position = Vector3(model_transform.origin.x, _rotor.position.y, model_transform.origin.z)
+	_rotor.add_child(rotor_model)
+	rotor_model.transform = _rotor.transform.affine_inverse() * model_transform
+	ModelFitter.apply_team_overlay(rotor_model, Teams.color_of(team), 0.2)
+
+
 func _physics_process(delta: float) -> void:
 	var altitude := get_altitude()
 	var horizontal := HeliMath.horizontal_velocity(velocity, move_direction, data.move_speed, data.acceleration,

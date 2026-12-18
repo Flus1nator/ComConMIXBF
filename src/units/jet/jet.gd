@@ -22,6 +22,17 @@ var flight_pitch: float = 0.0
 func _ready() -> void:
 	super()
 	speed = data.min_speed
+	var burner := Afterburner.new()
+	burner.name = "Afterburner"
+	burner.top_speed = maxf(data.move_speed, 1.0)
+	var body := get_node_or_null("Body") as Node3D
+	(body if body != null else self).add_child(burner)
+	burner.position = Vector3(0.0, 0.0, 5.1)
+	if has_model():
+		# Am Heck des Modells (Front zeigt nach -Z), etwas über der Unterkante.
+		burner.reparent(self, false)
+		burner.position = Vector3(model_aabb.get_center().x, model_aabb.position.y + model_aabb.size.y * 0.3,
+			model_aabb.end.z)
 
 
 func _physics_process(delta: float) -> void:
