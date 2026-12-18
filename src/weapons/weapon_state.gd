@@ -18,7 +18,10 @@ func _init(weapon_data: WeaponData) -> void:
 
 ## Lässt Zeit vergehen. Gibt true zurück, wenn in diesem Schritt das Nachladen fertig wurde.
 func tick(delta: float) -> bool:
-	cooldown = maxf(cooldown - delta, 0.0)
+	# Rest der Wartezeit über Frames mitnehmen (sonst sinkt die Feuerrate durch
+	# Frame-Rundung), aber höchstens einen Schritt, damit nach Pausen kein Doppelschuss kommt.
+	if cooldown > 0.0:
+		cooldown = maxf(cooldown - delta, -delta)
 	if reload_left <= 0.0:
 		return false
 	reload_left -= delta
@@ -43,7 +46,7 @@ func try_fire() -> bool:
 	if not can_fire():
 		return false
 	ammo -= 1
-	cooldown = 1.0 / data.fire_rate
+	cooldown += 1.0 / data.fire_rate
 	return true
 
 

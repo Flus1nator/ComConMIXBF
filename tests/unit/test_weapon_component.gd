@@ -47,6 +47,8 @@ func test_hit_enemy_takes_damage() -> void:
 	await wait_physics_frames(2)
 	watch_signals(shooter.weapon)
 	assert_true(_fire(shooter))
+	var params: Variant = get_signal_parameters(shooter.weapon, "fired")
+	gut.p("DEBUG fired=%s shooter=%s enemy=%s" % [params, shooter.global_position, enemy.global_position])
 	assert_eq(enemy.health.current_health, 70.0)
 	assert_signal_emitted(shooter.weapon, "hit_unit")
 
