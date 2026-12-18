@@ -130,7 +130,7 @@ Vorabversion im Updater.
   - Nach Sieg/Niederlage: Ergebnisanzeige mit „Nochmal“ und „Hauptmenü“
   - *Abnahme:* Rauchtest startet das Menü und das Gefecht; GUT-Test für Pause an/aus
 
-- [ ] **AP 2.2 – Ressource und Hauptquartier**
+- [x] **AP 2.2 – Ressource und Hauptquartier**
   - Ressource „Nachschub“: Startguthaben, Grundeinkommen, Nachschubpunkte auf der Karte, die Einkommen geben,
     solange ein eigener Soldat sie hält (Einnehmen durch Anwesenheit)
   - `Building`-Basis (Leben, Team, auswählbar) und Hauptquartier je Team in der Startzone

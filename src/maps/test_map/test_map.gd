@@ -34,6 +34,24 @@ func get_start_zone_center(team: Teams.Team) -> Vector3:
 	return zone.global_position
 
 
+## Hauptquartier eines Teams (null, wenn zerstört).
+func get_headquarters(team: Teams.Team) -> Building:
+	var node := get_node_or_null("Navigation/BlueHQ" if team == Teams.Team.BLUE else "Navigation/RedHQ")
+	var building := node as Building
+	if building == null or building.is_queued_for_deletion() or not building.is_alive():
+		return null
+	return building
+
+
+## Alle Nachschubpunkte der Karte.
+func get_supply_points() -> Array[SupplyPoint]:
+	var points: Array[SupplyPoint] = []
+	for child in $SupplyPoints.get_children():
+		if child is SupplyPoint:
+			points.append(child)
+	return points
+
+
 func is_navigation_ready() -> bool:
 	return navigation_region.navigation_mesh.get_polygon_count() > 0
 

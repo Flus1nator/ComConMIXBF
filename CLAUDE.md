@@ -44,6 +44,8 @@ src/
   camera/        CommandCamera (RTS), Kamera-Übergänge
   controllers/   UnitController (Basis), AIController, PlayerController
   units/         Unit-Basis + je Einheitentyp ein Unterordner (soldier/, tank/, …)
+  buildings/     Building-Basis + je Gebäudetyp ein Unterordner (hq/, …)
+  economy/       Nachschub: TeamEconomy, CaptureLogic, SupplyPoint, MatchEconomy
   components/    Wiederverwendbare Bausteine: Health, Weapon, Selectable, …
   weapons/       Waffenszenen und -logik
   ui/            HUD, Kommando-UI, Debug-Overlay
@@ -83,7 +85,11 @@ einer Sache liegen nebeneinander.
    (`UnitData`, `WeaponData`), nicht im Code. Balancing ohne Codeänderung.
 8. **Testbare Logik.** Rechnungen (Auswahlrechteck, Schaden, Kamera-Begrenzung, Zielwahl) gehören in
    statische Funktionen oder `RefCounted`-Klassen und bekommen GUT-Tests. Szenen bleiben dünn.
-9. **Keine Netzwerkannahmen jetzt, aber keine Sackgassen.** Spielzustand ändert sich nur in der
+9. **Gebäude und Wirtschaft.** Gebäude (`Building`, `StaticBody3D`) haben wie Einheiten Team, Leben und
+   keinen Eingabe-/KI-Code. Die Wirtschaft (`MatchEconomy`) gehört zur Partie-Szene, nicht zu einem Autoload,
+   damit „Nochmal“ alles sauber zurücksetzt. Ein Team ist besiegt, wenn sein HQ fällt oder es weder Einheiten
+   noch Produktionsgebäude hat (`MatchRules`).
+10. **Keine Netzwerkannahmen jetzt, aber keine Sackgassen.** Spielzustand ändert sich nur in der
    Spiellogik, nie direkt im Eingabe-Code.
 
 ## Code-Konventionen

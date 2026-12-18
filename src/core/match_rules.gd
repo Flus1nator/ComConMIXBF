@@ -1,7 +1,8 @@
 class_name MatchRules
 extends RefCounted
-## Siegbedingung der Testpartie (Architekturregel 8): Ein Team gewinnt, sobald das
-## andere keine lebenden Einheiten mehr hat.
+## Siegbedingung (Architekturregel 8).
+## Ein Team ist besiegt, wenn sein Hauptquartier zerstört ist oder es weder Einheiten
+## noch Produktionsgebäude mehr hat. Gewinner ist das einzige nicht besiegte Team.
 
 const NO_WINNER := -1
 
@@ -18,8 +19,24 @@ static func winner(counts: Dictionary) -> int:
 	return NO_WINNER
 
 
+## Ist ein Team mit diesem Stand besiegt?
+static func is_defeated(units_alive: int, has_hq: bool, producers: int) -> bool:
+	return not has_hq or (units_alive <= 0 and producers <= 0)
+
+
+## Siegerteam oder NO_WINNER. states: Team → {"units": int, "hq": bool, "producers": int}.
+## Fehlende Einträge zählen als 0 bzw. false.
+static func winner_from_states(states: Dictionary) -> int:
+	var counts: Dictionary = {}
+	for team: Variant in states:
+		var state: Dictionary = states[team]
+		var defeated := is_defeated(int(state.get("units", 0)), bool(state.get("hq", false)), int(state.get("producers", 0)))
+		counts[team] = 0 if defeated else 1
+	return winner(counts)
+
+
 ## Meldung für den Spieler (aus Sicht von Teams.PLAYER_TEAM).
 static func result_text(winning_team: int) -> String:
 	if winning_team == Teams.PLAYER_TEAM:
-		return "Sieg! Alle Gegner sind besiegt."
-	return "Niederlage! Alle eigenen Einheiten sind gefallen."
+		return "Sieg! Der Gegner ist besiegt."
+	return "Niederlage! Deine Basis ist gefallen."

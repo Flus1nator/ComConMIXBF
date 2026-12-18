@@ -8,6 +8,8 @@ extends Node3D
 signal fired(origin: Vector3, end_point: Vector3, collider: Object)
 ## Eine Einheit wurde getroffen und hat Schaden genommen.
 signal hit_unit(target: Unit, damage: float)
+## Ein feindliches Gebäude wurde getroffen.
+signal hit_building(target: Building, damage: float)
 ## Munition hat sich geändert.
 signal ammo_changed(ammo: int, magazine_size: int)
 signal reload_started
@@ -92,6 +94,10 @@ func try_fire(origin: Vector3, direction: Vector3, shooter: Unit = null) -> bool
 	if target != null and should_damage(shooter, target):
 		var applied := target.take_damage(data.damage, shooter)
 		hit_unit.emit(target, applied)
+	var building := collider as Building
+	if building != null and should_damage_building(shooter, building):
+		var building_damage := building.take_damage(data.damage * data.building_damage_factor, shooter)
+		hit_building.emit(building, building_damage)
 	if state.ammo <= 0:
 		reload()
 	return true
@@ -104,6 +110,13 @@ func reload() -> void:
 
 
 ## Bekommt das Ziel Schaden? Nur lebende Feinde; ohne Schützen (z. B. Falle) jeder.
+## Gebäude nehmen nur von Feinden Schaden (ohne Schützen: immer).
+static func should_damage_building(shooter: Unit, target: Building) -> bool:
+	if target == null or not target.is_alive():
+		return false
+	return shooter == null or Teams.are_enemies(shooter.team, target.team)
+
+
 static func should_damage(shooter: Unit, target: Unit) -> bool:
 	if target == null or not target.is_alive() or target == shooter:
 		return false
