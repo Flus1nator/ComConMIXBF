@@ -231,7 +231,7 @@ Vorabversion im Updater.
   - KI-Hubschrauber fliegt Befehle in Reiseflughöhe und greift an
   - *Abnahme:* GUT-Tests für Flugphysik (Auftrieb, Grenzen), Rauchtest Übernehmen
 
-- [ ] **AP 3.6 – Kampfjet**
+- [x] **AP 3.6 – Kampfjet**
   - Schnelle Flugsteuerung ohne Schweben, Anflüge mit Bordkanone/Raketen, Kreisen über dem Ziel
   - KI-Jet fliegt Angriffsanflüge
   - *Abnahme:* GUT-Tests für Flugmodell und Anflugplanung

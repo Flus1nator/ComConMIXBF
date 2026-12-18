@@ -34,6 +34,8 @@ extends Resource
 @export_range(0.0, 200.0) var cruise_altitude: float = 22.0
 ## Höchste Flughöhe über Grund (m).
 @export_range(1.0, 500.0) var max_altitude: float = 60.0
+## Mindestgeschwindigkeit in m/s (0 = kann schweben, z. B. Hubschrauber; > 0 = Flugzeug).
+@export_range(0.0, 200.0) var min_speed: float = 0.0
 @export_group("Produktion")
 ## Kosten in Nachschub.
 @export var cost: int = 100

@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://src/components/production_component.gd" id="3_production"]
 [ext_resource type="Resource" path="res://src/data/units/helicopter.tres" id="4_heli"]
 [ext_resource type="Script" path="res://src/data/unit_data.gd" id="5_unit_data"]
+[ext_resource type="Resource" path="res://src/data/units/jet.tres" id="6_jet"]
 
 [node name="Airfield" type="StaticBody3D"]
 script = ExtResource("1_building")
@@ -12,5 +13,5 @@ data = ExtResource("2_data")
 
 [node name="Production" type="Node" parent="."]
 script = ExtResource("3_production")
-options = Array[ExtResource("5_unit_data")]([ExtResource("4_heli")])
+options = Array[ExtResource("5_unit_data")]([ExtResource("4_heli"), ExtResource("6_jet")])
 exit_distance = 6.0
