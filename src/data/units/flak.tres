@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_data")
+role = &"air_defense"
 display_name = "Flugabwehr"
 max_health = 500.0
 move_speed = 9.0

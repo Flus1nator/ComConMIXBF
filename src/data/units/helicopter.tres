@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_data")
+role = &"helicopter"
 display_name = "Hubschrauber"
 max_health = 500.0
 move_speed = 22.0

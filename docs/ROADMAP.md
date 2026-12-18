@@ -242,7 +242,7 @@ Vorabversion im Updater.
 
 ### Block N – Gegner und Abschluss
 
-- [ ] **AP 3.8 – Gegner-KI mit gemischten Truppen**
+- [x] **AP 3.8 – Gegner-KI mit gemischten Truppen**
   - Kommandant baut Flugfeld und neue Einheiten, reagiert auf die Zusammensetzung des Spielers (z. B. Luftabwehr
     gegen Luftfahrzeuge)
   - *Abnahme:* GUT-Tests für Kontereinheiten-Wahl
