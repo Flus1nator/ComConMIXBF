@@ -15,6 +15,7 @@ max_health = 5000.0
 cost = 0
 build_time = 0.0
 size = Vector3(10, 5, 8)
+visual_style = &"hq"
 is_producer = false
 scene_path = "res://src/buildings/hq/hq.tscn"
 build_options = Array[ExtResource("1_data")]([ExtResource("2_barracks"), ExtResource("3_factory"), ExtResource("4_airfield"), ExtResource("5_trench"), ExtResource("6_turret"), ExtResource("7_tank_trap")])

@@ -15,6 +15,7 @@ func ground_height(x: float, z: float) -> float:
 ## Geländer an den Hügelrampen: Ohne sie verbindet die Wegfindung die Rampenseite nahe dem Fuß mit dem Boden,
 ## und Einheiten versuchen seitlich über die Kante zu steigen.
 func _build_layout() -> void:
+	_apply_surfaces()
 	var hill := navigation_region.get_node_or_null("CentralHill")
 	if hill == null:
 		return
@@ -23,7 +24,6 @@ func _build_layout() -> void:
 			continue
 		var shape := ramp.get_node("Collision") as CollisionShape3D
 		var size := (shape.shape as BoxShape3D).size
-		var mesh := (ramp.get_node("Mesh") as MeshInstance3D)
 		for side in [-1.0, 1.0]:
 			var rail_position := Vector3(side * (size.x * 0.5 - 0.25), size.y * 0.5 + 0.45, 0.0)
 			var rail_size := Vector3(0.5, 0.9, size.z)
@@ -31,8 +31,8 @@ func _build_layout() -> void:
 			rail_mesh.name = "Rail%s" % ("L" if side < 0 else "R")
 			var box := BoxMesh.new()
 			box.size = rail_size
-			box.material = (mesh.mesh as BoxMesh).material
 			rail_mesh.mesh = box
+			rail_mesh.material_override = MapMaterials.get_material(&"concrete")
 			rail_mesh.position = rail_position
 			ramp.add_child(rail_mesh)
 			var rail_shape := CollisionShape3D.new()
@@ -42,3 +42,14 @@ func _build_layout() -> void:
 			rail_shape.shape = box_shape
 			rail_shape.position = rail_position
 			ramp.add_child(rail_shape)
+
+
+## Echte Oberflächen statt Einfarbflächen: Hügel aus Erde, Felsen aus Fels, Deckungsmauern aus Beton.
+func _apply_surfaces() -> void:
+	var kinds := {"CentralHill": &"soil", "Rocks": &"rock", "Cover": &"concrete"}
+	for group: String in kinds:
+		var holder := navigation_region.get_node_or_null(group)
+		if holder == null:
+			continue
+		for mesh in ModelFitter.meshes_under(holder):
+			mesh.material_override = MapMaterials.get_material(kinds[group])

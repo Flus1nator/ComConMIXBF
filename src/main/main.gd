@@ -333,5 +333,5 @@ func _on_mode_changed(new_mode: int, _old_mode: int) -> void:
 
 
 func _update_mode_label(mode: int) -> void:
-	var hint := "Linksklick: auswählen · Doppelklick: alle dieses Typs · Strg+Zahl: Gruppe · Rechtsklick: bewegen · F: übernehmen" if mode == ModeManager.Mode.COMMAND else "Linksklick: schießen · Rechtsklick: zielen · R: nachladen · E: ein-/aussteigen · V/C: nächste/vorige Einheit · Tab: Kommandoansicht"
+	var hint := "LMT: auswählen · Doppelklick: ganzer Typ · Strg+Zahl: Gruppe · RMT: Befehl · F: übernehmen" if mode == ModeManager.Mode.COMMAND else "Linksklick: schießen · Rechtsklick: zielen · R: nachladen · E: ein-/aussteigen · V/C: nächste/vorige Einheit · Tab: Kommandoansicht"
 	_mode_label.text = "Modus: %s   (%s)" % [ModeManager.mode_name(mode), hint]

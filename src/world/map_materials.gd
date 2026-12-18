@@ -21,6 +21,12 @@ const BASE_COLORS := {
 	&"container_red": Color(0.55, 0.16, 0.12),
 	&"container_blue": Color(0.12, 0.26, 0.45),
 }
+## Einfärbung der Texturen: Dächer rötlich (Ziegeltextur), Asphalt dunkler (die Textur ist sehr hell).
+const TEXTURE_TINTS := {
+	&"roof": Color(1.0, 0.75, 0.7),
+	&"asphalt": Color(0.5, 0.5, 0.52),
+	&"concrete": Color(0.85, 0.85, 0.83),
+}
 ## Wiederholung der Texturen pro Meter.
 const TEXTURE_SCALE := 0.25
 
@@ -36,7 +42,7 @@ static func get_material(kind: StringName) -> StandardMaterial3D:
 	material.roughness = 0.9
 	var albedo := texture_path(kind, "albedo")
 	if ResourceLoader.exists(albedo):
-		material.albedo_color = Color.WHITE if kind != &"roof" else Color(1.0, 0.75, 0.7)
+		material.albedo_color = TEXTURE_TINTS.get(kind, Color.WHITE)
 		material.albedo_texture = load(albedo)
 		material.uv1_triplanar = true
 		material.uv1_world_triplanar = true

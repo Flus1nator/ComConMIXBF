@@ -28,6 +28,8 @@ für Terminal-Ausgaben immer die `_console`-Variante verwenden).
 | Import (nötig nach frischem Checkout, vor Headless-Läufen) | `godot --headless --path . --import` |
 | Rauchtest Hauptszene | `godot --headless --path . -s res://tests/smoke/smoke_main_scene.gd` |
 | GUT-Tests | `godot --headless --path . -s res://addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json` |
+| Fahrtest aller Karten | `godot --headless --fixed-fps 60 --path . res://tools/nav_audit/nav_audit.tscn` |
+| Standbilder (Forward+, z. B. mit lavapipe + xvfb-run) | `godot --path . --resolution 1280x720 res://tools/shots/shots.tscn -- /ziel` |
 | Alles zusammen | `GODOT=/pfad/zu/godot tools/check.sh` |
 
 Exit-Code 0 = grün. Vor jedem Pull Request muss `tools/check.sh` grün sein (sofern Godot verfügbar ist).
@@ -111,7 +113,14 @@ einer Sache liegen nebeneinander.
    `MatchSetup` tauscht den Knoten „Map“ in main.tscn vor dem Start gegen die gewählte Karte. Neue Karten bauen
    ihren Inhalt in `_build_layout()` mit den Helfern von `ProceduralMap`; alles Blockierende liegt unter „Navigation“.
    Navmeshes werden nur beim Kartenstart synchron gebacken; im Spiel `GameMap.rebake_navigation()` (Hintergrund).
-13. **Keine Netzwerkannahmen jetzt, aber keine Sackgassen.** Spielzustand ändert sich nur in der
+13. **Kanten und Wegfindung.** Die Navmeshes verbinden Stufen nur bis eine Zelle (`GameMap.NAV_MAX_CLIMB`), Fahrzeuge
+   nur Hänge bis `GameMap.VEHICLE_MAX_SLOPE`. Bodeneinheiten steigen per `Unit.move_with_step()` über Kanten bis
+   `UnitData.step_height`. Erhöhte Flächen (Brücken, Rampen) bekommen Auffahrten und seitliche Geländer
+   (`ProceduralMap.add_bridge`/`add_ramp`), damit niemand seitlich hinaufsteigt oder abstürzt. Nach Kartenänderungen
+   muss `tools/nav_audit` grün sein (läuft in der CI).
+14. **Auswahl.** Doppelklick = alle sichtbaren eigenen Einheiten desselben Typs, Gruppen (`ControlGroups`) über
+   Strg/Shift + Zahl. Gebäude sehen nach `BuildingData.visual_style` aus (`BuildingVisuals`), Teamfarbe nur als Akzent.
+15. **Keine Netzwerkannahmen jetzt, aber keine Sackgassen.** Spielzustand ändert sich nur in der
    Spiellogik, nie direkt im Eingabe-Code.
 
 ## Code-Konventionen

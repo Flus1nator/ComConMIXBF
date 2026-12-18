@@ -19,6 +19,10 @@ var _failures: int = 0
 
 
 func _ready() -> void:
+	# Notbremse: Bricht ein Skriptfehler den Lauf ab, soll die CI nicht bis zum Zeitlimit hängen.
+	get_tree().create_timer(900.0, true, false, true).timeout.connect(func() -> void:
+		push_error("NAV AUDIT: Zeitlimit überschritten")
+		get_tree().quit(2))
 	_run.call_deferred()
 
 

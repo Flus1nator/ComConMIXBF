@@ -39,6 +39,7 @@ func _ready() -> void:
 	navigation_region.navigation_mesh = navigation_region.navigation_mesh.duplicate()
 	navigation_region.navigation_mesh.agent_max_climb = NAV_MAX_CLIMB
 	_build_layout()
+	_style_start_zones()
 	_create_vehicle_navigation()
 	navigation_region.bake_finished.connect(_on_bake_finished, CONNECT_ONE_SHOT)
 	# Beim Start synchron backen: Einheiten brauchen das Navmesh sofort.
@@ -56,6 +57,39 @@ func _notification(what: int) -> void:
 ## Baut den Karteninhalt per Code auf, bevor das Navmesh gebacken wird (für prozedurale Karten).
 func _build_layout() -> void:
 	pass
+
+
+## Startzonen dezent markieren: kaum sichtbare Fläche mit Rand in Teamfarbe statt einer bunten Platte.
+func _style_start_zones() -> void:
+	for zone_name in ["BlueStartZone", "RedStartZone"]:
+		var marker := get_node_or_null("%s/Marker" % zone_name) as MeshInstance3D
+		if marker == null or not (marker.mesh is PlaneMesh):
+			continue
+		var plane := marker.mesh as PlaneMesh
+		var color := Teams.color_of(Teams.Team.BLUE if zone_name.begins_with("Blue") else Teams.Team.RED)
+		var fill := StandardMaterial3D.new()
+		fill.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		fill.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		fill.albedo_color = Color(color.r, color.g, color.b, 0.06)
+		marker.material_override = fill
+		var edge := fill.duplicate() as StandardMaterial3D
+		edge.albedo_color = Color(color.r, color.g, color.b, 0.55)
+		var half := plane.size * 0.5
+		var strips := [
+			[Vector3(plane.size.x, 0.04, 0.3), Vector3(0, 0.02, -half.y)],
+			[Vector3(plane.size.x, 0.04, 0.3), Vector3(0, 0.02, half.y)],
+			[Vector3(0.3, 0.04, plane.size.y), Vector3(-half.x, 0.02, 0)],
+			[Vector3(0.3, 0.04, plane.size.y), Vector3(half.x, 0.02, 0)],
+		]
+		for strip: Array in strips:
+			var box := BoxMesh.new()
+			box.size = strip[0]
+			var instance := MeshInstance3D.new()
+			instance.mesh = box
+			instance.material_override = edge
+			instance.position = strip[1]
+			instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			marker.add_child(instance)
 
 
 ## Spielbare Fläche (x/z) für Kamera, Nebel und Minikarte.

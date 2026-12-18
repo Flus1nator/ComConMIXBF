@@ -28,6 +28,8 @@ const WaterShader := preload("res://src/world/water/water.gdshader")
 @export var infantry_blocker_height: float = 2.4
 ## Tiefe des Wassers unter der Oberfläche (für die Sperre).
 @export var depth: float = 3.0
+## Weicher, ausgefranster Rechteckrand. Aus bei Abschnitten, die an weitere Wasserflächen stoßen (Fluss).
+@export var soft_edges: bool = true
 
 var _units_inside: Array[Unit] = []
 
@@ -84,6 +86,7 @@ func _build() -> void:
 	var material := ShaderMaterial.new()
 	material.shader = WaterShader
 	material.set_shader_parameter("size", size)
+	material.set_shader_parameter("soft_edges", soft_edges)
 	surface.material_override = material
 	surface.position.y = surface_height
 	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

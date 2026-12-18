@@ -379,4 +379,21 @@ Versionen 0.5.0-alpha.N, Abschluss v0.5.0 mit Gameplay-Video.
   *Video: Demo-Partie auf der Testkarte, danach Kartenrundgang (tools/demo/map_tour.tscn) mit Gefecht auf
   Flusstal, Hafenstadt und Gebirgspass.*
 
+## Phase 4b – Vorzeigbar (v0.6.0)
+
+Robins Rückmeldung nach v0.5.0: gleiche Einheiten schnell auswählen und Gruppen bilden, kürzere Bauzeiten,
+schnellere Einnahme mit mehr Einheiten, KI verfährt sich an Kanten, Brücken nicht befahrbar, Optik weniger nach Demo.
+Ein Pull Request für den ganzen Block.
+
+- [x] **AP 4b.1 – Auswahl und Gruppen:** Doppelklick wählt alle sichtbaren eigenen Einheiten desselben Typs,
+  Strg + Zahl speichert die Auswahl als Gruppe, Shift + Zahl ergänzt, Zahl wählt, zweimal Zahl springt mit der Kamera hin.
+  *Übernehmen geht jetzt nur noch mit F (der Doppelklick ist für die Typauswahl).*
+- [x] **AP 4b.2 – Tempo:** Bauzeiten etwa 40 % kürzer; Einnahme mit jeder weiteren Einheit schneller (bis fünffach).
+- [x] **AP 4b.3 – Wegfindung und Kanten:** Brücken mit Auffahrten und Geländern; Einheiten steigen über Kanten bis
+  0,6 m; Navmesh verbindet nur noch Stufen bis eine Zelle; Fahrzeuge meiden Hänge über 30°; Schluchten flacher;
+  Containerterminal mit freiem Hof. Fahrtest `tools/nav_audit` (alle Karten, Panzer, Artillerie, Soldat) in der CI.
+- [x] **AP 4b.4 – Optik:** Dunstschleier über dem Schlachtfeld entfernt, kräftigere Farben; Gebäude (HQ, Kaserne,
+  Fabrik, Flugfeld) als echte Bauwerke mit Teamakzenten und Requisiten; Fluss ohne Nähte, Uferschaum am echten
+  Ufer; dunkler Asphalt; dezente Startzonen; Geschütztürme aus Beton und Metall.
+
 *Später (Phase 5+):* Speichern/Laden, Kampagne/Szenarien, Mehrspieler-Machbarkeit.

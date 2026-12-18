@@ -253,9 +253,11 @@ func add_ramp(node_name: String, top: Vector3, foot: Vector3, width: float, kind
 
 
 ## Wasserfläche. Tiefes Wasser (blocks_infantry) liegt unter der Navigation und sperrt alle Bodentruppen.
+## `soft_edges = false` für Abschnitte, die an weitere Wasserflächen stoßen (keine Nähte im Fluss).
 func add_water(node_name: String, rect: Rect2, surface_y: float, blocks_vehicles: bool, blocks_infantry: bool,
-		water_depth: float = 3.0, infantry_blocker_height: float = 2.4) -> WaterBody:
+		water_depth: float = 3.0, infantry_blocker_height: float = 2.4, soft_edges: bool = true) -> WaterBody:
 	var water := WaterBody.new()
+	water.soft_edges = soft_edges
 	water.name = node_name
 	water.size = rect.size
 	water.blocks_vehicles = blocks_vehicles

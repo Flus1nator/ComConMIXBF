@@ -184,27 +184,11 @@ func _build_placeholder() -> void:
 		collision.position.y = size.y * 0.5
 		add_child(collision)
 	if not has_node("Body"):
-		var mesh := BoxMesh.new()
-		mesh.size = size
-		var body := MeshInstance3D.new()
-		body.name = "Body"
-		body.mesh = mesh
-		body.position.y = size.y * 0.5
-		var material := StandardMaterial3D.new()
-		material.albedo_color = Teams.color_of(team).lerp(Color(0.22, 0.22, 0.24), 0.3)
-		body.material_override = material
-		add_child(body)
-		# Dachstreifen in Teamfarbe, damit man das Team aus der Kommandoansicht erkennt.
-		var roof_mesh := BoxMesh.new()
-		roof_mesh.size = Vector3(size.x * 0.9, 0.2, size.z * 0.9)
-		var roof := MeshInstance3D.new()
-		roof.name = "Roof"
-		roof.mesh = roof_mesh
-		roof.position.y = size.y + 0.1
-		var roof_material := StandardMaterial3D.new()
-		roof_material.albedo_color = Teams.color_of(team)
-		roof.material_override = roof_material
-		add_child(roof)
+		var style := data.visual_style if data != null else &""
+		var parts := BuildingVisuals.build(style, size, Teams.color_of(team))
+		add_child(parts[0])
+		add_child(parts[1])
+		BuildingVisuals.add_props(self, style, size)
 	if not has_node("SelectionFrame"):
 		var frame_mesh := BoxMesh.new()
 		frame_mesh.size = Vector3(size.x + 1.2, 0.08, size.z + 1.2)

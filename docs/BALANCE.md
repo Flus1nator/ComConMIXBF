@@ -72,3 +72,20 @@ Die Sichtweite (Nebel des Krieges) bleibt größer als die Reichweite: Einheiten
   60 % seiner Metallkosten (Panzer 90, Jet 150). Liegt der Vorrat unter 150, kommt langsam (1/s) Metall bis
   150 nach, damit ein Team nie ganz ohne Fahrzeuge dasteht. Obergrenze 1800.
 - Die KI hat dieselben Regeln; der Schwierigkeitsgrad wirkt auf Einkommen und Notreserve.
+
+## Bauzeiten und Einnahme (v0.6.0)
+
+Robins Rückmeldung: Die Bauzeiten passten nicht zur Rundenlänge. Alle Bauzeiten sind etwa 40 % kürzer.
+
+| Einheit | Bauzeit | | Gebäude | Bauzeit |
+|---|---|---|---|---|
+| Soldat | 3,5 s | | Kaserne | 12 s |
+| Scharfschütze | 5 s | | Fabrik | 16 s |
+| Panzer | 8 s | | Flugfeld | 16 s |
+| Flak | 7 s | | Schützengraben | 7 s |
+| Artillerie | 10 s | | Geschützturm | 11 s |
+| Hubschrauber | 11 s | | Panzersperre | 4 s |
+| Jet | 14 s | | | |
+
+Einnahme eines Nachschubpunkts: Eine Einheit braucht wie bisher 8 s (neutral → eigen). Jede weitere Einheit im Kreis
+beschleunigt linear, höchstens fünffach (5 Einheiten: 1,6 s). An der Fahne steht während der Einnahme das Tempo (×N).

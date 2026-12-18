@@ -10,6 +10,8 @@ extends Resource
 @export var build_time: float = 0.0
 ## Größe des Gebäudes (Breite, Höhe, Tiefe) in Metern.
 @export var size: Vector3 = Vector3(8, 4, 8)
+## Aussehen (BuildingVisuals): &"hq", &"barracks", &"factory", &"airfield"; leer = schlichter Block.
+@export var visual_style: StringName = &""
 ## Kann das Gebäude Einheiten herstellen? Ein Team mit Produktion ist ohne Einheiten nicht besiegt.
 @export var is_producer: bool = false
 ## Nur Waffen mit Sprengwirkung beschädigen das Gebäude (Panzersperre); Gewehre prallen ab.

@@ -7,7 +7,7 @@ extends ProceduralMap
 const BRIDGES_X: Array[float] = [-90.0, 0.0, 90.0]
 const FORDS_X: Array[float] = [-45.0, 45.0]
 const RIVER_HALF_WIDTH := 11.0
-const WATER_Y := -1.3
+const WATER_Y := -0.9
 const DECK_Y := 0.45
 
 
@@ -61,14 +61,14 @@ func _build_river() -> void:
 		var rect := Rect2(from, z, to - from, width)
 		if _near_any(middle, BRIDGES_X, 5.5):
 			# Unter der Brücke: niedrige Sperre, damit niemand unter der Fahrbahn durchs Flussbett läuft.
-			add_water("UnderBridge%d" % i, rect, WATER_Y, false, true, 2.5, 1.0)
+			add_water("UnderBridge%d" % i, rect, WATER_Y, false, true, 2.5, 1.0, false)
 		elif _near_any(middle, FORDS_X, 7.5):
-			add_water("Ford%d" % i, Rect2(from, z - 2.0, to - from, width + 4.0), WATER_Y + 0.4, true, false)
+			add_water("Ford%d" % i, Rect2(from, z - 2.0, to - from, width + 4.0), WATER_Y, true, false, 3.0, 2.4, false)
 		else:
-			add_water("River%d" % i, rect, WATER_Y, true, true)
+			add_water("River%d" % i, rect, WATER_Y, true, true, 3.0, 2.4, false)
 	# Fluss außerhalb des Spielfelds (nur Darstellung).
-	add_water("RiverOuterWest", Rect2(-480, z, 320, width), WATER_Y, false, false)
-	add_water("RiverOuterEast", Rect2(160, z, 320, width), WATER_Y, false, false)
+	add_water("RiverOuterWest", Rect2(-480, z, 320, width), WATER_Y, false, false, 3.0, 2.4, false)
+	add_water("RiverOuterEast", Rect2(160, z, 320, width), WATER_Y, false, false, 3.0, 2.4, false)
 
 
 func _build_village(side: float, suffix: String) -> void:

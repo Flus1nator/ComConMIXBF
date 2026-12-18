@@ -41,12 +41,12 @@ func _build_layout() -> void:
 
 
 func _build_sea() -> void:
-	add_water("HarborNorth", Rect2(SEA_X, -180, 150 - SEA_X, 174), WATER_Y, true, true, 6.0)
-	add_water("HarborSouth", Rect2(SEA_X, 6, 150 - SEA_X, 174), WATER_Y, true, true, 6.0)
-	add_water("HarborMoleEnd", Rect2(SEA_X + 40, -6, 150 - SEA_X - 40, 12), WATER_Y, true, true, 6.0)
-	add_water("SeaOuter", Rect2(150, -700, 600, 1400), WATER_Y, false, false)
-	add_water("SeaOuterNorth", Rect2(SEA_X, -700, 150 - SEA_X, 520), WATER_Y, false, false)
-	add_water("SeaOuterSouth", Rect2(SEA_X, 180, 150 - SEA_X, 520), WATER_Y, false, false)
+	add_water("HarborNorth", Rect2(SEA_X, -180, 150 - SEA_X, 174), WATER_Y, true, true, 6.0, 2.4, false)
+	add_water("HarborSouth", Rect2(SEA_X, 6, 150 - SEA_X, 174), WATER_Y, true, true, 6.0, 2.4, false)
+	add_water("HarborMoleEnd", Rect2(SEA_X + 40, -6, 150 - SEA_X - 40, 12), WATER_Y, true, true, 6.0, 2.4, false)
+	add_water("SeaOuter", Rect2(150, -700, 600, 1400), WATER_Y, false, false, 3.0, 2.4, false)
+	add_water("SeaOuterNorth", Rect2(SEA_X, -700, 150 - SEA_X, 520), WATER_Y, false, false, 3.0, 2.4, false)
+	add_water("SeaOuterSouth", Rect2(SEA_X, 180, 150 - SEA_X, 520), WATER_Y, false, false, 3.0, 2.4, false)
 	add_block("QuayWallNorth", Vector3(SEA_X - 0.6, WATER_Y - 3.0, -93), Vector3(1.2, 3.4, 174), &"concrete")
 	add_block("QuayWallSouth", Vector3(SEA_X - 0.6, WATER_Y - 3.0, 93), Vector3(1.2, 3.4, 174), &"concrete")
 
