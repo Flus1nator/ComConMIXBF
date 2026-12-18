@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/data/weapon_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Bordkanone"
+damage = 20.0
+fire_rate = 10.0
+max_range = 140.0
+magazine_size = 60
+reload_time = 3.0
+spread_degrees = 1.2
+automatic = true
+building_damage_factor = 0.8
+vehicle_damage_factor = 0.5
+splash_radius = 1.5
+splash_damage = 10.0

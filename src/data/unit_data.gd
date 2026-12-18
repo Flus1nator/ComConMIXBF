@@ -25,6 +25,15 @@ extends Resource
 ## Drehgeschwindigkeit des Turms in Grad pro Sekunde.
 @export_range(1.0, 720.0) var turret_turn_speed: float = 90.0
 
+@export_group("Luftfahrzeug")
+## Fliegt (keine Schwerkraft im Flug, Höhe über vertical_input, KI hält Reiseflughöhe).
+@export var is_aircraft: bool = false
+## Steig-/Sinkgeschwindigkeit in m/s.
+@export_range(0.0, 50.0) var climb_speed: float = 6.0
+## Flughöhe über Grund, die die KI hält (m).
+@export_range(0.0, 200.0) var cruise_altitude: float = 22.0
+## Höchste Flughöhe über Grund (m).
+@export_range(1.0, 500.0) var max_altitude: float = 60.0
 @export_group("Produktion")
 ## Kosten in Nachschub.
 @export var cost: int = 100

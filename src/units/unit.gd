@@ -32,6 +32,8 @@ var wants_fire: bool = false
 var wants_reload: bool = false
 ## Zielen (Zoom der Ego-/Turmkamera).
 var wants_aim: bool = false
+## Steigen (+1) oder Sinken (-1), nur für Luftfahrzeuge.
+var vertical_input: float = 0.0
 
 ## Von der Auswahl in der Kommandoansicht gesetzt (nur Darstellung).
 var is_selected: bool = false
@@ -107,6 +109,7 @@ func clear_intents() -> void:
 	wants_fire = false
 	wants_reload = false
 	wants_aim = false
+	vertical_input = 0.0
 
 
 ## Schaden über die HealthComponent (Kurzform für Waffen).
@@ -119,6 +122,11 @@ func set_navigation_map(map: RID) -> void:
 	var agent := get_node_or_null("NavigationAgent3D") as NavigationAgent3D
 	if agent != null and map.is_valid():
 		agent.set_navigation_map(map)
+
+
+## Höhe über Grund in Metern (Bodeneinheiten: 0).
+func get_altitude() -> float:
+	return 0.0
 
 
 func is_alive() -> bool:

@@ -222,11 +222,11 @@ Vorabversion im Updater.
 
 ### Block M – Luft
 
-- [ ] **AP 3.4 – Flugfeld**
+- [x] **AP 3.4 – Flugfeld**
   - Gebäude „Flugfeld“ (braucht Fabrik) mit Landeplatz, baut Luftfahrzeuge
   - *Abnahme:* GUT-Test Bauvoraussetzung
 
-- [ ] **AP 3.5 – Hubschrauber**
+- [x] **AP 3.5 – Hubschrauber**
   - Flugsteuerung (Steigen/Sinken, Drehen, Neigen), Schweben, Landen; Bordwaffe gegen Bodenziele
   - KI-Hubschrauber fliegt Befehle in Reiseflughöhe und greift an
   - *Abnahme:* GUT-Tests für Flugphysik (Auftrieb, Grenzen), Rauchtest Übernehmen

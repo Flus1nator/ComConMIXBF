@@ -42,6 +42,11 @@ static func vehicle_move_vector(hull_forward: Vector3, input: Vector2) -> Vector
 	return (-forward).rotated(Vector3.UP, -steer)
 
 
+## Steig-/Sinkachse aus zwei Tasten (+1 steigen, -1 sinken, beide = 0).
+static func vertical_axis(up: bool, down: bool) -> float:
+	return (1.0 if up else 0.0) - (1.0 if down else 0.0)
+
+
 func activate(target_unit: Node3D) -> void:
 	super(target_unit)
 	var u := target_unit as Unit
@@ -86,7 +91,12 @@ func _physics_process(_delta: float) -> void:
 		return
 	var u := unit as Unit
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	if u.data != null and u.data.is_vehicle:
+	if u.data != null and u.data.is_aircraft:
+		# Fliegen: WASD relativ zur Blickrichtung, Leertaste steigen, Strg sinken.
+		u.move_direction = move_vector(input, _yaw)
+		u.vertical_input = vertical_axis(Input.is_action_pressed("jump"), Input.is_action_pressed("crouch"))
+		u.wants_sprint = false
+	elif u.data != null and u.data.is_vehicle:
 		u.move_direction = vehicle_move_vector(-u.global_basis.z, input)
 		u.wants_sprint = false
 	else:
