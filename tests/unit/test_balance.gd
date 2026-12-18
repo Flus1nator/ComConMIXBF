@@ -144,7 +144,7 @@ func test_reserve_keeps_a_team_in_the_game() -> void:
 func test_money_keeps_troops_coming() -> void:
 	var account := TeamEconomy.new(EconomyRes)
 	# Ohne einen einzigen Nachschubpunkt reicht das Grundeinkommen für einen Soldaten pro Minute …
-	assert_gte(account.income_per_second(0) * 60.0, Soldier.cost)
+	assert_gte(account.income_per_second(0) * 60.0, float(Soldier.cost))
 	# … mit einem Punkt für mindestens drei, aber nicht für eine Flut von Panzern.
 	assert_gte(account.income_per_second(1) * 60.0, Soldier.cost * 3.0)
 	assert_lt(account.income_per_second(3) * 60.0, Tank.cost * 3.0, "selbst drei Punkte bezahlen keine 3 Panzer pro Minute")
