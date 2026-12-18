@@ -194,11 +194,65 @@ Vorabversion im Updater.
 
 ---
 
-## Phase 3–4 (grob, wird vor Start detailliert)
+## Phase 3 – Vielfalt (Detailplan)
 
-**Phase 3 – Vielfalt:** Sniper (Zielfernrohr, Ballistik) · Artillerie (indirektes Feuer, Zielmarkierung aus der
-Kommandoansicht) · Hubschrauber (Flugsteuerung, Landen) · Kampfjet (schnelle Flugsteuerung, Anflüge) ·
-Luftabwehr als Gegenspieler.
+Ziel: neue Einheitentypen mit eigener Spielweise in beiden Modi, auch in der Luft, und eine Gegner-KI, die sie
+einsetzt. Gleiche Definition of Done wie bisher. Jedes AP erhöht die Version (`0.3.0-alpha.N`) und erscheint als
+Vorabversion im Updater.
+
+### Block K – Grundlagen
+
+- [x] **AP 3.1 – Fahrzeug-Wegfindung**
+  - Eigenes Navmesh für Fahrzeuge (gleiche Geometrie, größerer Abstand zu Hindernissen), wird mit dem Soldaten-
+    Navmesh gebacken und nach dem Bau eines Gebäudes erneuert; Panzer nutzen es automatisch
+  - *Abnahme:* GUT-Tests: Fahrzeugpfad zwischen den Startzonen, mehr Wandabstand, Panzer nutzen die Fahrzeugkarte
+
+### Block L – Infanterie und Artillerie
+
+- [ ] **AP 3.2 – Scharfschütze**
+  - Neuer Soldatentyp aus der Kaserne: Zielfernrohr (starker Zoom mit `aim`, Overlay), Projektil mit Flugzeit und
+    Geschossabfall (testbare Ballistik), hoher Schaden, langsame Schussfolge, große Sichtweite
+  - KI nutzt die Reichweite (greift auf Distanz an)
+  - *Abnahme:* GUT-Tests für Ballistik und Schaden
+
+- [ ] **AP 3.3 – Artillerie**
+  - Fahrzeug aus der Fabrik mit indirektem Feuer: Granate im Bogen (Mindest-/Höchstreichweite), Flächenschaden
+  - Kommandoansicht: Befehl „Feuer auf Position“ mit Zielmarkierung; Direktmodus: Bogenvorschau beim Zielen
+  - *Abnahme:* GUT-Tests für Bogenberechnung und Reichweite
+
+### Block M – Luft
+
+- [ ] **AP 3.4 – Flugfeld**
+  - Gebäude „Flugfeld“ (braucht Fabrik) mit Landeplatz, baut Luftfahrzeuge
+  - *Abnahme:* GUT-Test Bauvoraussetzung
+
+- [ ] **AP 3.5 – Hubschrauber**
+  - Flugsteuerung (Steigen/Sinken, Drehen, Neigen), Schweben, Landen; Bordwaffe gegen Bodenziele
+  - KI-Hubschrauber fliegt Befehle in Reiseflughöhe und greift an
+  - *Abnahme:* GUT-Tests für Flugphysik (Auftrieb, Grenzen), Rauchtest Übernehmen
+
+- [ ] **AP 3.6 – Kampfjet**
+  - Schnelle Flugsteuerung ohne Schweben, Anflüge mit Bordkanone/Raketen, Kreisen über dem Ziel
+  - KI-Jet fliegt Angriffsanflüge
+  - *Abnahme:* GUT-Tests für Flugmodell und Anflugplanung
+
+- [ ] **AP 3.7 – Luftabwehr**
+  - Flugabwehrfahrzeug (Fabrik), trifft Luftziele gut und Bodenziele schlecht; Gewehre schaden Luftfahrzeugen kaum
+  - *Abnahme:* GUT-Tests für Zielwahl Luft/Boden
+
+### Block N – Gegner und Abschluss
+
+- [ ] **AP 3.8 – Gegner-KI mit gemischten Truppen**
+  - Kommandant baut Flugfeld und neue Einheiten, reagiert auf die Zusammensetzung des Spielers (z. B. Luftabwehr
+    gegen Luftfahrzeuge)
+  - *Abnahme:* GUT-Tests für Kontereinheiten-Wahl
+
+- [ ] **AP 3.9 – Testversion v0.3** 🎯 *Meilenstein v0.3*
+  - Balancing-Durchgang, Spieltest-Checkliste, Gameplay-Video aus der CI, Release v0.3.0
+
+---
+
+## Phase 4 (grob, wird vor Start detailliert)
 
 **Phase 4 – Politur & Skalierung:** echte Modelle und Animationen, Sound, Effekte · größere Karten, LOD,
 Performance für viele Einheiten · Einstellungen, Speichern · Kampagne/Szenarien · Mehrspieler-Machbarkeit.

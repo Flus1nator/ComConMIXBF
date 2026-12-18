@@ -86,6 +86,43 @@ func test_ramps_are_solid_underneath() -> void:
 		assert_gt(hits.size(), 0, "Unter der Rampe ist ein Hohlraum bei %s" % point)
 
 
+func test_vehicle_navmesh_is_baked_with_larger_radius() -> void:
+	assert_gt(_map.vehicle_navigation_mesh.get_polygon_count(), 0, "Fahrzeug-Navmesh hat keine Polygone")
+	assert_eq(_map.vehicle_navigation_mesh.agent_radius, TestMap.VEHICLE_AGENT_RADIUS)
+	assert_gt(TestMap.VEHICLE_AGENT_RADIUS, _map.navigation_region.navigation_mesh.agent_radius)
+
+
+func test_vehicle_path_between_vehicle_spawns_exists() -> void:
+	await _await_map_sync(_map.vehicle_navigation_map, _map.get_vehicle_spawn(Teams.Team.BLUE))
+	var from := _map.get_vehicle_spawn(Teams.Team.BLUE)
+	var to := _map.get_vehicle_spawn(Teams.Team.RED)
+	var path := NavigationServer3D.map_get_path(_map.vehicle_navigation_map, from, to, true)
+	assert_gt(path.size(), 1, "Kein Fahrzeugpfad zwischen den Startzonen")
+	if path.size() > 0:
+		assert_lt(Vector2(path[-1].x - to.x, path[-1].z - to.z).length(), 2.0, "Fahrzeugpfad endet nicht in Rot")
+
+
+func test_vehicle_navmesh_keeps_more_distance_to_walls() -> void:
+	await _await_navigation_sync()
+	await _await_map_sync(_map.vehicle_navigation_map, _map.get_vehicle_spawn(Teams.Team.BLUE))
+	# Ein Punkt direkt an der Ostwand: das Fahrzeugnetz endet deutlich früher als das der Soldaten.
+	var probe := Vector3(120, 0, 0)
+	var soldier := NavigationServer3D.map_get_closest_point(_map.navigation_region.get_navigation_map(), probe)
+	var vehicle := NavigationServer3D.map_get_closest_point(_map.vehicle_navigation_map, probe)
+	assert_lt(vehicle.x, soldier.x - 1.0, "Fahrzeugnetz hält nicht mehr Abstand (Soldat %s, Fahrzeug %s)" % [soldier, vehicle])
+
+
+## Wartet, bis `nav_map` synchronisiert ist und `probe` auf dem Netz liegt (höchstens 2 s).
+func _await_map_sync(nav_map: RID, probe: Vector3) -> void:
+	for _i in 120:
+		if NavigationServer3D.map_get_iteration_id(nav_map) > 0 \
+				and Vector2(NavigationServer3D.map_get_closest_point(nav_map, probe).x - probe.x,
+					NavigationServer3D.map_get_closest_point(nav_map, probe).z - probe.z).length() < 1.0:
+			return
+		await wait_physics_frames(1)
+	gut.p("Fahrzeugkarte nicht synchron: iteration=%d" % NavigationServer3D.map_get_iteration_id(nav_map))
+
+
 func _get_path(from: Vector3, to: Vector3) -> PackedVector3Array:
 	var nav_map := _map.navigation_region.get_navigation_map()
 	return NavigationServer3D.map_get_path(nav_map, from, to, true)

@@ -231,7 +231,7 @@ func _order_new_attackers() -> void:
 
 
 func _next_path_point(unit: Unit, target: Vector3) -> Vector3:
-	var nav_map := _map().navigation_region.get_navigation_map()
+	var nav_map := _map().get_navigation_map_for(unit)
 	var path := NavigationServer3D.map_get_path(nav_map, unit.global_position, target, true)
 	for point in path:
 		if Vector2(point.x - unit.global_position.x, point.z - unit.global_position.z).length() > 4.0:
