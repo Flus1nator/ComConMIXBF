@@ -15,3 +15,11 @@ extends Resource
 @export_range(0.0, 20.0) var jump_velocity: float = 4.5
 ## Drehgeschwindigkeit des Körpers in Grad/s, wenn die KI steuert.
 @export_range(1.0, 1080.0) var turn_speed: float = 540.0
+
+@export_group("KI")
+## Sichtweite der KI in Metern (Ziele werden nur bis hier erkannt).
+@export_range(1.0, 1000.0) var sight_range: float = 60.0
+## Reaktionszeit in Sekunden, bevor die KI auf ein neues Ziel schießt.
+@export_range(0.0, 5.0) var reaction_time: float = 0.5
+## Zielfehler der KI in Grad (zusätzlich zur Waffenstreuung).
+@export_range(0.0, 20.0) var aim_error_degrees: float = 2.0
