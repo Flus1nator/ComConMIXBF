@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://src/economy/match_economy.gd" id="11_economy"]
 [ext_resource type="Script" path="res://src/ui/supply_hud.gd" id="12_supply"]
 [ext_resource type="Script" path="res://src/ui/production_panel.gd" id="13_production"]
+[ext_resource type="Script" path="res://src/commands/building_placer.gd" id="14_placer"]
 
 [sub_resource type="Environment" id="Environment_sky"]
 background_mode = 1
@@ -99,3 +100,7 @@ script = ExtResource("10_pause")
 
 [node name="Economy" type="Node" parent="."]
 script = ExtResource("11_economy")
+
+[node name="BuildingPlacer" type="Node3D" parent="." node_paths=PackedStringArray("orders")]
+script = ExtResource("14_placer")
+orders = NodePath("../CommandOrders")

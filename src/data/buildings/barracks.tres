@@ -10,3 +10,4 @@ cost = 300
 build_time = 20.0
 size = Vector3(10, 4, 7)
 is_producer = true
+scene_path = "res://src/buildings/barracks/barracks.tscn"

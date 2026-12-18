@@ -9,3 +9,4 @@ base_income = 2.0
 point_income = 3.0
 capture_time = 8.0
 capture_radius = 7.0
+build_radius = 40.0
