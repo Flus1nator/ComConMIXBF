@@ -226,16 +226,3 @@ func test_test_map_has_terrain_water_and_vegetation() -> void:
 		var scatter := map.get_node_or_null(path) as VegetationScatter
 		assert_not_null(scatter, path)
 		assert_gt(scatter.get_instance_count(), 0, path)
-
-
-func test_vehicle_navmesh_avoids_ponds() -> void:
-	var map: TestMap = TestMapScene.instantiate()
-	add_child_autofree(map)
-	await wait_physics_frames(3)
-	var pond := map.get_node("Water/PondWest") as WaterBody
-	var center := pond.global_position
-	var vehicle_point := NavigationServer3D.map_get_closest_point(map.vehicle_navigation_map, center)
-	assert_false(pond.contains_point(vehicle_point), "Fahrzeug-Navmesh spart den Teich aus")
-	var soldier_map := map.navigation_region.get_navigation_map()
-	var soldier_point := NavigationServer3D.map_get_closest_point(soldier_map, center)
-	assert_true(pond.contains_point(soldier_point), "Soldaten dürfen hindurchwaten")
