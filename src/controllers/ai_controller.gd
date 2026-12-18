@@ -59,6 +59,9 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if unit == null:
 		return
+	var u_air := unit as Unit
+	if u_air.data != null and u_air.data.is_aircraft:
+		u_air.vertical_input = HeliMath.hold_altitude_input(u_air.get_altitude(), u_air.data.cruise_altitude)
 	_scan_left -= delta
 	if _scan_left <= 0.0:
 		_scan_left = scan_interval

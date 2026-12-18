@@ -49,6 +49,7 @@ Für Releases ist das nicht nötig: Ein Merge einer neuen Version nach `main` ba
 | Gebäude anklicken: bauen, produzieren | LMT | Ein-/Aussteigen (Panzer) | E |
 | Sammelpunkt / Gebäude angreifen | RMT | Panzer fahren | W/S fahren, A/D lenken |
 | Artillerie: Feuer auf Position | Strg + RMT | Artillerie: Reichweite einstellen | Maus hoch/runter (roter Ring = Einschlag) |
+| | | Hubschrauber: steigen / sinken | Leertaste / Strg |
 | **Einheit übernehmen** | **F** | **Zurück zur Kommandoansicht** | **Tab** |
 
 Doppelklick auf eine eigene Einheit übernimmt sie ebenfalls. **F3** zeigt die Debug-Anzeige (FPS, Modus, Controller je Einheit). **Esc** öffnet das Pausenmenü (im Baumodus: abbrechen). Ducken folgt später.

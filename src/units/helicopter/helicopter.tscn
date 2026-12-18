@@ -1,0 +1,114 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/units/helicopter/helicopter.gd" id="1_heli"]
+[ext_resource type="Script" path="res://src/components/health_component.gd" id="2_health"]
+[ext_resource type="Resource" path="res://src/data/units/helicopter.tres" id="3_data"]
+[ext_resource type="Script" path="res://src/controllers/ai_controller.gd" id="4_ai"]
+[ext_resource type="Script" path="res://src/components/weapon_component.gd" id="5_weapon"]
+[ext_resource type="Resource" path="res://src/data/weapons/heli_gun.tres" id="6_gun"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hull"]
+size = Vector3(2.6, 2.2, 7.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cabin"]
+size = Vector3(2.4, 2.0, 4.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tail"]
+size = Vector3(0.5, 0.6, 5.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cockpit"]
+size = Vector3(1.8, 1.2, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_blade"]
+size = Vector3(11.0, 0.06, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_skid"]
+size = Vector3(0.12, 0.12, 4.0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dark"]
+albedo_color = Color(0.12, 0.12, 0.12, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_gun"]
+material = SubResource("StandardMaterial3D_dark")
+top_radius = 0.08
+bottom_radius = 0.1
+height = 1.4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ring"]
+shading_mode = 0
+albedo_color = Color(0.45, 1, 0.45, 1)
+
+[sub_resource type="TorusMesh" id="TorusMesh_ring"]
+material = SubResource("StandardMaterial3D_ring")
+inner_radius = 3.8
+outer_radius = 4.1
+
+[node name="Helicopter" type="CharacterBody3D"]
+script = ExtResource("1_heli")
+data = ExtResource("3_data")
+motion_mode = 1
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.5)
+shape = SubResource("BoxShape3D_hull")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("BoxMesh_cabin")
+
+[node name="Tail" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 4.4)
+mesh = SubResource("BoxMesh_tail")
+
+[node name="Cockpit" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, -2.6)
+mesh = SubResource("BoxMesh_cockpit")
+
+[node name="SkidLeft" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0, -1.25, 0)
+mesh = SubResource("BoxMesh_skid")
+
+[node name="SkidRight" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, -1.25, 0)
+mesh = SubResource("BoxMesh_skid")
+
+[node name="Rotor" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+
+[node name="BladeA" type="MeshInstance3D" parent="Rotor"]
+mesh = SubResource("BoxMesh_blade")
+
+[node name="BladeB" type="MeshInstance3D" parent="Rotor"]
+transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, 0, 0, 0)
+mesh = SubResource("BoxMesh_blade")
+
+[node name="Head" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -3.2)
+
+[node name="Gun" type="MeshInstance3D" parent="Head"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, -0.7)
+mesh = SubResource("CylinderMesh_gun")
+
+[node name="Weapon" type="Node3D" parent="Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.5)
+script = ExtResource("5_weapon")
+data = ExtResource("6_gun")
+
+[node name="FirstPersonCamera" type="Camera3D" parent="Head"]
+transform = Transform3D(1, 0, 0, 0, 0.9848, 0.1736, 0, -0.1736, 0.9848, 0, 3.0, 14.0)
+near = 0.1
+fov = 70.0
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("2_health")
+
+[node name="SelectionRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("TorusMesh_ring")
+
+[node name="AIController" type="Node" parent="."]
+script = ExtResource("4_ai")
+arrive_distance = 4.0
+stuck_time = 3.0

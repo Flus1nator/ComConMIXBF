@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://src/data/unit_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Hubschrauber"
+max_health = 500.0
+move_speed = 22.0
+sprint_multiplier = 1.0
+acceleration = 10.0
+jump_velocity = 0.0
+turn_speed = 90.0
+aim_fov = 40.0
+is_vehicle = true
+is_aircraft = true
+climb_speed = 7.0
+cruise_altitude = 22.0
+max_altitude = 60.0
+cost = 600
+build_time = 20.0
+scene_path = "res://src/units/helicopter/helicopter.tscn"
+sight_range = 90.0
+reaction_time = 0.6
+aim_error_degrees = 1.5
