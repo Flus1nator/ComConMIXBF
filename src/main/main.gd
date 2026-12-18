@@ -40,9 +40,11 @@ func _spawn_team(team: Teams.Team) -> void:
 		var soldier: Unit = SoldierScene.instantiate()
 		soldier.team = team
 		soldier.name = "%s_Soldier%d" % [Teams.name_of(team), i + 1]
+		# Transform vor dem Einfügen setzen (Units liegt im Ursprung): sonst entstehen
+		# alle Körper kurz im Ursprung, überlappen und schieben sich gegenseitig weg.
+		var spawn := points[i] + Vector3.UP * 0.1
+		soldier.transform = Transform3D(Basis.looking_at(facing, Vector3.UP), spawn)
 		_units.add_child(soldier)
-		soldier.global_position = points[i] + Vector3.UP * 0.1
-		soldier.look_at(soldier.global_position + facing, Vector3.UP)
 
 
 ## F in der Kommandoansicht: übernimmt die erste ausgewählte Einheit.
