@@ -122,6 +122,10 @@ func is_enemy_of(other: Unit) -> bool:
 	return other != null and Teams.are_enemies(team, other.team)
 
 
+func is_enemy_of_team(other_team: Teams.Team) -> bool:
+	return Teams.are_enemies(team, other_team)
+
+
 ## Zeigt oder versteckt den Auswahlring.
 func set_selected(value: bool) -> void:
 	is_selected = value

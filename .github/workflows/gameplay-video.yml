@@ -18,7 +18,7 @@ env:
 jobs:
   record:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
@@ -54,7 +54,7 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x720x24" \
             ~/godot/godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 \
               --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 \
-              --write-movie build/video/gameplay.avi --quit-after 3900 \
+              --write-movie build/video/gameplay.avi --quit-after 5700 \
               res://tools/demo/demo.tscn 2>&1 | tee build/video/demo.log
           ls -la build/video
           grep -E "SCRIPT ERROR|^ERROR" build/video/demo.log && echo "::warning::Fehler im Demo-Log" || true
@@ -63,9 +63,9 @@ jobs:
         run: |
           cd build/video
           ffmpeg -loglevel error -y -i gameplay.avi -c:v libx264 -preset veryfast -crf 26 -pix_fmt yuv420p \
-            -movflags +faststart ComConMIXBF-v0.1-gameplay.mp4
+            -movflags +faststart ComConMIXBF-v0.2-gameplay.mp4
           mkdir -p frames
-          ffmpeg -loglevel error -y -i ComConMIXBF-v0.1-gameplay.mp4 -vf "fps=1/4,scale=960:-1" frames/frame_%02d.jpg
+          ffmpeg -loglevel error -y -i ComConMIXBF-v0.2-gameplay.mp4 -vf "fps=1/4,scale=960:-1" frames/frame_%02d.jpg
           rm gameplay.avi
           ls -la . frames
 

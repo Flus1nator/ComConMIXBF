@@ -38,7 +38,7 @@ Ab Version 0.1.0-alpha.2 prüft das Spiel beim Start selbst auf neue Versionen u
 Für Releases ist das nicht nötig: Ein Merge einer neuen Version nach `main` baut und veröffentlicht automatisch
 (siehe [CLAUDE.md](CLAUDE.md#versionen-releases-und-updates)). Spieltest-Checkliste: [docs/PLAYTEST.md](docs/PLAYTEST.md).
 
-## Steuerung (Stand Phase 1, frei belegbar unter Projekt → Projekteinstellungen → Eingabe)
+## Steuerung (Stand Phase 2, frei belegbar unter Projekt → Projekteinstellungen → Eingabe)
 
 | Kommandoansicht | | Direktmodus | |
 |---|---|---|---|
@@ -46,9 +46,11 @@ Für Releases ist das nicht nötig: Ein Merge einer neuen Version nach `main` ba
 | Zoomen | Mausrad | Springen / Sprinten / Ducken | Leertaste / Shift / Strg |
 | Drehen | Q / E, mittlere Maustaste | Schießen / Zielen / Nachladen | LMT / RMT / R |
 | Auswählen / Befehl | LMT / RMT (Shift ergänzt) | Nächste / vorige Einheit | V / C |
+| Gebäude anklicken: bauen, produzieren | LMT | Ein-/Aussteigen (Panzer) | E |
+| Sammelpunkt / Gebäude angreifen | RMT | Panzer fahren | W/S fahren, A/D lenken |
 | **Einheit übernehmen** | **F** | **Zurück zur Kommandoansicht** | **Tab** |
 
-Doppelklick auf eine eigene Einheit übernimmt sie ebenfalls. **F3** zeigt die Debug-Anzeige (FPS, Modus, Controller je Einheit). **Esc** öffnet das Pausenmenü. Ducken und Zielen folgen später.
+Doppelklick auf eine eigene Einheit übernimmt sie ebenfalls. **F3** zeigt die Debug-Anzeige (FPS, Modus, Controller je Einheit). **Esc** öffnet das Pausenmenü (im Baumodus: abbrechen). Ducken folgt später.
 
 Tests und weitere Befehle: siehe [CLAUDE.md](CLAUDE.md#befehle).
 
@@ -58,7 +60,7 @@ Tests und weitere Befehle: siehe [CLAUDE.md](CLAUDE.md#befehle).
 |---|---|
 | 0 Grundgerüst ✅ | Projektstruktur, Arbeitsregeln, Plan |
 | 1 Fundament ✅ | RTS-Kamera, Auswahl & Bewegung, Soldat mit Waffe, **Übernehmen/Zurückwechseln** → Testversion v0.1 |
-| 2 Spielbarer Kern | Gegner-KI, Panzer, Sichtbereich, Ressource & Basisbau, Sieg/Niederlage |
+| 2 Spielbarer Kern ✅ | Gegner-KI, Panzer, Sichtbereich, Ressource & Basisbau, Sieg/Niederlage → Testversion v0.2 |
 | 3 Vielfalt | Sniper, Artillerie, Hubschrauber, Kampfjet |
 | 4 Politur & Skalierung | Grafik, Sound, größere Karten, Performance; danach Mehrspieler prüfen |
 
