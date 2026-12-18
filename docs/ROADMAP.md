@@ -247,7 +247,7 @@ Vorabversion im Updater.
     gegen Luftfahrzeuge)
   - *Abnahme:* GUT-Tests für Kontereinheiten-Wahl
 
-- [ ] **AP 3.9 – Testversion v0.3** 🎯 *Meilenstein v0.3*
+- [x] **AP 3.9 – Testversion v0.3** 🎯 *Meilenstein v0.3*
   - Balancing-Durchgang, Spieltest-Checkliste, Gameplay-Video aus der CI, Release v0.3.0
 
 ---
