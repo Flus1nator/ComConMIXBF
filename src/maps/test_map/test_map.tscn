@@ -4,9 +4,10 @@
 [ext_resource type="PackedScene" path="res://src/buildings/hq/hq.tscn" id="2_hq"]
 [ext_resource type="Script" path="res://src/economy/supply_point.gd" id="3_supply"]
 [ext_resource type="PackedScene" path="res://src/buildings/barracks/barracks.tscn" id="4_barracks"]
-
-[sub_resource type="StandardMaterial3D" id="Mat_ground"]
-albedo_color = Color(0.17, 0.36, 0.1, 1)
+[ext_resource type="Script" path="res://src/world/terrain/terrain.gd" id="5_terrain"]
+[ext_resource type="Material" path="res://src/world/terrain/terrain_material.tres" id="6_terrain_mat"]
+[ext_resource type="Script" path="res://src/world/water/water_body.gd" id="7_water"]
+[ext_resource type="Script" path="res://src/world/vegetation/vegetation_scatter.gd" id="8_vegetation"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_rock"]
 albedo_color = Color(0.45, 0.37, 0.28, 1)
@@ -24,7 +25,7 @@ albedo_color = Color(1, 0.12, 0.06, 1)
 albedo_color = Color(0.4, 0.3, 0.18, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_0"]
-material = SubResource("Mat_ground")
+material = ExtResource("6_terrain_mat")
 size = Vector3(200, 1, 200)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_0"]
@@ -503,3 +504,63 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0, 20)
 
 [node name="Right" type="Marker3D" parent="RedStartZone/StartDefenses"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, 20)
+
+[node name="Terrain" type="StaticBody3D" parent="."]
+script = ExtResource("5_terrain")
+hole_half_extent = 100.5
+
+[node name="Water" type="Node3D" parent="."]
+
+[node name="PondWest" type="Area3D" parent="Water"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -84, 0, -32)
+script = ExtResource("7_water")
+size = Vector2(16, 24)
+
+[node name="PondEast" type="Area3D" parent="Water"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 84, 0, 32)
+script = ExtResource("7_water")
+size = Vector2(16, 24)
+
+[node name="Vegetation" type="Node3D" parent="."]
+
+[node name="Grass" type="Node3D" parent="Vegetation"]
+script = ExtResource("8_vegetation")
+area = Rect2(-99, -99, 198, 198)
+count = 2600
+scatter_seed = 11
+exclusions = Array[Rect2]([Rect2(-42, 60, 84, 41), Rect2(-42, -101, 84, 41), Rect2(-31, -31, 62, 62), Rect2(-64, -4, 18, 18), Rect2(46, -14, 18, 18), Rect2(-93, -45, 18, 26), Rect2(75, 19, 18, 26)])
+visibility_end = 140.0
+
+[node name="Bushes" type="Node3D" parent="Vegetation"]
+script = ExtResource("8_vegetation")
+kind = 1
+area = Rect2(-97, -97, 194, 194)
+count = 140
+scatter_seed = 23
+exclusions = Array[Rect2]([Rect2(-42, 60, 84, 41), Rect2(-42, -101, 84, 41), Rect2(-31, -31, 62, 62), Rect2(-64, -4, 18, 18), Rect2(46, -14, 18, 18), Rect2(-93, -45, 18, 26), Rect2(75, 19, 18, 26)])
+min_scale = 0.7
+max_scale = 1.6
+
+[node name="Conifers" type="Node3D" parent="Vegetation"]
+script = ExtResource("8_vegetation")
+kind = 2
+area = Rect2(-310, -310, 620, 620)
+count = 1100
+scatter_seed = 37
+exclusions = Array[Rect2]([Rect2(-106, -106, 212, 212)])
+min_scale = 0.75
+max_scale = 1.35
+visibility_end = 420.0
+terrain_path = NodePath("../../Terrain")
+
+[node name="Broadleaf" type="Node3D" parent="Vegetation"]
+script = ExtResource("8_vegetation")
+kind = 3
+area = Rect2(-300, -300, 600, 600)
+count = 600
+scatter_seed = 41
+exclusions = Array[Rect2]([Rect2(-106, -106, 212, 212)])
+min_scale = 0.8
+max_scale = 1.4
+visibility_end = 420.0
+terrain_path = NodePath("../../Terrain")

@@ -16,7 +16,7 @@ var crew: Unit = null
 
 
 func _physics_process(delta: float) -> void:
-	var drive := TankMath.drive(rotation.y, move_direction, data.move_speed, deg_to_rad(data.turn_speed), delta)
+	var drive := TankMath.drive(rotation.y, move_direction, data.move_speed * terrain_speed_factor, deg_to_rad(data.turn_speed), delta)
 	rotation.y = drive.x
 	var forward := -global_basis.z
 	var target := Vector3(forward.x, 0.0, forward.z).normalized() * drive.y

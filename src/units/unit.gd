@@ -37,6 +37,8 @@ var vertical_input: float = 0.0
 
 ## Von der Auswahl in der Kommandoansicht gesetzt (nur Darstellung).
 var is_selected: bool = false
+## Tempofaktor durch Untergrund (z. B. 0.5 beim Waten durch Wasser), gesetzt von `WaterBody`.
+var terrain_speed_factor: float = 1.0
 
 @onready var health: HealthComponent = $HealthComponent
 @onready var head: Marker3D = $Head
@@ -60,6 +62,9 @@ func _ready() -> void:
 	health.died.connect(_on_died)
 	add_to_group("units")
 	add_to_group("team_%d" % team)
+	if data.is_vehicle and not data.is_aircraft:
+		# Bodenfahrzeuge prallen an Wassersperren ab, Soldaten waten hindurch.
+		set_collision_mask_value(WaterBody.VEHICLE_BLOCKER_LAYER, true)
 	_apply_team_color()
 	_create_status_markers()
 	if ai_controller != null:
@@ -94,7 +99,7 @@ func compute_velocity(current: Vector3, delta: float, on_floor: bool) -> Vector3
 		result.y = data.jump_velocity
 
 	var flat := Vector3(move_direction.x, 0.0, move_direction.z).limit_length(1.0)
-	var speed := data.move_speed * (data.sprint_multiplier if wants_sprint else 1.0)
+	var speed := data.move_speed * terrain_speed_factor * (data.sprint_multiplier if wants_sprint else 1.0)
 	var target := flat * speed
 	var horizontal := Vector3(result.x, 0.0, result.z).move_toward(target, data.acceleration * delta)
 	result.x = horizontal.x

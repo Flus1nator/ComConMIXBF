@@ -21,19 +21,19 @@ static func preset_values(which: Preset) -> Dictionary:
 		Preset.LOW:
 			return {"shadow_size": 2048, "shadow_cascades": 2, "shadow_distance": 120.0, "sdfgi": false,
 				"ssao": false, "ssil": false, "ssr": false, "volumetric_fog": false, "glow": true, "taa": false,
-				"msaa": Viewport.MSAA_DISABLED, "fxaa": true}
+				"msaa": Viewport.MSAA_DISABLED, "fxaa": true, "vegetation_density": 0.35}
 		Preset.MEDIUM:
 			return {"shadow_size": 4096, "shadow_cascades": 4, "shadow_distance": 200.0, "sdfgi": false,
 				"ssao": true, "ssil": false, "ssr": false, "volumetric_fog": true, "glow": true, "taa": true,
-				"msaa": Viewport.MSAA_DISABLED, "fxaa": false}
+				"msaa": Viewport.MSAA_DISABLED, "fxaa": false, "vegetation_density": 0.65}
 		Preset.ULTRA:
 			return {"shadow_size": 8192, "shadow_cascades": 4, "shadow_distance": 400.0, "sdfgi": true,
 				"ssao": true, "ssil": true, "ssr": true, "volumetric_fog": true, "glow": true, "taa": true,
-				"msaa": Viewport.MSAA_2X, "fxaa": false}
+				"msaa": Viewport.MSAA_2X, "fxaa": false, "vegetation_density": 1.4}
 		_:
 			return {"shadow_size": 4096, "shadow_cascades": 4, "shadow_distance": 300.0, "sdfgi": true,
 				"ssao": true, "ssil": false, "ssr": true, "volumetric_fog": true, "glow": true, "taa": true,
-				"msaa": Viewport.MSAA_DISABLED, "fxaa": false}
+				"msaa": Viewport.MSAA_DISABLED, "fxaa": false, "vegetation_density": 1.0}
 
 
 ## Werte der aktuellen Voreinstellung.

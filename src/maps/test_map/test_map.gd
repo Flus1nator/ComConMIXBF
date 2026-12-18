@@ -66,9 +66,17 @@ func _create_vehicle_navigation() -> void:
 func _bake_vehicle_navigation() -> void:
 	var source := NavigationMeshSourceGeometryData3D.new()
 	NavigationServer3D.parse_source_geometry_data(vehicle_navigation_mesh, source, navigation_region)
+	add_vehicle_obstructions(source)
 	NavigationServer3D.bake_from_source_geometry_data(vehicle_navigation_mesh, source)
 	NavigationServer3D.region_set_navigation_mesh(_vehicle_region, vehicle_navigation_mesh)
 	print("[TestMap] Fahrzeug-Navmesh gebacken: %d Polygone" % vehicle_navigation_mesh.get_polygon_count())
+
+
+## Spart Wasser und andere Fahrzeugsperren dieser Karte im Fahrzeug-Navmesh aus (AP 4.6).
+func add_vehicle_obstructions(source: NavigationMeshSourceGeometryData3D) -> void:
+	for node in get_tree().get_nodes_in_group(WaterBody.NAV_BLOCKER_GROUP):
+		if node is WaterBody and is_ancestor_of(node):
+			source.add_projected_obstruction((node as WaterBody).get_obstruction_outline(), -1.0, 6.0, true)
 
 
 ## Spawnpunkte (globale Positionen) eines Teams.
