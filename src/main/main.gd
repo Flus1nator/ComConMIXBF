@@ -5,7 +5,7 @@ extends Node3D
 const SoldierScene := preload("res://src/units/soldier/soldier.tscn")
 
 ## Soldaten pro Team zu Spielbeginn.
-@export var soldiers_per_team: int = 5
+@export var soldiers_per_team: int = 6
 
 @onready var _map: TestMap = $TestMap
 @onready var _units: Node3D = $Units
@@ -13,6 +13,10 @@ const SoldierScene := preload("res://src/units/soldier/soldier.tscn")
 @onready var orders: CommandOrders = $CommandOrders
 @onready var _mode_label: Label = $Hud/ModeLabel
 @onready var _command_hud: CommandHud = $Hud/CommandHud
+@onready var _result_label: Label = $Hud/ResultLabel
+
+## Siegerteam, sobald die Partie entschieden ist (sonst MatchRules.NO_WINNER).
+var winner: int = MatchRules.NO_WINNER
 
 var _cycle := UnitCycle.new()
 
@@ -25,6 +29,8 @@ func _ready() -> void:
 	ModeManager.possess_requested.connect(_on_possess_requested)
 	ModeManager.mode_changed.connect(_on_mode_changed)
 	ModeManager.switch_unit_requested.connect(_on_switch_unit_requested)
+	GameEvents.unit_died.connect(_on_unit_died)
+	_result_label.visible = false
 	_update_mode_label(ModeManager.mode)
 
 
@@ -69,6 +75,30 @@ func switch_unit(direction: int) -> Unit:
 	if next == null or not ModeManager.possess(next):
 		return null
 	return next as Unit
+
+
+## Prüft die Siegbedingung (nach jedem Tod, sobald die Einheit entfernt ist).
+func check_match_end() -> void:
+	if winner != MatchRules.NO_WINNER:
+		return
+	var counts: Dictionary = {}
+	for team: Teams.Team in [Teams.Team.BLUE, Teams.Team.RED]:
+		var alive := 0
+		for unit in get_team_units(team):
+			if unit.is_alive():
+				alive += 1
+		counts[team] = alive
+	var result := MatchRules.winner(counts)
+	if result == MatchRules.NO_WINNER:
+		return
+	winner = result
+	_result_label.text = MatchRules.result_text(result)
+	_result_label.visible = true
+	GameEvents.match_ended.emit(result)
+
+
+func _on_unit_died(_unit: Node3D) -> void:
+	check_match_end.call_deferred()
 
 
 func _on_switch_unit_requested(direction: int) -> void:

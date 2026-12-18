@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://src/ui/update_banner.gd" id="6_update"]
 [ext_resource type="Script" path="res://src/ui/direct_hud.gd" id="7_direct_hud"]
 [ext_resource type="Script" path="res://src/ui/command_hud.gd" id="8_command_hud"]
+[ext_resource type="Script" path="res://src/ui/debug_overlay.gd" id="9_debug"]
 
 [sub_resource type="Environment" id="Environment_sky"]
 background_mode = 1
@@ -56,6 +57,29 @@ script = ExtResource("7_direct_hud")
 [node name="CommandHud" type="Control" parent="Hud"]
 mouse_filter = 2
 script = ExtResource("8_command_hud")
+
+[node name="ResultLabel" type="Label" parent="Hud"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -140.0
+offset_right = 400.0
+offset_bottom = -80.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 40
+text = "Sieg!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DebugOverlay" type="Label" parent="Hud"]
+script = ExtResource("9_debug")
 
 [node name="UpdateBanner" type="PanelContainer" parent="Hud"]
 script = ExtResource("6_update")

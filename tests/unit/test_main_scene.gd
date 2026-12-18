@@ -16,9 +16,9 @@ func after_all() -> void:
 	_main.free()
 
 
-func test_five_soldiers_per_team() -> void:
-	assert_eq(_main.get_team_units(Teams.Team.BLUE).size(), 5)
-	assert_eq(_main.get_team_units(Teams.Team.RED).size(), 5)
+func test_six_soldiers_per_team() -> void:
+	assert_eq(_main.get_team_units(Teams.Team.BLUE).size(), 6)
+	assert_eq(_main.get_team_units(Teams.Team.RED).size(), 6)
 
 
 func test_teams_start_in_their_zones() -> void:
@@ -91,3 +91,28 @@ func test_huds_follow_mode() -> void:
 	assert_true(direct_hud.visible)
 	ModeManager.release()
 	assert_true(command_hud.visible)
+
+
+func test_debug_overlay_toggles() -> void:
+	var overlay: Label = _main.get_node("Hud/DebugOverlay")
+	assert_false(overlay.visible)
+	var press := InputEventAction.new()
+	press.action = "toggle_debug"
+	press.pressed = true
+	overlay._unhandled_input(press)
+	assert_true(overlay.visible)
+	overlay._unhandled_input(press)
+	assert_false(overlay.visible)
+
+
+# Muss der letzte Test sein: löscht das rote Team aus.
+func test_zz_victory_when_red_team_is_wiped_out() -> void:
+	watch_signals(GameEvents)
+	for unit in _main.get_team_units(Teams.Team.RED):
+		unit.take_damage(10000.0)
+	await wait_frames(3)
+	assert_eq(_main.winner, Teams.Team.BLUE)
+	assert_signal_emitted_with_parameters(GameEvents, "match_ended", [Teams.Team.BLUE])
+	var label: Label = _main.get_node("Hud/ResultLabel")
+	assert_true(label.visible)
+	assert_string_contains(label.text, "Sieg")
