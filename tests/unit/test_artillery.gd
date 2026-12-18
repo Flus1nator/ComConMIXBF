@@ -76,7 +76,7 @@ func test_fire_at_order_aims_with_arc_and_fires() -> void:
 	ai.fire_at(point, 1)
 	watch_signals(artillery.weapon)
 	await wait_seconds(1.5)
-	assert_gt(artillery.head.rotation.x, deg_to_rad(30.0), "Rohr steht im Bogen")
+	assert_gt(artillery.head.rotation.x, deg_to_rad(10.0), "Rohr steht im Bogen (80 m: flache Bahn um 13°)")
 	assert_signal_emitted(artillery.weapon, "fired")
 	assert_true(ai.is_idle(), "Befehl nach einem Schuss erledigt")
 
