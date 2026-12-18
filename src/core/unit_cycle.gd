@@ -9,6 +9,7 @@ extends RefCounted
 ## „weiter“ nicht zwischen zwei Nachbarn hin und her.
 
 var _order: Array[Node3D] = []
+var _uses_selection: bool = false
 
 
 ## Nächste (step = +1) oder vorige (step = -1) Einheit nach `current`, oder null.
@@ -20,8 +21,12 @@ func step(current: Node3D, candidates: Array, selection: Array, direction: int) 
 	var preferred := _filter(selection.filter(func(u: Variant) -> bool: return pool.has(u)))
 	var use_selection := preferred.size() >= 2 and preferred.has(current)
 	var wanted: Array[Node3D] = preferred if use_selection else pool
-	if not _same_members(_order, wanted) or not _order.has(current):
+	if use_selection != _uses_selection or not _order.has(current) or not _contains_all(_order, wanted):
 		_order = build_order(current, wanted, use_selection)
+		_uses_selection = use_selection
+	else:
+		# Nur Einheiten weggefallen (z. B. gefallen): Reihenfolge behalten.
+		_order.assign(_order.filter(func(u: Variant) -> bool: return is_instance_valid(u) and wanted.has(u)))
 	if _order.is_empty():
 		return null
 	var index := _order.find(current)
@@ -35,6 +40,7 @@ func step(current: Node3D, candidates: Array, selection: Array, direction: int) 
 ## Vergisst die gemerkte Reihenfolge (z. B. beim Wechsel in die Kommandoansicht).
 func reset() -> void:
 	_order.clear()
+	_uses_selection = false
 
 
 ## Baut die Reihenfolge: Auswahl unverändert, sonst nach Entfernung zu `origin`.
@@ -62,9 +68,8 @@ static func _filter(units: Array) -> Array[Node3D]:
 	return result
 
 
-static func _same_members(a: Array[Node3D], b: Array[Node3D]) -> bool:
-	if a.size() != b.size():
-		return false
+## Enthält a alle Einheiten aus b?
+static func _contains_all(a: Array[Node3D], b: Array[Node3D]) -> bool:
 	for u in b:
 		if not a.has(u):
 			return false
