@@ -9,6 +9,9 @@ extends CharacterBody3D
 ## Die Einheit ist gestorben (nach dem Signal wird sie entfernt).
 signal unit_died(unit: Unit)
 
+## Gradzahl pro Sekunde, mit der die Kamera beim Zielen zoomt.
+const AIM_ZOOM_SPEED := 240.0
+
 @export var data: UnitData
 @export var team: Teams.Team = Teams.Team.BLUE
 
@@ -27,6 +30,8 @@ var aim_pitch: float = 0.0
 var wants_fire: bool = false
 ## Einmalig nachladen (wird nach Ausführung zurückgesetzt).
 var wants_reload: bool = false
+## Zielen (Zoom der Ego-/Turmkamera).
+var wants_aim: bool = false
 
 ## Von der Auswahl in der Kommandoansicht gesetzt (nur Darstellung).
 var is_selected: bool = false
@@ -40,6 +45,7 @@ var is_selected: bool = false
 @onready var weapon: WeaponComponent = get_node_or_null("Head/Weapon")
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
+var _default_fov: float = 0.0
 
 
 func _ready() -> void:
@@ -57,9 +63,20 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	velocity = compute_velocity(velocity, delta, is_on_floor())
 	_apply_look(delta)
+	_apply_aim(delta)
 	wants_jump = false
 	move_and_slide()
 	_apply_weapon_intents()
+
+
+## Kann ein Controller (Spieler oder KI) die Einheit steuern? Leere Fahrzeuge nicht.
+func has_operator() -> bool:
+	return true
+
+
+## Darf der Spieler die Einheit übernehmen?
+func can_be_possessed() -> bool:
+	return is_alive() and not is_queued_for_deletion() and has_operator()
 
 
 ## Berechnet die neue Geschwindigkeit aus den Intents (ohne Seiteneffekte, testbar).
@@ -89,6 +106,7 @@ func clear_intents() -> void:
 	aim_pitch = 0.0
 	wants_fire = false
 	wants_reload = false
+	wants_aim = false
 
 
 ## Schaden über die HealthComponent (Kurzform für Waffen).
@@ -138,6 +156,17 @@ func _apply_weapon_intents() -> void:
 		weapon.try_fire(get_eye_position(), get_aim_direction(), self)
 		if not weapon.data.automatic:
 			wants_fire = false
+
+
+## Zoomt die Kamera beim Zielen auf data.aim_fov.
+func _apply_aim(delta: float) -> void:
+	var camera := get_first_person_camera()
+	if camera == null or data.aim_fov <= 0.0:
+		return
+	if _default_fov <= 0.0:
+		_default_fov = camera.fov
+	var target := data.aim_fov if wants_aim else _default_fov
+	camera.fov = move_toward(camera.fov, target, AIM_ZOOM_SPEED * delta)
 
 
 func _apply_look(delta: float) -> void:

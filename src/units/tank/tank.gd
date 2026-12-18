@@ -5,6 +5,13 @@ extends Unit
 
 const MIN_PITCH := deg_to_rad(-8.0)
 const MAX_PITCH := deg_to_rad(18.0)
+## Szene der Besatzung, wenn der Panzer mit Besatzung gestartet ist und jemand aussteigt.
+const CREW_SCENE := "res://src/units/soldier/soldier.tscn"
+
+## Hat der Panzer eine Besatzung? Ohne Besatzung ist er untätig.
+@export var has_crew: bool = true
+## Eingestiegener Soldat (aus dem Baum genommen) oder null.
+var crew: Unit = null
 
 
 func _physics_process(delta: float) -> void:
@@ -18,9 +25,53 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 	_apply_look(delta)
+	_apply_aim(delta)
 	wants_jump = false
 	move_and_slide()
 	_apply_weapon_intents()
+
+
+func has_operator() -> bool:
+	return has_crew
+
+
+## Darf `soldier` einsteigen? (Gleiches Team, Panzer leer und intakt.)
+func can_board(soldier: Unit) -> bool:
+	return soldier != null and soldier != self and not (soldier is Tank) and is_alive() \
+		and not has_crew and soldier.team == team and soldier.is_alive()
+
+
+## Nimmt `soldier` als Besatzung auf. Der Soldat muss vorher aus dem Baum genommen sein.
+func board(soldier: Unit) -> void:
+	crew = soldier
+	has_crew = true
+
+
+## Besatzung steigt aus: gibt den Soldaten zurück (gespeichert oder neu erzeugt, noch nicht im Baum).
+## Der Panzer ist danach leer und untätig.
+func disembark() -> Unit:
+	if not has_crew:
+		return null
+	var soldier := crew
+	crew = null
+	has_crew = false
+	if soldier == null:
+		soldier = (load(CREW_SCENE) as PackedScene).instantiate() as Unit
+		soldier.team = team
+	clear_intents()
+	return soldier
+
+
+## Ausstiegspunkt neben der Wanne (rechts).
+func get_exit_position() -> Vector3:
+	return global_position + global_basis.x.normalized() * 3.2 + Vector3.UP * 0.1
+
+
+func _exit_tree() -> void:
+	# Besatzung stirbt mit dem Panzer.
+	if is_queued_for_deletion() and crew != null and is_instance_valid(crew):
+		crew.queue_free()
+		crew = null
 
 
 ## Turm (Head) dreht zur Blickrichtung, das Rohr neigt sich in Grenzen.

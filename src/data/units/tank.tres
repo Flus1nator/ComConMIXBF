@@ -19,3 +19,4 @@ scene_path = "res://src/units/tank/tank.tscn"
 sight_range = 80.0
 reaction_time = 0.6
 aim_error_degrees = 1.0
+aim_fov = 25.0
