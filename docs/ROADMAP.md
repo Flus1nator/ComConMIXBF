@@ -88,7 +88,7 @@ Reihenfolge = empfohlene Bearbeitungsreihenfolge. **Definition of Done** für je
 
 ### Block D – Kampf
 
-- [ ] **AP 1.11 – Waffe und Schaden**
+- [x] **AP 1.11 – Waffe und Schaden**
   - `WeaponData`-Ressource (Schaden, Feuerrate, Reichweite, Magazin, Nachladezeit) und Hitscan-Waffe
   - Mündungsfeuer/Treffer als einfache Platzhalter-Effekte, Schaden an `HealthComponent`
   - *Abnahme:* GUT-Tests für Feuerrate/Magazin/Nachladen; manuell: Gegner kann erschossen werden

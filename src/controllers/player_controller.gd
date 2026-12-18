@@ -4,7 +4,7 @@ extends UnitController
 ##
 ## Wird vom ModeManager beim Übernehmen aktiviert (Architekturregel 3). Setzt wie
 ## die KI nur Intents (Architekturregel 4): Bewegung, Blickrichtung, Sprinten,
-## Springen. Schießen folgt in AP 1.11.
+## Springen, Schießen, Nachladen.
 
 ## Mausempfindlichkeit in Grad pro Pixel.
 @export var mouse_sensitivity: float = 0.15
@@ -51,6 +51,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		apply_look_delta((event as InputEventMouseMotion).relative)
 	elif event.is_action_pressed("jump"):
 		(unit as Unit).wants_jump = true
+	elif event.is_action_pressed("reload"):
+		(unit as Unit).wants_reload = true
 
 
 func _physics_process(_delta: float) -> void:
@@ -61,6 +63,16 @@ func _physics_process(_delta: float) -> void:
 	u.move_direction = move_vector(input, _yaw)
 	# Sprinten nur vorwärts, wie in Shootern üblich.
 	u.wants_sprint = Input.is_action_pressed("sprint") and input.y < 0.0
+	u.wants_fire = wants_fire_now(u)
+
+
+## Schießen nur bei gefangener Maus; halbautomatische Waffen nur einmal pro Druck.
+func wants_fire_now(u: Unit) -> bool:
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		return false
+	if u.weapon != null and not u.weapon.data.automatic:
+		return Input.is_action_just_pressed("fire")
+	return Input.is_action_pressed("fire")
 
 
 ## Dreht die Blickrichtung um eine Mausbewegung (Pixel).
