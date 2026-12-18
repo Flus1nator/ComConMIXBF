@@ -48,7 +48,7 @@ Für Releases ist das nicht nötig: Ein Merge einer neuen Version nach `main` ba
 | Auswählen / Befehl | LMT / RMT (Shift ergänzt) | Nächste / vorige Einheit | V / C |
 | **Einheit übernehmen** | **F** | **Zurück zur Kommandoansicht** | **Tab** |
 
-Doppelklick auf eine eigene Einheit übernimmt sie ebenfalls. **F3** zeigt die Debug-Anzeige (FPS, Modus, Controller je Einheit). Ducken, Zielen und Esc-Pause folgen später.
+Doppelklick auf eine eigene Einheit übernimmt sie ebenfalls. **F3** zeigt die Debug-Anzeige (FPS, Modus, Controller je Einheit). **Esc** öffnet das Pausenmenü. Ducken und Zielen folgen später.
 
 Tests und weitere Befehle: siehe [CLAUDE.md](CLAUDE.md#befehle).
 

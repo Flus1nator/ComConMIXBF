@@ -14,6 +14,7 @@ const SoldierScene := preload("res://src/units/soldier/soldier.tscn")
 @onready var _mode_label: Label = $Hud/ModeLabel
 @onready var _command_hud: CommandHud = $Hud/CommandHud
 @onready var _result_label: Label = $Hud/ResultLabel
+@onready var pause_menu: PauseMenu = $PauseMenu
 
 ## Siegerteam, sobald die Partie entschieden ist (sonst MatchRules.NO_WINNER).
 var winner: int = MatchRules.NO_WINNER
@@ -94,6 +95,7 @@ func check_match_end() -> void:
 	winner = result
 	_result_label.text = MatchRules.result_text(result)
 	_result_label.visible = true
+	pause_menu.show_result("Partie beendet")
 	GameEvents.match_ended.emit(result)
 
 

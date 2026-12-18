@@ -116,3 +116,4 @@ func test_zz_victory_when_red_team_is_wiped_out() -> void:
 	var label: Label = _main.get_node("Hud/ResultLabel")
 	assert_true(label.visible)
 	assert_string_contains(label.text, "Sieg")
+	assert_true(_main.pause_menu.showing_result, "Ergebnismenü fehlt")

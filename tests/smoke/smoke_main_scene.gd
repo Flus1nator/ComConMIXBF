@@ -6,6 +6,7 @@ extends SceneTree
 ##   godot --headless --path . -s res://tests/smoke/smoke_main_scene.gd
 
 const MAIN_SCENE := "res://src/main/main.tscn"
+const MENU_SCENE := "res://src/main/main_menu.tscn"
 const FRAMES_TO_RUN := 10
 
 
@@ -27,4 +28,15 @@ func _initialize() -> void:
 		await process_frame
 
 	print("SMOKE OK: %s läuft" % MAIN_SCENE)
+	instance.queue_free()
+
+	var menu_packed := load(MENU_SCENE) as PackedScene
+	if menu_packed == null:
+		push_error("SMOKE FAIL: %s konnte nicht geladen werden" % MENU_SCENE)
+		quit(1)
+		return
+	root.add_child(menu_packed.instantiate())
+	for _i in FRAMES_TO_RUN:
+		await process_frame
+	print("SMOKE OK: %s läuft" % MENU_SCENE)
 	quit(0)
