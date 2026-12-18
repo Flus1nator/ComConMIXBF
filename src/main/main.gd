@@ -32,6 +32,8 @@ var _produced_count: Dictionary = {}
 
 func _ready() -> void:
 	print("[Main] Testkarte geladen (Godot %s)" % Engine.get_version_info().string)
+	# Jede Einheit (Start, Produktion, Aussteigen) bekommt die passende Navigationskarte.
+	_units.child_entered_tree.connect(_on_unit_entered)
 	_spawn_team(Teams.Team.BLUE)
 	_spawn_team(Teams.Team.RED)
 	_command_hud.selection = selection
@@ -187,8 +189,8 @@ func place_building(data: BuildingData, team: Teams.Team, where: Transform3D) ->
 	_map.navigation_region.add_child(building, true)
 	building.start_construction()
 	register_building(building)
-	# Grundfläche sofort aus dem Navmesh schneiden, damit Einheiten um die Baustelle laufen.
-	_map.navigation_region.bake_navigation_mesh(false)
+	# Grundfläche sofort aus den Navmeshes schneiden, damit Einheiten um die Baustelle laufen.
+	_map.rebake_navigation()
 	print("[Main] %s baut %s bei %s" % [Teams.name_of(team), data.display_name, where.origin])
 	return building
 
@@ -226,6 +228,12 @@ func spawn_unit(data: UnitData, team: Teams.Team, spawn: Transform3D, rally: Vec
 	_units.add_child(unit)
 	orders.order_move([unit], rally)
 	return unit
+
+
+func _on_unit_entered(node: Node) -> void:
+	var unit := node as Unit
+	if unit != null:
+		unit.set_navigation_map(_map.get_navigation_map_for(unit))
 
 
 func _on_unit_ready(data: UnitData, spawn: Transform3D, rally: Vector3, team: Teams.Team) -> void:

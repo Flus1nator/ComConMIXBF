@@ -10,13 +10,65 @@ extends Node3D
 ## Das Navmesh ist gebacken und die Navigationskarte nutzbar.
 signal navigation_ready
 
+## Abstand der Fahrzeug-Wegfindung zu Hindernissen (m), etwa halbe Panzerbreite plus Luft.
+const VEHICLE_AGENT_RADIUS := 2.0
+
 @onready var navigation_region: NavigationRegion3D = $Navigation
+
+## Eigene Navigationskarte für Fahrzeuge: gleiche Geometrie, größerer Abstand zu Hindernissen,
+## damit Panzer nicht an Ecken hängen bleiben, die für Soldaten passierbar sind.
+var vehicle_navigation_map: RID
+var vehicle_navigation_mesh: NavigationMesh
+var _vehicle_region: RID
 
 
 func _ready() -> void:
+	_create_vehicle_navigation()
 	navigation_region.bake_finished.connect(_on_bake_finished, CONNECT_ONE_SHOT)
 	# Synchron backen: die Karte ist klein, und Einheiten brauchen das Navmesh sofort.
+	rebake_navigation()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		if _vehicle_region.is_valid():
+			NavigationServer3D.free_rid(_vehicle_region)
+		if vehicle_navigation_map.is_valid():
+			NavigationServer3D.free_rid(vehicle_navigation_map)
+
+
+## Backt beide Navmeshes (Soldaten und Fahrzeuge) neu, z. B. nach dem Platzieren eines Gebäudes.
+func rebake_navigation() -> void:
 	navigation_region.bake_navigation_mesh(false)
+	_bake_vehicle_navigation()
+
+
+## Erzeugt das Fahrzeug-Navmesh als Kopie der Soldaten-Einstellungen mit größerem Radius.
+static func make_vehicle_mesh(base: NavigationMesh) -> NavigationMesh:
+	var mesh := base.duplicate() as NavigationMesh
+	mesh.clear_polygons()
+	mesh.agent_radius = VEHICLE_AGENT_RADIUS
+	mesh.agent_height = 2.5
+	return mesh
+
+
+func _create_vehicle_navigation() -> void:
+	vehicle_navigation_mesh = make_vehicle_mesh(navigation_region.navigation_mesh)
+	vehicle_navigation_map = NavigationServer3D.map_create()
+	NavigationServer3D.map_set_cell_size(vehicle_navigation_map, vehicle_navigation_mesh.cell_size)
+	NavigationServer3D.map_set_cell_height(vehicle_navigation_map, vehicle_navigation_mesh.cell_height)
+	NavigationServer3D.map_set_active(vehicle_navigation_map, true)
+	_vehicle_region = NavigationServer3D.region_create()
+	NavigationServer3D.region_set_map(_vehicle_region, vehicle_navigation_map)
+	NavigationServer3D.region_set_transform(_vehicle_region, navigation_region.global_transform)
+
+
+func _bake_vehicle_navigation() -> void:
+	var source := NavigationMeshSourceGeometryData3D.new()
+	NavigationServer3D.parse_source_geometry_data(vehicle_navigation_mesh, source, navigation_region)
+	NavigationServer3D.bake_from_source_geometry_data(vehicle_navigation_mesh, source)
+	NavigationServer3D.region_set_navigation_mesh(_vehicle_region, vehicle_navigation_mesh)
+	print("[TestMap] Fahrzeug-Navmesh gebacken: %d Polygone" % vehicle_navigation_mesh.get_polygon_count())
 
 
 ## Spawnpunkte (globale Positionen) eines Teams.
@@ -60,6 +112,13 @@ func get_supply_points() -> Array[SupplyPoint]:
 
 func is_navigation_ready() -> bool:
 	return navigation_region.navigation_mesh.get_polygon_count() > 0
+
+
+## Navigationskarte für eine Einheit: Fahrzeuge bekommen die eigene Fahrzeugkarte.
+func get_navigation_map_for(unit: Unit) -> RID:
+	if unit != null and unit.data != null and unit.data.is_vehicle:
+		return vehicle_navigation_map
+	return navigation_region.get_navigation_map()
 
 
 func _on_bake_finished() -> void:

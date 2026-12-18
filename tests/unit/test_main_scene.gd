@@ -24,6 +24,14 @@ func test_six_soldiers_and_one_tank_per_team() -> void:
 		assert_eq(tanks.size(), 1, "Panzer")
 
 
+func test_tanks_use_vehicle_navigation_map() -> void:
+	var map: TestMap = _main.get_node("TestMap")
+	for unit: Unit in _main.get_team_units(Teams.Team.BLUE):
+		var agent := unit.get_node("NavigationAgent3D") as NavigationAgent3D
+		var expected := map.vehicle_navigation_map if unit is Tank else map.navigation_region.get_navigation_map()
+		assert_eq(agent.get_navigation_map(), expected, "Falsche Navigationskarte für %s" % unit.name)
+
+
 func test_teams_start_in_their_zones() -> void:
 	for unit in _main.get_team_units(Teams.Team.BLUE):
 		assert_gt(unit.global_position.z, 60.0, "Blauer Soldat nicht in der südlichen Startzone")
