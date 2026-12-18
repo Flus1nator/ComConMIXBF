@@ -11,3 +11,6 @@ sprint_multiplier = 1.6
 acceleration = 40.0
 jump_velocity = 4.5
 turn_speed = 540.0
+sight_range = 60.0
+reaction_time = 0.5
+aim_error_degrees = 2.0

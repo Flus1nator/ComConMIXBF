@@ -1,30 +1,69 @@
 class_name AIController
 extends UnitController
-## KI-Steuerung einer Einheit. Führt Befehle aus der Kommandoansicht aus.
+## KI-Steuerung einer Einheit. Führt Befehle aus der Kommandoansicht aus und kämpft.
 ##
 ## Befehle sind Dictionaries, z. B. {"type": "move", "target": Vector3(...)}.
 ## "move" läuft über den NavigationAgent3D der Einheit (falls vorhanden, sonst
-## direkt). Kampfverhalten folgt in AP 1.12.
+## direkt).
+## Zustände: IDLE (kein Befehl), MOVE (Befehl läuft), ATTACK (Feind in Sicht und
+## Reichweite). Beim Angriff bleibt die Einheit stehen; danach setzt sie den Befehl fort.
+## Ohne Befehl hält sie die Stellung (rote Verteidiger), sie verfolgt keine Feinde.
 ## Die KI steuert die Einheit ausschließlich über Intents (Architekturregel 4).
+
+enum State { IDLE, MOVE, ATTACK }
 
 ## Ein Befehl wurde begonnen.
 signal order_started(order: Dictionary)
 ## Ein Befehl ist erledigt.
 signal order_completed(order: Dictionary)
 
+## Der Zustand hat gewechselt.
+signal state_changed(new_state: State)
+
 ## Ab dieser Restentfernung (m, waagerecht) gilt ein Bewegungsziel als erreicht.
 @export var arrive_distance: float = 0.8
+## Wie oft (Sekunden) nach Zielen gesucht wird.
+@export var scan_interval: float = 0.25
+## Geschossen wird erst, wenn die Blickrichtung so genau (Grad) zum Ziel zeigt.
+@export var facing_tolerance_degrees: float = 8.0
+## Ziel in dieser Höhe über den Füßen anvisieren (Körpermitte).
+@export var aim_height: float = 1.1
+
+var state: State = State.IDLE
+## Aktuelles Ziel (oder null).
+var target: Unit = null
 
 var _orders: Array[Dictionary] = []
+var _scan_left: float = 0.0
+var _reaction_left: float = 0.0
+var _aim_offset: Vector2 = Vector2.ZERO
+var _rng := RandomNumberGenerator.new()
 
 
-func _physics_process(_delta: float) -> void:
+func _ready() -> void:
+	super()
+	_rng.randomize()
+
+
+func _physics_process(delta: float) -> void:
 	if unit == null:
 		return
+	_scan_left -= delta
+	if _scan_left <= 0.0:
+		_scan_left = scan_interval
+		_update_target()
+	if _is_target_valid():
+		_set_state(State.ATTACK)
+		_process_attack(delta)
+		return
+	target = null
+	(unit as Unit).wants_fire = false
 	var order := get_current_order()
 	if order.is_empty():
+		_set_state(State.IDLE)
 		_idle()
 		return
+	_set_state(State.MOVE)
 	match order.get("type", ""):
 		"move":
 			_process_move(order)
@@ -69,6 +108,8 @@ func is_idle() -> bool:
 
 func activate(target_unit: Node3D) -> void:
 	super(target_unit)
+	_scan_left = 0.0
+	target = null
 	# Nach dem Zurückgeben durch den Spieler den laufenden Befehl neu aufnehmen.
 	if not _orders.is_empty():
 		_begin_order(_orders[0])
@@ -77,7 +118,98 @@ func activate(target_unit: Node3D) -> void:
 func deactivate() -> void:
 	if unit != null:
 		(unit as Unit).clear_intents()
+	target = null
+	_set_state(State.IDLE)
 	super()
+
+
+## Reichweite, in der die KI angreift (Sichtweite, höchstens Waffenreichweite).
+func get_engage_range() -> float:
+	var u := unit as Unit
+	if u == null or u.weapon == null:
+		return 0.0
+	return minf(u.data.sight_range, u.weapon.data.max_range)
+
+
+## Freie Sicht von dieser Einheit auf eine andere (Raycast Augen → Körpermitte)?
+func has_line_of_sight(other: Unit) -> bool:
+	var u := unit as Unit
+	if u == null or other == null or not u.is_inside_tree():
+		return false
+	var query := PhysicsRayQueryParameters3D.create(u.get_eye_position(), _aim_point(other))
+	query.exclude = [u.get_rid()]
+	var result := u.get_world_3d().direct_space_state.intersect_ray(query)
+	return result.is_empty() or result["collider"] == other
+
+
+func _update_target() -> void:
+	var u := unit as Unit
+	var engage_range := get_engage_range()
+	if engage_range <= 0.0:
+		target = null
+		return
+	# Aktuelles Ziel behalten, solange es sichtbar und in Reichweite ist.
+	if _is_target_valid() and u.global_position.distance_to(target.global_position) <= engage_range \
+			and has_line_of_sight(target):
+		_roll_aim_offset()
+		return
+	var enemies: Array[Unit] = []
+	var positions: Array[Vector3] = []
+	for node in u.get_tree().get_nodes_in_group("units"):
+		var other := node as Unit
+		if other != null and other != u and other.is_alive() and u.is_enemy_of(other):
+			enemies.append(other)
+			positions.append(other.global_position)
+	var index := TargetSelection.pick_nearest(u.global_position, positions, engage_range,
+		func(i: int) -> bool: return has_line_of_sight(enemies[i]))
+	var new_target: Unit = null if index < 0 else enemies[index]
+	if new_target != target:
+		target = new_target
+		_reaction_left = u.data.reaction_time
+	_roll_aim_offset()
+
+
+func _is_target_valid() -> bool:
+	return target != null and is_instance_valid(target) and target.is_alive()
+
+
+func _process_attack(delta: float) -> void:
+	var u := unit as Unit
+	u.move_direction = Vector3.ZERO
+	u.wants_sprint = false
+	var eye := u.get_eye_position()
+	var to_target := _aim_point(target) - eye
+	var flat := Vector3(to_target.x, 0.0, to_target.z)
+	u.look_direction = flat.rotated(Vector3.UP, _aim_offset.x)
+	u.snap_look = false
+	u.aim_pitch = TargetSelection.pitch_to(eye, _aim_point(target)) + _aim_offset.y
+	if _reaction_left > 0.0:
+		_reaction_left -= delta
+		u.wants_fire = false
+		return
+	var facing := -u.global_basis.z
+	u.wants_fire = TargetSelection.yaw_error_degrees(facing, flat) <= facing_tolerance_degrees
+	if u.weapon != null and u.weapon.state.ammo <= 0:
+		u.wants_fire = false
+
+
+func _roll_aim_offset() -> void:
+	var u := unit as Unit
+	var error := deg_to_rad(u.data.aim_error_degrees)
+	_aim_offset = Vector2(_rng.randf_range(-error, error), _rng.randf_range(-error, error))
+
+
+func _aim_point(other: Unit) -> Vector3:
+	return other.global_position + Vector3.UP * aim_height
+
+
+func _set_state(new_state: State) -> void:
+	if state == new_state:
+		return
+	state = new_state
+	if new_state != State.ATTACK and unit != null:
+		(unit as Unit).wants_fire = false
+	state_changed.emit(new_state)
 
 
 func _begin_order(order: Dictionary) -> void:
@@ -130,6 +262,9 @@ func _idle() -> void:
 	var u := unit as Unit
 	u.move_direction = Vector3.ZERO
 	u.wants_sprint = false
+	# Kampfpause nutzen: halb leeres Magazin nachladen.
+	if u.weapon != null and u.weapon.state.ammo * 2 < u.weapon.data.magazine_size:
+		u.wants_reload = true
 
 
 func _get_agent() -> NavigationAgent3D:

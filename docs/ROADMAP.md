@@ -93,7 +93,7 @@ Reihenfolge = empfohlene Bearbeitungsreihenfolge. **Definition of Done** für je
   - Mündungsfeuer/Treffer als einfache Platzhalter-Effekte, Schaden an `HealthComponent`
   - *Abnahme:* GUT-Tests für Feuerrate/Magazin/Nachladen; manuell: Gegner kann erschossen werden
 
-- [ ] **AP 1.12 – Einfache Kampf-KI**
+- [x] **AP 1.12 – Einfache Kampf-KI**
   - `AIController`-Zustände: *untätig*, *bewegen*, *angreifen* (nächster Feind in Reichweite und Sicht)
   - Rote Soldaten verteidigen ihre Startzone, blaue greifen nach Befehl an
   - *Abnahme:* GUT-Test Zielwahl; manuell: Gefecht zweier Trupps läuft ohne Eingriff ab
