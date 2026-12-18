@@ -47,6 +47,9 @@ func _ready() -> void:
 	placer.placement_confirmed.connect(_on_placement_confirmed)
 	commander.setup(economy.get_team(commander.team), _map, orders, place_building, placement_problem,
 		get_team_buildings, get_team_units)
+	commander.difficulty = MatchSettings.difficulty
+	commander.think_interval = MatchSettings.ai_think_interval(MatchSettings.difficulty)
+	economy.get_team(commander.team).income_multiplier = MatchSettings.ai_income_multiplier(MatchSettings.difficulty)
 	ModeManager.possess_requested.connect(_on_possess_requested)
 	ModeManager.mode_changed.connect(_on_mode_changed)
 	ModeManager.switch_unit_requested.connect(_on_switch_unit_requested)

@@ -2,7 +2,8 @@ class_name AIController
 extends UnitController
 ## KI-Steuerung einer Einheit. Führt Befehle aus der Kommandoansicht aus und kämpft.
 ##
-## Befehle sind Dictionaries, z. B. {"type": "move", "target": Vector3(...)}.
+## Befehle sind Dictionaries, z. B. {"type": "move", "target": Vector3(...)} oder
+## {"type": "attack_building", "target": Building} (hinfahren, bis in Reichweite, dann beschießen).
 ## "move" läuft über den NavigationAgent3D der Einheit (falls vorhanden, sonst
 ## direkt).
 ## Zustände: IDLE (kein Befehl), MOVE (Befehl läuft), ATTACK (Feind in Sicht und
@@ -78,6 +79,8 @@ func _physics_process(delta: float) -> void:
 	match order.get("type", ""):
 		"move":
 			_process_move(order)
+		"attack_building":
+			_process_attack_building(order)
 		_:
 			push_warning("AIController: unbekannter Befehl %s" % order)
 			_complete_current_order()
@@ -99,6 +102,15 @@ func queue_order(order: Dictionary) -> void:
 ## Kurzform: Bewegungsbefehl. queue = an bestehende Befehle anhängen.
 func move_to(target: Vector3, queue: bool = false) -> void:
 	var order := {"type": "move", "target": target}
+	if queue:
+		queue_order(order)
+	else:
+		set_order(order)
+
+
+## Kurzform: Gebäude angreifen. Feindliche Einheiten in Sicht haben Vorrang.
+func attack_building(building: Building, queue: bool = false) -> void:
+	var order := {"type": "attack_building", "target": building}
 	if queue:
 		queue_order(order)
 	else:
@@ -227,10 +239,14 @@ func _set_state(new_state: State) -> void:
 
 func _begin_order(order: Dictionary) -> void:
 	_reset_stuck_check()
+	var agent := _get_agent()
 	if order.get("type", "") == "move":
-		var agent := _get_agent()
 		if agent != null:
 			agent.target_position = order["target"]
+	elif order.get("type", "") == "attack_building":
+		var building: Variant = order.get("target")
+		if agent != null and is_instance_valid(building):
+			agent.target_position = (building as Node3D).global_position
 	order_started.emit(order)
 
 
@@ -304,6 +320,55 @@ func _process_move(order: Dictionary) -> void:
 	u.move_direction = direction
 	u.look_direction = direction
 	u.wants_sprint = false
+
+
+func _process_attack_building(order: Dictionary) -> void:
+	var u := unit as Unit
+	var target_node: Variant = order.get("target")
+	if not is_instance_valid(target_node) or not (target_node as Building).is_alive():
+		_complete_current_order()
+		return
+	var building := target_node as Building
+	var size := building.data.size if building.data != null else Vector3(8, 4, 8)
+	var aim_point := building.global_position + Vector3.UP * minf(size.y * 0.5, 2.0)
+	var offset := building.global_position - u.global_position
+	var distance := Vector2(offset.x, offset.z).length() - maxf(size.x, size.z) * 0.5
+	if distance <= get_engage_range() * 0.7 and _has_line_of_sight_to(building, aim_point):
+		u.move_direction = Vector3.ZERO
+		u.wants_sprint = false
+		var eye := u.get_eye_position()
+		var flat := Vector3(aim_point.x - eye.x, 0.0, aim_point.z - eye.z)
+		u.look_direction = flat
+		u.snap_look = false
+		u.aim_pitch = TargetSelection.pitch_to(eye, aim_point)
+		var aligned := TargetSelection.yaw_error_degrees(u.get_aim_direction(), flat) <= facing_tolerance_degrees
+		u.wants_fire = aligned and (u.weapon == null or u.weapon.state.ammo > 0)
+		_reset_stuck_check()
+		return
+	u.wants_fire = false
+	var next_point := building.global_position
+	var agent := _get_agent()
+	if agent != null and not agent.is_navigation_finished():
+		next_point = agent.get_next_path_position()
+	var direction := next_point - u.global_position
+	direction.y = 0.0
+	if direction.length_squared() < 0.0001:
+		u.move_direction = Vector3.ZERO
+		return
+	direction = direction.normalized()
+	u.move_direction = direction
+	u.look_direction = direction
+
+
+## Freie Sicht auf ein Gebäude (Raycast trifft das Gebäude oder nichts)?
+func _has_line_of_sight_to(building: Building, aim_point: Vector3) -> bool:
+	var u := unit as Unit
+	if not u.is_inside_tree():
+		return false
+	var query := PhysicsRayQueryParameters3D.create(u.get_eye_position(), aim_point)
+	query.exclude = [u.get_rid()]
+	var result := u.get_world_3d().direct_space_state.intersect_ray(query)
+	return result.is_empty() or result["collider"] == building
 
 
 func _idle() -> void:
