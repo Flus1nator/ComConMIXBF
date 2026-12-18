@@ -155,7 +155,7 @@ func apply_splash(center: Vector3, shooter: Unit, direct_hit: Object = null) -> 
 			continue
 		var falloff := splash_falloff(unit.global_position.distance_to(center), data.splash_radius)
 		if falloff > 0.0:
-			var factor := data.vehicle_damage_factor if unit.data != null and unit.data.is_vehicle else 1.0
+			var factor := damage_factor(data, unit)
 			hit_unit.emit(unit, unit.take_damage(data.splash_damage * falloff * factor, shooter))
 	for node in get_tree().get_nodes_in_group("buildings"):
 		var building := node as Building
@@ -173,11 +173,22 @@ static func splash_falloff(distance: float, radius: float) -> float:
 	return clampf(1.0 - distance / radius, 0.0, 1.0)
 
 
-## Schaden eines direkten Treffers gegen `target` (Panzerung bei Fahrzeugen).
+## Schaden eines direkten Treffers gegen `target` (Luft-/Bodenfaktor, Panzerung bei Fahrzeugen).
 static func damage_against(weapon_data: WeaponData, target: Unit) -> float:
-	if target != null and target.data != null and target.data.is_vehicle:
-		return weapon_data.damage * weapon_data.vehicle_damage_factor
-	return weapon_data.damage
+	return weapon_data.damage * damage_factor(weapon_data, target)
+
+
+## Schadensfaktor einer Waffe gegen `target`: Luftfahrzeuge nach air_damage_factor, sonst
+## ground_damage_factor und bei Fahrzeugen zusätzlich vehicle_damage_factor.
+static func damage_factor(weapon_data: WeaponData, target: Unit) -> float:
+	if target == null or target.data == null:
+		return weapon_data.ground_damage_factor
+	if target.data.is_aircraft:
+		return weapon_data.air_damage_factor
+	var factor := weapon_data.ground_damage_factor
+	if target.data.is_vehicle:
+		factor *= weapon_data.vehicle_damage_factor
+	return factor
 
 
 ## Startet das Nachladen (falls nicht voll).

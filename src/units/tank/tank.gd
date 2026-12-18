@@ -92,7 +92,7 @@ func _apply_look(delta: float) -> void:
 func _apply_team_color() -> void:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Teams.color_of(team).lerp(Color(0.3, 0.32, 0.25), 0.35)
-	for path in ["Body", "Head/Turret", "Head/Barrel"]:
+	for path in ["Body", "Head/Turret", "Head/Barrel", "Head/Barrel2"]:
 		var mesh := get_node_or_null(path) as MeshInstance3D
 		if mesh != null:
 			mesh.material_override = material
