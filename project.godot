@@ -211,3 +211,7 @@ anti_aliasing/quality/msaa_3d=1
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/gut/plugin.cfg")
+
+[navigation]
+
+3d/warnings/navmesh_edge_merge_errors=false

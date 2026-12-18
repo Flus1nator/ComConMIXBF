@@ -127,6 +127,17 @@ func _await_sync(nav_map: RID, probe: Vector3) -> void:
 		await wait_physics_frames(1)
 
 
+## Große Karten synchronisieren ihre Navigationsregionen über mehrere Frames: warten, bis der Weg durchgeht.
+func _await_path(nav_map: RID, from: Vector3, to: Vector3) -> PackedVector3Array:
+	var path := PackedVector3Array()
+	for _i in 150:
+		path = NavigationServer3D.map_get_path(nav_map, from, to, true)
+		if path.size() > 1 and path[path.size() - 1].distance_to(to) < 3.0:
+			return path
+		await wait_physics_frames(1)
+	return path
+
+
 func _check_map(id: StringName) -> GameMap:
 	var info := MapCatalog.find(id)
 	var map: GameMap = (load(info.scene_path) as PackedScene).instantiate()
@@ -152,14 +163,14 @@ func _check_paths(map: GameMap) -> void:
 	var red := map.get_start_zone_center(Teams.Team.RED)
 	var soldier_map := map.navigation_region.get_navigation_map()
 	await _await_sync(soldier_map, blue)
-	var path := NavigationServer3D.map_get_path(soldier_map, blue, red, true)
+	var path := await _await_path(soldier_map, blue, red)
 	assert_gt(path.size(), 1, "Soldatenweg existiert")
 	if path.size() > 1:
 		assert_lt(path[path.size() - 1].distance_to(red), 3.0, "Soldatenweg erreicht die Gegnerbasis")
 	var from := map.get_vehicle_spawn(Teams.Team.BLUE)
 	var to := map.get_vehicle_spawn(Teams.Team.RED)
 	await _await_sync(map.vehicle_navigation_map, from)
-	var vehicle_path := NavigationServer3D.map_get_path(map.vehicle_navigation_map, from, to, true)
+	var vehicle_path := await _await_path(map.vehicle_navigation_map, from, to)
 	assert_gt(vehicle_path.size(), 1, "Fahrzeugweg existiert")
 	if vehicle_path.size() > 1:
 		assert_lt(vehicle_path[vehicle_path.size() - 1].distance_to(to), 4.0, "Fahrzeugweg erreicht die Gegnerbasis")
