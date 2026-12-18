@@ -6,7 +6,7 @@ Ziel: so schnell wie möglich eine **spielbare Testversion**, die das Kernerlebn
 | Phase | Ziel | Ergebnis |
 |---|---|---|
 | **0 Grundgerüst** ✅ | Projekt, Regeln, Plan | Lauffähige leere Testszene, CLAUDE.md, diese Roadmap |
-| **1 Fundament** | Kernmechanik beweisen | Soldaten befehligen, übernehmen, schießen, zurückwechseln (**v0.1**) |
+| **1 Fundament** ✅ | Kernmechanik beweisen | Soldaten befehligen, übernehmen, schießen, zurückwechseln (**v0.1**) |
 | **2 Spielbarer Kern** | Eine echte Partie | Gegner-KI, Panzer, Sichtbereich/Nebel, Ressource + Basisbau, Sieg/Niederlage (**v0.2**) |
 | **3 Vielfalt** | Alle Einheitentypen | Sniper, Artillerie, Hubschrauber, Kampfjet (**v0.3**) |
 | **4 Politur & Skalierung** | Gefühl und Umfang | Grafik, Sound, Effekte, größere Karten, Performance, Menüs; danach Mehrspieler prüfen |
@@ -116,11 +116,85 @@ Reihenfolge = empfohlene Bearbeitungsreihenfolge. **Definition of Done** für je
 
 ---
 
-## Phase 2–4 (grob, wird vor Start detailliert)
+## Phase 2 – Spielbarer Kern (Detailplan)
 
-**Phase 2 – Spielbarer Kern:** Gegner-Kommandant-KI (Ziele, Angriffswellen) · Panzer als erstes Fahrzeug
-(Fahrzeug-Controller, Ein-/Aussteigen) · Sichtbereich und Nebel des Krieges · eine Ressource + Hauptquartier +
-Kaserne/Fabrik (Einheiten bauen) · Sieg/Niederlage · Hauptmenü und Pause.
+Ziel: eine echte Partie gegen einen KI-Kommandanten mit Basis, Ressource, Panzern und Nebel des Krieges.
+Gleiche Definition of Done wie in Phase 1. Jedes AP erhöht die Version (`0.2.0-alpha.N`) und erscheint als
+Vorabversion im Updater.
+
+### Block F – Rahmen einer Partie
+
+- [x] **AP 2.1 – Hauptmenü und Pause**
+  - Hauptmenü als Startszene: „Gefecht starten“, „Beenden“, Versionsanzeige, Update-Hinweis
+  - Pausenmenü (Esc / `pause`): Spiel anhalten, „Weiter“, „Hauptmenü“, „Beenden“; Maus wird freigegeben
+  - Nach Sieg/Niederlage: Ergebnisanzeige mit „Nochmal“ und „Hauptmenü“
+  - *Abnahme:* Rauchtest startet das Menü und das Gefecht; GUT-Test für Pause an/aus
+
+- [ ] **AP 2.2 – Ressource und Hauptquartier**
+  - Ressource „Nachschub“: Startguthaben, Grundeinkommen, Nachschubpunkte auf der Karte, die Einkommen geben,
+    solange ein eigener Soldat sie hält (Einnehmen durch Anwesenheit)
+  - `Building`-Basis (Leben, Team, auswählbar) und Hauptquartier je Team in der Startzone
+  - Sieg/Niederlage: HQ zerstört oder alle Einheiten und Gebäude weg
+  - HUD: Nachschub und Einkommen; Daten in `EconomyData`/`BuildingData`
+  - *Abnahme:* GUT-Tests für Einkommen, Einnehmen und Siegbedingung
+
+### Block G – Basisbau
+
+- [ ] **AP 2.3 – Kaserne baut Soldaten**
+  - Kaserne als Gebäude mit Bau-Warteschlange (Kosten, Bauzeit, max. 5 in der Schlange), Sammelpunkt per Rechtsklick
+  - Kommando-UI: Gebäude auswählen, Bauknöpfe, Fortschrittsbalken
+  - *Abnahme:* GUT-Tests für Warteschlange und Kosten; neue Soldaten laufen zum Sammelpunkt
+
+- [ ] **AP 2.4 – Gebäude platzieren**
+  - Baumodus aus der Kommandoansicht: Vorschau am Mauszeiger, Raster, gültig/ungültig (Hindernisse, Abstand zur
+    eigenen Basis), Kosten abziehen, Bauzeit, Navmesh danach neu backen
+  - *Abnahme:* GUT-Tests für Platzierungsregeln; gebaute Kaserne funktioniert
+
+### Block H – Panzer
+
+- [ ] **AP 2.5 – Panzer als Fahrzeug**
+  - `Unit` für Fahrzeuge: Ketten-Fahrverhalten (Gas, Lenken, Drehen auf der Stelle), Turm und Rohr folgen der
+    Blickrichtung, Kanone mit Projektil und Flächenschaden, Panzerung (Gewehre machen kaum Schaden)
+  - KI-Panzer: fährt Befehle über das Navmesh, greift an
+  - *Abnahme:* GUT-Tests für Schadensmodell und Turmdrehung
+
+- [ ] **AP 2.6 – Panzer übernehmen, Ein- und Aussteigen**
+  - Panzer direkt übernehmen (Third-Person-Kamera hinter dem Turm, Zoom mit `aim`)
+  - Soldat steigt im Direktmodus in einen eigenen leeren Panzer ein (`interact`) und wieder aus; ein Panzer
+    ohne Besatzung ist untätig
+  - *Abnahme:* Rauchtest Ein-/Aussteigen; Kamera wechselt sauber
+
+- [ ] **AP 2.7 – Fabrik baut Panzer**
+  - Fabrik als zweites Produktionsgebäude (braucht Kaserne), baut Panzer mit Besatzung
+  - *Abnahme:* GUT-Test Bauvoraussetzung; gebauter Panzer fährt zum Sammelpunkt
+
+### Block I – Sicht
+
+- [ ] **AP 2.8 – Sichtbereich und Nebel des Krieges**
+  - Sichtraster als testbare Logik: Einheiten und Gebäude decken Felder auf; erkundet vs. aktuell sichtbar
+  - Feindliche Einheiten außerhalb der Sicht sind in der Kommandoansicht unsichtbar; Nebel-Overlay über der Karte
+  - Im Direktmodus gilt die eigene Sicht (Hindernisse blockieren wie bisher)
+  - *Abnahme:* GUT-Tests für Sichtraster
+
+### Block J – Gegner-Kommandant
+
+- [ ] **AP 2.9 – Gegner-KI: Wirtschaft**
+  - `CommanderAI` (Logik-Klasse + Knoten) für Rot: baut Kaserne/Fabrik nach Bauliste, hält Produktion am Laufen,
+    nimmt Nachschubpunkte ein
+  - *Abnahme:* GUT-Tests für Bauentscheidungen; Rot wächst ohne Zutun
+
+- [ ] **AP 2.10 – Gegner-KI: Angriffswellen und Verteidigung**
+  - Sammelt Einheiten zu Wellen (Größe wächst mit der Zeit), greift Nachschubpunkte und dann die Basis an,
+    zieht bei Angriff auf die eigene Basis Verteidiger ab; drei Schwierigkeitsstufen im Menü
+  - *Abnahme:* GUT-Tests für Wellenbildung und Zielwahl
+
+- [ ] **AP 2.11 – Testversion v0.2** 🎯 *Meilenstein v0.2*
+  - Gefechtsszenario mit Basen, Balancing-Durchgang, Spieltest-Checkliste, Gameplay-Video aus der CI
+  - Release v0.2.0
+
+---
+
+## Phase 3–4 (grob, wird vor Start detailliert)
 
 **Phase 3 – Vielfalt:** Sniper (Zielfernrohr, Ballistik) · Artillerie (indirektes Feuer, Zielmarkierung aus der
 Kommandoansicht) · Hubschrauber (Flugsteuerung, Landen) · Kampfjet (schnelle Flugsteuerung, Anflüge) ·
