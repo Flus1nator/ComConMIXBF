@@ -92,15 +92,50 @@ func try_fire(origin: Vector3, direction: Vector3, shooter: Unit = null) -> bool
 	ammo_changed.emit(state.ammo, data.magazine_size)
 	var target := collider as Unit
 	if target != null and should_damage(shooter, target):
-		var applied := target.take_damage(data.damage, shooter)
+		var applied := target.take_damage(damage_against(data, target), shooter)
 		hit_unit.emit(target, applied)
 	var building := collider as Building
 	if building != null and should_damage_building(shooter, building):
 		var building_damage := building.take_damage(data.damage * data.building_damage_factor, shooter)
 		hit_building.emit(building, building_damage)
+	if data.splash_radius > 0.0 and collider != null and is_inside_tree():
+		apply_splash(end_point, shooter, collider)
 	if state.ammo <= 0:
 		reload()
 	return true
+
+
+## Flächenschaden um `center` an feindlichen Einheiten und Gebäuden (das direkt getroffene Ziel ausgenommen).
+func apply_splash(center: Vector3, shooter: Unit, direct_hit: Object = null) -> void:
+	for node in get_tree().get_nodes_in_group("units"):
+		var unit := node as Unit
+		if unit == null or unit == direct_hit or not should_damage(shooter, unit):
+			continue
+		var falloff := splash_falloff(unit.global_position.distance_to(center), data.splash_radius)
+		if falloff > 0.0:
+			var factor := data.vehicle_damage_factor if unit.data != null and unit.data.is_vehicle else 1.0
+			hit_unit.emit(unit, unit.take_damage(data.splash_damage * falloff * factor, shooter))
+	for node in get_tree().get_nodes_in_group("buildings"):
+		var building := node as Building
+		if building == null or building == direct_hit or not should_damage_building(shooter, building):
+			continue
+		var falloff := splash_falloff(building.global_position.distance_to(center), data.splash_radius + 4.0)
+		if falloff > 0.0:
+			building.take_damage(data.splash_damage * falloff * data.building_damage_factor, shooter)
+
+
+## Anteil des Flächenschadens bei `distance` (1 im Zentrum, 0 ab `radius`).
+static func splash_falloff(distance: float, radius: float) -> float:
+	if radius <= 0.0:
+		return 0.0
+	return clampf(1.0 - distance / radius, 0.0, 1.0)
+
+
+## Schaden eines direkten Treffers gegen `target` (Panzerung bei Fahrzeugen).
+static func damage_against(weapon_data: WeaponData, target: Unit) -> float:
+	if target != null and target.data != null and target.data.is_vehicle:
+		return weapon_data.damage * weapon_data.vehicle_damage_factor
+	return weapon_data.damage
 
 
 ## Startet das Nachladen (falls nicht voll).

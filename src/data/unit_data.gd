@@ -16,6 +16,12 @@ extends Resource
 ## Drehgeschwindigkeit des Körpers in Grad/s, wenn die KI steuert.
 @export_range(1.0, 1080.0) var turn_speed: float = 540.0
 
+@export_group("Fahrzeug")
+## Fahrzeuge nutzen bei Waffen den vehicle_damage_factor (Panzerung).
+@export var is_vehicle: bool = false
+## Drehgeschwindigkeit des Turms in Grad pro Sekunde.
+@export_range(1.0, 720.0) var turret_turn_speed: float = 90.0
+
 @export_group("Produktion")
 ## Kosten in Nachschub.
 @export var cost: int = 100

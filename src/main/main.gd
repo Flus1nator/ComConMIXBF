@@ -3,9 +3,12 @@ extends Node3D
 ## Wird in Phase 1 schrittweise erweitert (siehe docs/ROADMAP.md).
 
 const SoldierScene := preload("res://src/units/soldier/soldier.tscn")
+const TankScene := preload("res://src/units/tank/tank.tscn")
 
 ## Soldaten pro Team zu Spielbeginn.
 @export var soldiers_per_team: int = 6
+## Panzer pro Team zu Spielbeginn.
+@export var tanks_per_team: int = 1
 
 @onready var _map: TestMap = $TestMap
 @onready var _units: Node3D = $Units
@@ -71,6 +74,13 @@ func _spawn_team(team: Teams.Team) -> void:
 		var spawn := points[i] + Vector3.UP * 0.1
 		soldier.transform = Transform3D(Basis.looking_at(facing, Vector3.UP), spawn)
 		_units.add_child(soldier)
+	for i in tanks_per_team:
+		var tank: Unit = TankScene.instantiate()
+		tank.team = team
+		tank.name = "%s_Tank%d" % [Teams.name_of(team), i + 1]
+		var spawn := _map.get_vehicle_spawn(team) + Vector3(i * 6.0, 0.2, 0)
+		tank.transform = Transform3D(Basis.looking_at(facing, Vector3.UP), spawn)
+		_units.add_child(tank)
 
 
 ## F in der Kommandoansicht: übernimmt die erste ausgewählte Einheit.

@@ -19,3 +19,9 @@ extends Resource
 @export var automatic: bool = true
 ## Faktor für Schaden an Gebäuden (Gewehre richten wenig aus, Kanonen viel).
 @export_range(0.0, 10.0) var building_damage_factor: float = 1.0
+## Faktor für Schaden an Fahrzeugen (Gewehre prallen an Panzerung fast ab).
+@export_range(0.0, 10.0) var vehicle_damage_factor: float = 1.0
+## Radius des Flächenschadens in Metern (0 = kein Flächenschaden).
+@export_range(0.0, 50.0) var splash_radius: float = 0.0
+## Flächenschaden im Zentrum, fällt zum Rand linear auf 0.
+@export_range(0.0, 10000.0) var splash_damage: float = 0.0

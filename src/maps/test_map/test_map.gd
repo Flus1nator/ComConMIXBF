@@ -28,6 +28,12 @@ func get_spawn_points(team: Teams.Team) -> Array[Vector3]:
 	return points
 
 
+## Startpunkt für Fahrzeuge eines Teams (vor den Soldaten).
+func get_vehicle_spawn(team: Teams.Team) -> Vector3:
+	var zone: Node3D = $BlueStartZone if team == Teams.Team.BLUE else $RedStartZone
+	return (zone.get_node("VehicleSpawn") as Node3D).global_position
+
+
 ## Mittelpunkt der Startzone eines Teams.
 func get_start_zone_center(team: Teams.Team) -> Vector3:
 	var zone: Node3D = $BlueStartZone if team == Teams.Team.BLUE else $RedStartZone

@@ -198,7 +198,8 @@ func _process_attack(delta: float) -> void:
 		_reaction_left -= delta
 		u.wants_fire = false
 		return
-	var facing := -u.global_basis.z
+	# Blickrichtung der Waffe (beim Panzer der Turm, nicht die Wanne).
+	var facing := u.get_aim_direction()
 	u.wants_fire = TargetSelection.yaw_error_degrees(facing, flat) <= facing_tolerance_degrees
 	if u.weapon != null and u.weapon.state.ammo <= 0:
 		u.wants_fire = false

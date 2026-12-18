@@ -16,9 +16,12 @@ func after_all() -> void:
 	_main.free()
 
 
-func test_six_soldiers_per_team() -> void:
-	assert_eq(_main.get_team_units(Teams.Team.BLUE).size(), 6)
-	assert_eq(_main.get_team_units(Teams.Team.RED).size(), 6)
+func test_six_soldiers_and_one_tank_per_team() -> void:
+	for team: Teams.Team in [Teams.Team.BLUE, Teams.Team.RED]:
+		var units: Array = _main.get_team_units(team)
+		var tanks := units.filter(func(u: Unit) -> bool: return u is Tank)
+		assert_eq(units.size() - tanks.size(), 6, "Soldaten")
+		assert_eq(tanks.size(), 1, "Panzer")
 
 
 func test_teams_start_in_their_zones() -> void:
