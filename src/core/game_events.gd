@@ -9,3 +9,7 @@ signal unit_died(unit: Node3D)
 ## Die Partie ist entschieden. team = Index des Siegerteams.
 @warning_ignore("unused_signal")
 signal match_ended(winning_team: int)
+
+## Ein Gebäude wurde zerstört.
+@warning_ignore("unused_signal")
+signal building_destroyed(building: Node3D)

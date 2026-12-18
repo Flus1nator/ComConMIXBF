@@ -17,3 +17,5 @@ extends Resource
 @export_range(0.0, 45.0) var spread_degrees: float = 0.8
 ## true = Dauerfeuer bei gehaltener Taste, false = ein Schuss pro Druck.
 @export var automatic: bool = true
+## Faktor für Schaden an Gebäuden (Gewehre richten wenig aus, Kanonen viel).
+@export_range(0.0, 10.0) var building_damage_factor: float = 1.0

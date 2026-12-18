@@ -15,6 +15,8 @@ const SoldierScene := preload("res://src/units/soldier/soldier.tscn")
 @onready var _command_hud: CommandHud = $Hud/CommandHud
 @onready var _result_label: Label = $Hud/ResultLabel
 @onready var pause_menu: PauseMenu = $PauseMenu
+@onready var economy: MatchEconomy = $Economy
+@onready var _supply_hud: SupplyHud = $Hud/SupplyHud
 
 ## Siegerteam, sobald die Partie entschieden ist (sonst MatchRules.NO_WINNER).
 var winner: int = MatchRules.NO_WINNER
@@ -27,10 +29,12 @@ func _ready() -> void:
 	_spawn_team(Teams.Team.BLUE)
 	_spawn_team(Teams.Team.RED)
 	_command_hud.selection = selection
+	_supply_hud.economy = economy
 	ModeManager.possess_requested.connect(_on_possess_requested)
 	ModeManager.mode_changed.connect(_on_mode_changed)
 	ModeManager.switch_unit_requested.connect(_on_switch_unit_requested)
 	GameEvents.unit_died.connect(_on_unit_died)
+	GameEvents.building_destroyed.connect(_on_building_destroyed)
 	_result_label.visible = false
 	_update_mode_label(ModeManager.mode)
 
@@ -82,14 +86,10 @@ func switch_unit(direction: int) -> Unit:
 func check_match_end() -> void:
 	if winner != MatchRules.NO_WINNER:
 		return
-	var counts: Dictionary = {}
+	var states: Dictionary = {}
 	for team: Teams.Team in [Teams.Team.BLUE, Teams.Team.RED]:
-		var alive := 0
-		for unit in get_team_units(team):
-			if unit.is_alive():
-				alive += 1
-		counts[team] = alive
-	var result := MatchRules.winner(counts)
+		states[team] = team_state(team)
+	var result := MatchRules.winner_from_states(states)
 	if result == MatchRules.NO_WINNER:
 		return
 	winner = result
@@ -97,6 +97,33 @@ func check_match_end() -> void:
 	_result_label.visible = true
 	pause_menu.show_result("Partie beendet")
 	GameEvents.match_ended.emit(result)
+
+
+## Stand eines Teams für die Siegbedingung: lebende Einheiten, HQ, Produktionsgebäude.
+func team_state(team: Teams.Team) -> Dictionary:
+	var alive := 0
+	for unit in get_team_units(team):
+		if unit.is_alive():
+			alive += 1
+	var producers := 0
+	for building in get_team_buildings(team):
+		if building.is_producer():
+			producers += 1
+	return {"units": alive, "hq": _map.get_headquarters(team) != null, "producers": producers}
+
+
+## Alle stehenden Gebäude eines Teams.
+func get_team_buildings(team: Teams.Team) -> Array[Building]:
+	var result: Array[Building] = []
+	for node in get_tree().get_nodes_in_group("buildings"):
+		var building := node as Building
+		if building != null and building.team == team and building.is_alive() and not building.is_queued_for_deletion():
+			result.append(building)
+	return result
+
+
+func _on_building_destroyed(_building: Node3D) -> void:
+	check_match_end.call_deferred()
 
 
 func _on_unit_died(_unit: Node3D) -> void:

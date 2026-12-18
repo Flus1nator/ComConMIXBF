@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://src/ui/command_hud.gd" id="8_command_hud"]
 [ext_resource type="Script" path="res://src/ui/debug_overlay.gd" id="9_debug"]
 [ext_resource type="Script" path="res://src/ui/pause_menu.gd" id="10_pause"]
+[ext_resource type="Script" path="res://src/economy/match_economy.gd" id="11_economy"]
+[ext_resource type="Script" path="res://src/ui/supply_hud.gd" id="12_supply"]
 
 [sub_resource type="Environment" id="Environment_sky"]
 background_mode = 1
@@ -79,6 +81,9 @@ text = "Sieg!"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="SupplyHud" type="Label" parent="Hud"]
+script = ExtResource("12_supply")
+
 [node name="DebugOverlay" type="Label" parent="Hud"]
 script = ExtResource("9_debug")
 
@@ -87,3 +92,6 @@ script = ExtResource("6_update")
 
 [node name="PauseMenu" type="CanvasLayer" parent="."]
 script = ExtResource("10_pause")
+
+[node name="Economy" type="Node" parent="."]
+script = ExtResource("11_economy")

@@ -12,3 +12,4 @@ magazine_size = 30
 reload_time = 2.0
 spread_degrees = 0.8
 automatic = true
+building_damage_factor = 0.4
