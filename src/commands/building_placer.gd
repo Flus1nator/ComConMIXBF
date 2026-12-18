@@ -17,6 +17,8 @@ var team: Teams.Team = Teams.PLAYER_TEAM
 ## Liefert das Nachschubkonto für die Kostenprüfung (von der Hauptszene gesetzt).
 var account: TeamEconomy
 var economy_data: EconomyData = preload("res://src/data/economy/default_economy.tres")
+## Prüft Bauvoraussetzungen: func(data: BuildingData) -> String ("" = erfüllt). Von der Hauptszene gesetzt.
+var requirements_check: Callable
 ## Letzter geprüfter Platz und ob er gültig war.
 var current_transform: Transform3D
 var current_problem: String = ""
@@ -75,6 +77,10 @@ func check_placement(building_data: BuildingData, center: Vector3) -> String:
 	for node in get_tree().get_nodes_in_group("team_%d" % team):
 		if node is Building and (node as Building).is_alive():
 			positions.append((node as Building).global_position)
+	if requirements_check.is_valid():
+		var lacking: String = requirements_check.call(building_data)
+		if not lacking.is_empty():
+			return lacking
 	var can_afford := account == null or account.can_afford(building_data.cost)
 	return PlacementRules.problem(center, building_data.size, positions, economy_data.build_radius,
 		is_blocked(building_data, center), can_afford)

@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://src/data/building_data.gd" id="1_data"]
 [ext_resource type="Resource" path="res://src/data/buildings/barracks.tres" id="2_barracks"]
+[ext_resource type="Resource" path="res://src/data/buildings/factory.tres" id="3_factory"]
 
 [resource]
 script = ExtResource("1_data")
@@ -12,4 +13,4 @@ build_time = 0.0
 size = Vector3(10, 5, 8)
 is_producer = false
 scene_path = "res://src/buildings/hq/hq.tscn"
-build_options = Array[ExtResource("1_data")]([ExtResource("2_barracks")])
+build_options = Array[ExtResource("1_data")]([ExtResource("2_barracks"), ExtResource("3_factory")])

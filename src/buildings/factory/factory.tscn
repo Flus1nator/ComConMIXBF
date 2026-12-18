@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/buildings/building.gd" id="1_building"]
+[ext_resource type="Resource" path="res://src/data/buildings/factory.tres" id="2_data"]
+[ext_resource type="Script" path="res://src/components/production_component.gd" id="3_production"]
+[ext_resource type="Resource" path="res://src/data/units/tank.tres" id="4_tank"]
+[ext_resource type="Script" path="res://src/data/unit_data.gd" id="5_unit_data"]
+
+[node name="Factory" type="StaticBody3D"]
+script = ExtResource("1_building")
+data = ExtResource("2_data")
+
+[node name="Production" type="Node" parent="."]
+script = ExtResource("3_production")
+options = Array[ExtResource("5_unit_data")]([ExtResource("4_tank")])
+exit_distance = 5.0

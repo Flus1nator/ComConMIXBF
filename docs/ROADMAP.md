@@ -164,7 +164,7 @@ Vorabversion im Updater.
     ohne Besatzung ist untätig
   - *Abnahme:* Rauchtest Ein-/Aussteigen; Kamera wechselt sauber
 
-- [ ] **AP 2.7 – Fabrik baut Panzer**
+- [x] **AP 2.7 – Fabrik baut Panzer**
   - Fabrik als zweites Produktionsgebäude (braucht Kaserne), baut Panzer mit Besatzung
   - *Abnahme:* GUT-Test Bauvoraussetzung; gebauter Panzer fährt zum Sammelpunkt
 
