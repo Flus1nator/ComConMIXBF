@@ -585,5 +585,9 @@ func _on_match_ended(winning_team: int) -> void:
 
 func _finish() -> void:
 	_log_status()
-	print("[Demo] Ende")
-	get_tree().quit()
+	print("[Demo] Ende, weiter mit dem Kartenrundgang")
+	# Ohne Kartenrundgang (z. B. Rauchtest) einfach beenden.
+	if OS.get_environment("DEMO_SKIP_TOUR") == "1":
+		get_tree().quit()
+		return
+	get_tree().change_scene_to_file.call_deferred("res://tools/demo/map_tour.tscn")

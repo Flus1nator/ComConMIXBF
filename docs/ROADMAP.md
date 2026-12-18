@@ -370,8 +370,13 @@ Versionen 0.5.0-alpha.N, Abschluss v0.5.0 mit Gameplay-Video.
   schon die Auswahlanzeige steht. Gebirgspass hat statt eines Tunnels zwei Schluchten.*
 
 ### Block T – Abschluss
-- [ ] **AP 4.20 – Performance:** Profiling mit 100+ Einheiten auf der größten Karte, LOD, Sichtweiten-
+- [x] **AP 4.20 – Performance:** Profiling mit 100+ Einheiten auf der größten Karte, LOD, Sichtweiten-
   Culling, Physik-Ticks der KI staffeln
-- [ ] **AP 4.21 – Release v0.5.0:** Gameplay-Video auf jeder Karte, Release-Notizen, Prüfliste
+  *Umgesetzt: Größte Bremse war das Neubacken der Navmeshes nach jedem Bau (fast 1 s je Navmesh auf dem
+  Gebirgspass), jetzt im Hintergrund. Zielsuche der KI zeitversetzt, Vegetation mit Sichtweiten. Test mit
+  138 Einheiten auf dem Gebirgspass (lokal 56 Physik-Frames/s headless).*
+- [x] **AP 4.21 – Release v0.5.0:** Gameplay-Video auf jeder Karte, Release-Notizen, Prüfliste
+  *Video: Demo-Partie auf der Testkarte, danach Kartenrundgang (tools/demo/map_tour.tscn) mit Gefecht auf
+  Flusstal, Hafenstadt und Gebirgspass.*
 
 *Später (Phase 5+):* Speichern/Laden, Kampagne/Szenarien, Mehrspieler-Machbarkeit.

@@ -23,14 +23,19 @@ const VEHICLE_AGENT_RADIUS := 2.0
 var vehicle_navigation_map: RID
 var vehicle_navigation_mesh: NavigationMesh
 var _vehicle_region: RID
+var _vehicle_baking := false
+var _rebake_pending := false
 
 
 func _ready() -> void:
+	# Eigene Kopie je Partie: Szenen teilen Unterressourcen, und ein Hintergrund-Backen der vorigen Partie
+	# darf nicht mit dem Start der nächsten kollidieren.
+	navigation_region.navigation_mesh = navigation_region.navigation_mesh.duplicate()
 	_build_layout()
 	_create_vehicle_navigation()
 	navigation_region.bake_finished.connect(_on_bake_finished, CONNECT_ONE_SHOT)
-	# Synchron backen: die Karte ist klein, und Einheiten brauchen das Navmesh sofort.
-	rebake_navigation()
+	# Beim Start synchron backen: Einheiten brauchen das Navmesh sofort.
+	rebake_navigation(false)
 
 
 func _notification(what: int) -> void:
@@ -57,9 +62,24 @@ func ground_height(_x: float, _z: float) -> float:
 
 
 ## Backt beide Navmeshes (Soldaten und Fahrzeuge) neu, z. B. nach dem Platzieren eines Gebäudes.
-func rebake_navigation() -> void:
-	navigation_region.bake_navigation_mesh(false)
-	_bake_vehicle_navigation()
+## Im laufenden Spiel im Hintergrund (`threaded`), weil das auf großen Karten fast eine Sekunde je Navmesh
+## dauert (AP 4.20). Bis dahin gilt das alte Navmesh. Kommt ein Auftrag während eines laufenden Backens,
+## wird danach einmal nachgebacken.
+func rebake_navigation(threaded: bool = true) -> void:
+	if not threaded:
+		navigation_region.bake_navigation_mesh(false)
+		_bake_vehicle_navigation(false)
+		return
+	if navigation_region.is_baking() or _vehicle_baking:
+		_rebake_pending = true
+		return
+	navigation_region.bake_navigation_mesh(true)
+	_bake_vehicle_navigation(true)
+
+
+## Läuft gerade ein Backen im Hintergrund?
+func is_rebaking() -> bool:
+	return navigation_region.is_baking() or _vehicle_baking or _rebake_pending
 
 
 ## Erzeugt das Fahrzeug-Navmesh als Kopie der Soldaten-Einstellungen mit größerem Radius.
@@ -82,13 +102,31 @@ func _create_vehicle_navigation() -> void:
 	NavigationServer3D.region_set_transform(_vehicle_region, navigation_region.global_transform)
 
 
-func _bake_vehicle_navigation() -> void:
+func _bake_vehicle_navigation(threaded: bool) -> void:
 	var source := NavigationMeshSourceGeometryData3D.new()
 	NavigationServer3D.parse_source_geometry_data(vehicle_navigation_mesh, source, navigation_region)
 	add_vehicle_obstructions(source)
-	NavigationServer3D.bake_from_source_geometry_data(vehicle_navigation_mesh, source)
+	if not threaded:
+		NavigationServer3D.bake_from_source_geometry_data(vehicle_navigation_mesh, source)
+		_on_vehicle_bake_finished()
+		return
+	_vehicle_baking = true
+	NavigationServer3D.bake_from_source_geometry_data_async(vehicle_navigation_mesh, source, _on_vehicle_bake_finished)
+
+
+func _on_vehicle_bake_finished() -> void:
+	_vehicle_baking = false
+	if not is_inside_tree() or not _vehicle_region.is_valid():
+		return
 	NavigationServer3D.region_set_navigation_mesh(_vehicle_region, vehicle_navigation_mesh)
 	print("[Map] Fahrzeug-Navmesh gebacken: %d Polygone" % vehicle_navigation_mesh.get_polygon_count())
+	_rebake_if_pending()
+
+
+func _rebake_if_pending() -> void:
+	if _rebake_pending and not navigation_region.is_baking() and not _vehicle_baking:
+		_rebake_pending = false
+		rebake_navigation(true)
 
 
 ## Spart Wasser und andere Fahrzeugsperren dieser Karte im Fahrzeug-Navmesh aus (AP 4.6),
@@ -164,3 +202,4 @@ func get_navigation_map_for(unit: Unit) -> RID:
 func _on_bake_finished() -> void:
 	print("[Map] Navmesh gebacken: %d Polygone" % navigation_region.navigation_mesh.get_polygon_count())
 	navigation_ready.emit()
+	navigation_region.bake_finished.connect(_rebake_if_pending)
