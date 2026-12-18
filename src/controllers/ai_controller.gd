@@ -19,6 +19,8 @@ signal order_completed(order: Dictionary)
 
 ## Der Zustand hat gewechselt.
 signal state_changed(new_state: State)
+## Die Einheit kam beim Bewegen nicht voran und weicht aus.
+signal stuck_detected
 
 ## Ab dieser Restentfernung (m, waagerecht) gilt ein Bewegungsziel als erreicht.
 @export var arrive_distance: float = 0.8
@@ -28,6 +30,8 @@ signal state_changed(new_state: State)
 @export var facing_tolerance_degrees: float = 8.0
 ## Ziel in dieser Höhe über den Füßen anvisieren (Körpermitte).
 @export var aim_height: float = 1.1
+## Kommt die Einheit beim Bewegen so lange (s) kaum voran, gilt sie als festgefahren.
+@export var stuck_time: float = 1.5
 
 var state: State = State.IDLE
 ## Aktuelles Ziel (oder null).
@@ -38,6 +42,11 @@ var _scan_left: float = 0.0
 var _reaction_left: float = 0.0
 var _aim_offset: Vector2 = Vector2.ZERO
 var _rng := RandomNumberGenerator.new()
+var _stuck_check_left: float = 0.0
+var _stuck_check_position: Vector3 = Vector3.ZERO
+var _stuck_tracking: bool = false
+var _sidestep_left: float = 0.0
+var _sidestep_direction: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
@@ -64,6 +73,8 @@ func _physics_process(delta: float) -> void:
 		_idle()
 		return
 	_set_state(State.MOVE)
+	if _update_stuck(delta):
+		return
 	match order.get("type", ""):
 		"move":
 			_process_move(order)
@@ -207,17 +218,53 @@ func _set_state(new_state: State) -> void:
 	if state == new_state:
 		return
 	state = new_state
+	_reset_stuck_check()
 	if new_state != State.ATTACK and unit != null:
 		(unit as Unit).wants_fire = false
 	state_changed.emit(new_state)
 
 
 func _begin_order(order: Dictionary) -> void:
+	_reset_stuck_check()
 	if order.get("type", "") == "move":
 		var agent := _get_agent()
 		if agent != null:
 			agent.target_position = order["target"]
 	order_started.emit(order)
+
+
+## Erkennt Festfahren beim Bewegen und weicht kurz seitlich aus (danach neuer Pfad).
+## true = in diesem Schritt wird ausgewichen.
+func _update_stuck(delta: float) -> bool:
+	var u := unit as Unit
+	if _sidestep_left > 0.0:
+		_sidestep_left -= delta
+		u.move_direction = _sidestep_direction
+		if _sidestep_left <= 0.0 and not _orders.is_empty():
+			_begin_order(_orders[0])  # neuen Pfad anfordern
+		return true
+	_stuck_check_left -= delta
+	if _stuck_check_left > 0.0:
+		return false
+	var moved := Vector2(u.global_position.x - _stuck_check_position.x,
+		u.global_position.z - _stuck_check_position.z).length()
+	var was_tracking := _stuck_tracking
+	_stuck_tracking = true
+	_stuck_check_left = stuck_time
+	_stuck_check_position = u.global_position
+	if not was_tracking or moved > 0.4 or u.move_direction.length_squared() < 0.01:
+		return false
+	var side := Vector3(-u.move_direction.z, 0.0, u.move_direction.x).normalized()
+	_sidestep_direction = (side * (1.0 if _rng.randf() < 0.5 else -1.0) - u.move_direction * 0.5).normalized()
+	_sidestep_left = 0.6
+	stuck_detected.emit()
+	return true
+
+
+func _reset_stuck_check() -> void:
+	_stuck_tracking = false
+	_stuck_check_left = 0.0
+	_sidestep_left = 0.0
 
 
 func _complete_current_order() -> void:

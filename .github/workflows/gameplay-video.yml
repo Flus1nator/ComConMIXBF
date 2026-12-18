@@ -1,0 +1,89 @@
+name: Gameplay-Video
+
+# Spielt tools/demo/demo.tscn auf einem virtuellen Bildschirm (Xvfb, Mesa-Software-Rendering)
+# und nimmt es mit Godots Movie Maker auf. Ergebnis: MP4, Standbilder und Log als Artefakt.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - tools/demo/**
+      - .github/workflows/gameplay-video.yml
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: "4.8"
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pakete (Xvfb, Mesa, ffmpeg)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1 libgl1-mesa-dri libglu1-mesa libxcursor1 libxinerama1 \
+            libxrandr2 libxi6 libxkbcommon0 ffmpeg >/dev/null
+
+      - name: Godot-Cache
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-stable-linux
+
+      - name: Godot herunterladen
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -fsSL -o /tmp/godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          chmod +x ~/godot/godot
+
+      - name: Import
+        run: ~/godot/godot --headless --path . --import
+
+      - name: Demo aufnehmen
+        run: |
+          mkdir -p build/video
+          xvfb-run -a -s "-screen 0 1280x720x24" \
+            ~/godot/godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 \
+              --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 \
+              --write-movie build/video/gameplay.avi --quit-after 3900 \
+              res://tools/demo/demo.tscn 2>&1 | tee build/video/demo.log
+          ls -la build/video
+          grep -E "SCRIPT ERROR|^ERROR" build/video/demo.log && echo "::warning::Fehler im Demo-Log" || true
+
+      - name: Video umwandeln und Standbilder
+        run: |
+          cd build/video
+          ffmpeg -loglevel error -y -i gameplay.avi -c:v libx264 -preset veryfast -crf 26 -pix_fmt yuv420p \
+            -movflags +faststart ComConMIXBF-v0.1-gameplay.mp4
+          mkdir -p frames
+          ffmpeg -loglevel error -y -i ComConMIXBF-v0.1-gameplay.mp4 -vf "fps=1/4,scale=960:-1" frames/frame_%02d.jpg
+          rm gameplay.avi
+          ls -la . frames
+
+      # Zusätzlich auf einen eigenen Branch legen: so ist das Video ohne Artefakt-Download
+      # direkt auf GitHub abrufbar (und für Claude per git erreichbar).
+      - name: Auf Branch media/gameplay legen
+        run: |
+          cd build/video
+          git init -q -b media/gameplay
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          printf '# Gameplay-Aufnahme\n\nAutomatisch aufgenommen aus %s (Lauf %s).\n' "${{ github.sha }}" "${{ github.run_id }}" > README.md
+          git add -A
+          git commit -q -m "Gameplay-Aufnahme ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" media/gameplay
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gameplay-video
+          path: build/video/
+          retention-days: 30
