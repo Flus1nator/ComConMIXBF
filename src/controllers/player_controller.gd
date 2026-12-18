@@ -1,10 +1,16 @@
 class_name PlayerController
 extends UnitController
-## Direkte Steuerung einer Infanterie-Einheit durch den Spieler (Ego-Perspektive).
+## Direkte Steuerung einer Einheit durch den Spieler (Ego-Perspektive; beim Panzer Kamera hinter dem Turm).
 ##
 ## Wird vom ModeManager beim Übernehmen aktiviert (Architekturregel 3). Setzt wie
 ## die KI nur Intents (Architekturregel 4): Bewegung, Blickrichtung, Sprinten,
 ## Springen, Schießen, Nachladen.
+
+## Taste `interact` (E): Ein- oder Aussteigen. Der ModeManager entscheidet und führt es aus.
+signal interact_requested
+
+## Lenkwinkel bei Vorwärts-/Rückwärtsfahrt mit A/D in Grad.
+const VEHICLE_STEER_DEGREES := 35.0
 
 ## Mausempfindlichkeit in Grad pro Pixel.
 @export var mouse_sensitivity: float = 0.15
@@ -20,11 +26,28 @@ static func move_vector(input: Vector2, yaw: float) -> Vector3:
 	return Vector3(input.x, 0.0, input.y).limit_length(1.0).rotated(Vector3.UP, yaw)
 
 
+## Fahrzeugsteuerung: W/S fahren entlang der Wanne, A/D lenken (allein: auf der Stelle drehen).
+## input: x = rechts, y = hinten (wie Input.get_vector). Ergebnis als move_direction für TankMath.
+static func vehicle_move_vector(hull_forward: Vector3, input: Vector2) -> Vector3:
+	var forward := Vector3(hull_forward.x, 0.0, hull_forward.z).normalized()
+	if input.length() < 0.1 or forward.length_squared() < 0.0001:
+		return Vector3.ZERO
+	if absf(input.y) < 0.1:
+		# Nur lenken: Zielrichtung 90° zur Seite, der Panzer dreht auf der Stelle.
+		return forward.rotated(Vector3.UP, -signf(input.x) * PI / 2.0)
+	var steer := -input.x * deg_to_rad(VEHICLE_STEER_DEGREES)
+	if input.y < 0.0:
+		return forward.rotated(Vector3.UP, steer)
+	# Rückwärts: Ziel hinter dem Panzer; Lenken wie beim Auto (A = Heck nach links).
+	return (-forward).rotated(Vector3.UP, -steer)
+
+
 func activate(target_unit: Node3D) -> void:
 	super(target_unit)
 	var u := target_unit as Unit
 	u.clear_intents()
-	_yaw = u.rotation.y
+	var aim := u.get_aim_direction()
+	_yaw = atan2(-aim.x, -aim.z) if Vector2(aim.x, aim.z).length_squared() > 0.0001 else u.rotation.y
 	_pitch = 0.0
 	_apply_look_intents()
 	var camera := u.get_first_person_camera()
@@ -53,6 +76,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		(unit as Unit).wants_jump = true
 	elif event.is_action_pressed("reload"):
 		(unit as Unit).wants_reload = true
+	elif event.is_action_pressed("interact"):
+		interact_requested.emit()
+		get_viewport().set_input_as_handled()
 
 
 func _physics_process(_delta: float) -> void:
@@ -60,9 +86,14 @@ func _physics_process(_delta: float) -> void:
 		return
 	var u := unit as Unit
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	u.move_direction = move_vector(input, _yaw)
-	# Sprinten nur vorwärts, wie in Shootern üblich.
-	u.wants_sprint = Input.is_action_pressed("sprint") and input.y < 0.0
+	if u.data != null and u.data.is_vehicle:
+		u.move_direction = vehicle_move_vector(-u.global_basis.z, input)
+		u.wants_sprint = false
+	else:
+		u.move_direction = move_vector(input, _yaw)
+		# Sprinten nur vorwärts, wie in Shootern üblich.
+		u.wants_sprint = Input.is_action_pressed("sprint") and input.y < 0.0
+	u.wants_aim = Input.is_action_pressed("aim")
 	u.wants_fire = wants_fire_now(u)
 
 

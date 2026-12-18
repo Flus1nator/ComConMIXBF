@@ -16,6 +16,9 @@ extends Resource
 ## Drehgeschwindigkeit des Körpers in Grad/s, wenn die KI steuert.
 @export_range(1.0, 1080.0) var turn_speed: float = 540.0
 
+## Sichtfeld beim Zielen (Taste `aim`) in Grad; 0 = kein Zoom.
+@export_range(0.0, 120.0) var aim_fov: float = 0.0
+
 @export_group("Fahrzeug")
 ## Fahrzeuge nutzen bei Waffen den vehicle_damage_factor (Panzerung).
 @export var is_vehicle: bool = false

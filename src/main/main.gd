@@ -96,7 +96,8 @@ func _on_possess_requested() -> void:
 ## Gibt die neue Einheit zurück (oder null, wenn es keine andere gibt).
 func switch_unit(direction: int) -> Unit:
 	var current := ModeManager.possessed_unit
-	var next := _cycle.step(current, get_team_units(Teams.PLAYER_TEAM), selection.get_selected(), direction)
+	var candidates := get_team_units(Teams.PLAYER_TEAM).filter(func(u: Unit) -> bool: return u.can_be_possessed())
+	var next := _cycle.step(current, candidates, selection.get_selected(), direction)
 	if next == null or not ModeManager.possess(next):
 		return null
 	return next as Unit
@@ -218,5 +219,5 @@ func _on_mode_changed(new_mode: int, _old_mode: int) -> void:
 
 
 func _update_mode_label(mode: int) -> void:
-	var hint := "Linksklick: auswählen · Rechtsklick: bewegen · F: Übernehmen · Doppelklick: direkt übernehmen" if mode == ModeManager.Mode.COMMAND else "Linksklick: schießen · R: nachladen · V/C: nächste/vorige Einheit · Tab: Kommandoansicht"
+	var hint := "Linksklick: auswählen · Rechtsklick: bewegen · F: Übernehmen · Doppelklick: direkt übernehmen" if mode == ModeManager.Mode.COMMAND else "Linksklick: schießen · Rechtsklick: zielen · R: nachladen · E: ein-/aussteigen · V/C: nächste/vorige Einheit · Tab: Kommandoansicht"
 	_mode_label.text = "Modus: %s   (%s)" % [ModeManager.mode_name(mode), hint]

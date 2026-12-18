@@ -158,7 +158,7 @@ Vorabversion im Updater.
   - KI-Panzer: fährt Befehle über das Navmesh, greift an
   - *Abnahme:* GUT-Tests für Schadensmodell und Turmdrehung
 
-- [ ] **AP 2.6 – Panzer übernehmen, Ein- und Aussteigen**
+- [x] **AP 2.6 – Panzer übernehmen, Ein- und Aussteigen**
   - Panzer direkt übernehmen (Third-Person-Kamera hinter dem Turm, Zoom mit `aim`)
   - Soldat steigt im Direktmodus in einen eigenen leeren Panzer ein (`interact`) und wieder aus; ein Panzer
     ohne Besatzung ist untätig

@@ -27,6 +27,9 @@ signal switch_unit_requested(direction: int)
 ## Die Einheit wurde abgegeben (Kommandokamera fokussiert sie).
 signal unit_released(unit: Node3D)
 
+## Höchstabstand (m) zum Einsteigen in ein Fahrzeug.
+const ENTER_DISTANCE := 6.0
+
 ## Dauer des Kameraflugs in Sekunden (0 = sofort umschalten).
 @export var transition_duration: float = 0.45
 
@@ -40,6 +43,7 @@ func _ready() -> void:
 	player_controller = PlayerController.new()
 	player_controller.name = "PlayerController"
 	add_child(player_controller)
+	player_controller.interact_requested.connect(interact)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -66,6 +70,9 @@ func possess(unit: Node3D) -> bool:
 		return false
 	if unit is Unit and not (unit as Unit).is_alive():
 		push_warning("ModeManager.possess: Einheit ist tot")
+		return false
+	if unit is Unit and not (unit as Unit).can_be_possessed():
+		print("[ModeManager] %s hat keine Besatzung und kann nicht übernommen werden" % unit.name)
 		return false
 	if unit == possessed_unit:
 		return true
@@ -101,6 +108,72 @@ func release() -> void:
 	_fly_from(from)
 
 
+## Taste `interact` im Direktmodus: aus dem Fahrzeug aussteigen oder in ein nahes leeres eigenes einsteigen.
+func interact() -> bool:
+	if mode != Mode.DIRECT or not is_instance_valid(possessed_unit):
+		return false
+	if possessed_unit is Tank:
+		return exit_vehicle(possessed_unit as Tank) != null
+	var vehicle := find_enterable_vehicle(possessed_unit as Unit)
+	return vehicle != null and enter_vehicle(possessed_unit as Unit, vehicle)
+
+
+## Nächstes leeres eigenes Fahrzeug in Reichweite von `soldier` (oder null).
+func find_enterable_vehicle(soldier: Unit) -> Tank:
+	if soldier == null or not soldier.is_inside_tree():
+		return null
+	var best: Tank = null
+	var best_distance := ENTER_DISTANCE
+	for node in soldier.get_tree().get_nodes_in_group("units"):
+		var tank := node as Tank
+		if tank == null or not tank.can_board(soldier):
+			continue
+		var distance := tank.global_position.distance_to(soldier.global_position)
+		if distance <= best_distance:
+			best = tank
+			best_distance = distance
+	return best
+
+
+## Der übernommene Soldat steigt in `vehicle` ein; der Spieler steuert danach das Fahrzeug.
+func enter_vehicle(soldier: Unit, vehicle: Tank) -> bool:
+	if vehicle == null or not vehicle.can_board(soldier) or not soldier.is_inside_tree():
+		return false
+	var from: Variant = _current_camera_transform()
+	if possessed_unit == soldier:
+		_release_control()
+		possessed_unit = null
+	if soldier.ai_controller != null and soldier.ai_controller.is_active():
+		soldier.ai_controller.deactivate()
+	soldier.clear_intents()
+	soldier.set_selected(false)
+	soldier.get_parent().remove_child(soldier)
+	vehicle.board(soldier)
+	print("[ModeManager] %s steigt in %s ein" % [soldier.name, vehicle.name])
+	var ok := possess(vehicle)
+	_fly_from(from)
+	return ok
+
+
+## Die Besatzung von `vehicle` steigt aus; der Spieler steuert danach den Soldaten. Gibt ihn zurück.
+func exit_vehicle(vehicle: Tank) -> Unit:
+	if vehicle == null or not vehicle.has_crew or not vehicle.is_inside_tree():
+		return null
+	var soldier := vehicle.disembark()
+	if soldier == null:
+		return null
+	if soldier.name.is_empty() or soldier.name.begins_with("@"):
+		soldier.name = "%s_Besatzung" % vehicle.name
+	soldier.transform = Transform3D(vehicle.global_basis.orthonormalized(), vehicle.get_exit_position())
+	vehicle.get_parent().add_child(soldier, true)
+	print("[ModeManager] %s steigt aus %s aus" % [soldier.name, vehicle.name])
+	if possessed_unit == vehicle:
+		possess(soldier)
+	elif soldier.ai_controller != null and not soldier.ai_controller.is_active():
+		soldier.ai_controller.activate(soldier)
+	return soldier
+
+
 func is_command_mode() -> bool:
 	return mode == Mode.COMMAND
 
@@ -133,7 +206,7 @@ func _release_control() -> void:
 		if player_controller.unit == u:
 			player_controller.deactivate()
 		var alive := u.is_alive() and not u.is_queued_for_deletion()
-		if alive and u.ai_controller != null and not u.ai_controller.is_active():
+		if alive and u.has_operator() and u.ai_controller != null and not u.ai_controller.is_active():
 			u.ai_controller.activate(u)
 
 
