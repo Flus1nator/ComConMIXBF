@@ -40,8 +40,9 @@ project.godot
 src/
   main/          Einstiegsszene, Spielstart
   maps/          Karten (test_map/ = Phase-1-Testkarte); Navmesh wird beim Start gebacken
-  core/          Autoloads: GameState, ModeManager, GameEvents
+  core/          Autoloads: ModeManager, GameEvents, Settings (Grafik/Audio), UpdateService
   camera/        CommandCamera (RTS), Kamera-Übergänge
+  world/         Licht, Himmel, Atmosphäre (WorldLighting), später Gelände und Wasser
   controllers/   UnitController (Basis), AIController, PlayerController
   units/         Unit-Basis + je Einheitentyp ein Unterordner (soldier/, tank/, …)
   buildings/     Building-Basis + je Gebäudetyp ein Unterordner (hq/, …)
@@ -135,6 +136,9 @@ einer Sache liegen nebeneinander.
 ## Arbeitsweise mit Claude
 
 - **Ein Arbeitspaket (AP) = ein Branch = ein Pull Request.** Die APs stehen in `docs/ROADMAP.md`.
+  Ausnahme Phase 4: ein Pull Request pro Block (Robins Entscheidung).
+- **Assets:** Jede Datei unter `assets/` braucht eine Zeile in `assets/CREDITS.md` (Test `test_assets.gd`).
+  Größenbudget statt Git LFS. Grafikqualität kommt aus `GraphicsSettings`, nie fest im Code.
 - Vor dem Start: AP und Abnahmekriterien lesen; bei Unklarheit die wahrscheinlichste Auslegung
   wählen und im PR nennen.
 - Im PR: was geändert wurde, **manuelle Prüfschritte** (Claude sieht das gerenderte Spiel nicht),

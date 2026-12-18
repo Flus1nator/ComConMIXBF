@@ -16,29 +16,13 @@
 [ext_resource type="Script" path="res://src/commands/building_placer.gd" id="14_placer"]
 [ext_resource type="Script" path="res://src/vision/fog_of_war.gd" id="15_fog"]
 [ext_resource type="Script" path="res://src/controllers/commander/commander_ai.gd" id="16_commander"]
-
-[sub_resource type="Environment" id="Environment_sky"]
-background_mode = 1
-background_color = Color(0.32, 0.55, 0.9, 1)
-ambient_light_source = 2
-ambient_light_color = Color(0.7, 0.74, 0.82, 1)
-ambient_light_energy = 0.4
-tonemap_mode = 2
-adjustment_enabled = true
-adjustment_contrast = 1.2
-adjustment_saturation = 1.35
+[ext_resource type="Script" path="res://src/world/world_lighting.gd" id="17_lighting"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_sky")
-
-[node name="Sun" type="DirectionalLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.6428, -0.766, 0, 0.766, 0.6428, 0, 30, 0)
-light_color = Color(1, 0.96, 0.88, 1)
-light_energy = 1.4
-shadow_enabled = true
+[node name="WorldLighting" type="Node3D" parent="."]
+script = ExtResource("17_lighting")
 
 [node name="TestMap" parent="." instance=ExtResource("2_map")]
 
