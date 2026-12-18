@@ -427,8 +427,8 @@ func _once(key: String, callable: Callable) -> void:
 	callable.call()
 
 
-func _map() -> TestMap:
-	return main.get_node("TestMap")
+func _map() -> GameMap:
+	return main.get_node("Map")
 
 
 func _blue_tank() -> Tank:

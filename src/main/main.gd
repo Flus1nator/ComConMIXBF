@@ -13,7 +13,7 @@ const TurretScene := preload("res://src/units/defense/turret.tscn")
 ## Fertige Geschütztürme an den vorderen Ecken jeder Basis zu Spielbeginn.
 @export var start_turrets: bool = true
 
-@onready var _map: TestMap = $TestMap
+@onready var _map: GameMap = $Map
 @onready var _units: Node3D = $Units
 @onready var selection: SelectionManager = $SelectionManager
 @onready var orders: CommandOrders = $CommandOrders
@@ -34,7 +34,8 @@ var _produced_count: Dictionary = {}
 
 
 func _ready() -> void:
-	print("[Main] Testkarte geladen (Godot %s)" % Engine.get_version_info().string)
+	print("[Main] Karte %s geladen (Godot %s)" % [map_name(), Engine.get_version_info().string])
+	_apply_map_settings()
 	# Jede Einheit (Start, Produktion, Aussteigen) bekommt die passende Navigationskarte.
 	_units.child_entered_tree.connect(_on_unit_entered)
 	_spawn_team(Teams.Team.BLUE)
@@ -64,9 +65,44 @@ func _ready() -> void:
 		register_building(node as Building)
 	_result_label.visible = false
 	_update_mode_label(ModeManager.mode)
+	_create_minimap()
 	var markers := AttackMarkers.new()
 	markers.name = "AttackMarkers"
 	add_child(markers)
+
+
+## Anzeigename der aktuellen Karte.
+func map_name() -> String:
+	return _map.info.display_name if _map.info != null else "Testkarte"
+
+
+## Die Karte dieser Partie.
+func get_map() -> GameMap:
+	return _map
+
+
+## Kamera-Grenzen und Zoom, Licht und Nebel des Krieges kommen aus der Karte (AP 4.15).
+func _apply_map_settings() -> void:
+	var bounds := _map.get_bounds()
+	PlacementRules.map_bounds = bounds.grow(-2.0)
+	var camera := get_node_or_null("CommandCamera") as CommandCamera
+	if camera != null:
+		camera.bounds = bounds.grow(-5.0)
+		camera.max_distance = maxf(bounds.size.x, bounds.size.y) * 1.05
+	var lighting := get_node_or_null("WorldLighting") as WorldLighting
+	if lighting != null and _map.info != null:
+		lighting.apply_map(_map.info)
+	var fog := get_node_or_null("FogOfWar") as FogOfWar
+	if fog != null:
+		fog.configure(maxf(bounds.size.x, bounds.size.y) * 0.5, _map.ground_height)
+
+
+func _create_minimap() -> void:
+	var minimap := Minimap.new()
+	minimap.name = "Minimap"
+	$Hud.add_child(minimap)
+	minimap.setup(_map, get_node_or_null("CommandCamera") as CommandCamera, orders, selection,
+		get_node_or_null("FogOfWar") as FogOfWar)
 
 
 ## Alle lebenden Einheiten eines Teams in dieser Partie.

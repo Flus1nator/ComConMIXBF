@@ -17,7 +17,15 @@ func _ready() -> void:
 
 ## Startet ein neues Gefecht.
 func start_battle() -> void:
-	get_tree().change_scene_to_file(BATTLE_SCENE)
+	MatchSetup.start(get_tree())
+
+
+## Beschreibungstext einer Karte für das Menü (Name, Größe, Charakter).
+static func map_text(info: MapInfo) -> String:
+	if info == null:
+		return ""
+	return "%s · %d × %d m\n%s" % [info.display_name, roundi(info.bounds.size.x), roundi(info.bounds.size.y),
+		info.description]
 
 
 ## Versionstext für die Anzeige unten links.
@@ -64,6 +72,30 @@ func _build() -> void:
 	difficulty.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	difficulty_row.add_child(difficulty)
 	column.add_child(difficulty_row)
+
+	var map_row := HBoxContainer.new()
+	var map_label := Label.new()
+	map_label.text = "Karte:"
+	map_row.add_child(map_label)
+	var maps := OptionButton.new()
+	maps.name = "Maps"
+	var infos := MapCatalog.all()
+	for info in infos:
+		maps.add_item(info.display_name)
+		if info.id == MapCatalog.selected_id:
+			maps.select(maps.item_count - 1)
+	maps.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	map_row.add_child(maps)
+	column.add_child(map_row)
+	var map_description := Label.new()
+	map_description.name = "MapDescription"
+	map_description.custom_minimum_size = Vector2(420, 0)
+	map_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	map_description.text = map_text(MapCatalog.selected())
+	column.add_child(map_description)
+	maps.item_selected.connect(func(index: int) -> void:
+		MapCatalog.selected_id = infos[index].id
+		map_description.text = map_text(infos[index]))
 
 	_start_button = _add_button(column, "Gefecht starten")
 	_start_button.pressed.connect(start_battle)

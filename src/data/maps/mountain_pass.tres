@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MapInfo" format=3]
+
+[ext_resource type="Script" path="res://src/maps/map_info.gd" id="1_info"]
+
+[resource]
+script = ExtResource("1_info")
+id = &"mountain_pass"
+display_name = "Gebirgspass"
+description = "Lange Wege über einen Pass mit Grenzfort auf dem Sattel, zwei Hochplateaus und einer Schlucht. Ideal für Artillerie und Jets."
+scene_path = "res://src/maps/mountain_pass/mountain_pass.tscn"
+bounds = Rect2(-130, -210, 260, 420)
+time_of_day = 8.5
+fog_density = 0.007
+fog_color = Color(0.7, 0.76, 0.86, 1)

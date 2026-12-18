@@ -24,7 +24,7 @@ const TurretData := preload("res://src/data/buildings/turret.tres")
 
 ## Von der Partie gesetzt (siehe setup).
 var account: TeamEconomy
-var map: TestMap
+var map: GameMap
 var orders: CommandOrders
 var _place_building: Callable
 var _placement_problem: Callable
@@ -45,7 +45,7 @@ var _left := 0.0
 
 
 ## Verbindet den Kommandanten mit der Partie.
-func setup(team_account: TeamEconomy, test_map: TestMap, command_orders: CommandOrders, place_building: Callable,
+func setup(team_account: TeamEconomy, test_map: GameMap, command_orders: CommandOrders, place_building: Callable,
 		placement_problem: Callable, get_buildings: Callable, get_units: Callable) -> void:
 	account = team_account
 	map = test_map

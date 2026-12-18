@@ -352,14 +352,16 @@ Versionen 0.5.0-alpha.N, Abschluss v0.5.0 mit Gameplay-Video.
   („Verstanden“, „Feind gesichtet“), Warnungen („Basis wird angegriffen“), Menü- und Kampfmusik
 
 ### Block S – Karten
-- [ ] **AP 4.15 – Kartenformat:** Karte als eigene Szene mit `MapInfo`-Ressource (Name, Größe, Start-
+- [x] **AP 4.15 – Kartenformat:** Karte als eigene Szene mit `MapInfo`-Ressource (Name, Größe, Start-
   zonen, Start-Türme, Nachschubpunkte, Tageszeit, Wetter), Kartenauswahl im Hauptmenü, Kamera-Grenzen
   und Zoom aus der Karte statt fest
-- [ ] **AP 4.16 – Karte 1** (siehe docs/MAPS.md, Vorschlag „Flusstal“)
-- [ ] **AP 4.17 – Karte 2** (Vorschlag „Hafenstadt“)
-- [ ] **AP 4.18 – Karte 3** (Vorschlag „Gebirgspass“)
-- [ ] **AP 4.19 – Minikarte:** Übersicht unten links mit Nebel des Krieges, Einheiten, Nachschubpunkten;
+- [x] **AP 4.16 – Karte 1** (siehe docs/MAPS.md, Vorschlag „Flusstal“)
+- [x] **AP 4.17 – Karte 2** (Vorschlag „Hafenstadt“)
+- [x] **AP 4.18 – Karte 3** (Vorschlag „Gebirgspass“)
+- [x] **AP 4.19 – Minikarte:** Übersicht unten links mit Nebel des Krieges, Einheiten, Nachschubpunkten;
   Klick verschiebt die Kamera, Rechtsklick gibt Befehle
+  *Umgesetzt: Karten entstehen per Code (`ProceduralMap`); die Minikarte sitzt unten rechts, weil unten links
+  schon die Auswahlanzeige steht. Gebirgspass hat statt eines Tunnels zwei Schluchten.*
 
 ### Block T – Abschluss
 - [ ] **AP 4.20 – Performance:** Profiling mit 100+ Einheiten auf der größten Karte, LOD, Sichtweiten-

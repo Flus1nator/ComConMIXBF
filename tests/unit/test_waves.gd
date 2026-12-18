@@ -93,11 +93,11 @@ func test_command_orders_attack_enemy_building() -> void:
 	add_child(main)
 	main.commander.enabled = false
 	await wait_physics_frames(2)
-	var red_hq: Building = main.get_node("TestMap").get_headquarters(Teams.Team.RED)
+	var red_hq: Building = main.get_node("Map").get_headquarters(Teams.Team.RED)
 	var blue: Array = main.get_team_units(Teams.Team.BLUE).filter(func(u: Unit) -> bool: return not u.is_structure())
 	assert_eq(main.orders.order_attack_building(blue, red_hq), blue.size())
 	var order: Dictionary = (blue[0].ai_controller as AIController).get_current_order()
 	assert_eq(order.get("type"), "attack_building")
-	var blue_hq: Building = main.get_node("TestMap").get_headquarters(Teams.Team.BLUE)
+	var blue_hq: Building = main.get_node("Map").get_headquarters(Teams.Team.BLUE)
 	assert_eq(main.orders.order_attack_building(blue, blue_hq), 0, "Eigene Gebäude werden nicht angegriffen")
 	main.free()

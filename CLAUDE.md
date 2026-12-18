@@ -39,7 +39,7 @@ Ist in der Arbeitsumgebung kein Godot verfügbar, das im PR klar sagen und manue
 project.godot
 src/
   main/          Einstiegsszene, Spielstart
-  maps/          Karten (test_map/ = Phase-1-Testkarte); Navmesh wird beim Start gebacken
+  maps/          GameMap, MapInfo, MapCatalog; test_map/, river_valley/, harbor_town/, mountain_pass/
   core/          Autoloads: ModeManager, GameEvents, Settings (Grafik/Audio), UpdateService
   camera/        CommandCamera (RTS), Kamera-Übergänge
   world/         Licht/Atmosphäre (WorldLighting), terrain/, vegetation/, water/
@@ -106,7 +106,11 @@ einer Sache liegen nebeneinander.
    ersetzt immer alle Befehle, hat Vorrang vor näheren Feinden, und nach dem Abschuss wählt die KI selbst das nächste
    Ziel in Sichtweite (`pick_next_target`). Lebensbalken und roter Zielkreis sind reine Darstellung
    (`StatusMarkers` an Unit/Building). Gesteuert werden sie von Auswahl, `AttackMarkers` und HUD, nie von der Spiellogik.
-12. **Keine Netzwerkannahmen jetzt, aber keine Sackgassen.** Spielzustand ändert sich nur in der
+12. **Karten.** Jede Karte erbt von `GameMap` und hat eine `MapInfo` (`src/data/maps/*.tres`, Liste in
+   `MapCatalog`). Grenzen, Zoom, Licht, Nebel und Minikarte kommen aus der Karte, nie aus festen Zahlen.
+   `MatchSetup` tauscht den Knoten „Map“ in main.tscn vor dem Start gegen die gewählte Karte. Neue Karten bauen
+   ihren Inhalt in `_build_layout()` mit den Helfern von `ProceduralMap`; alles Blockierende liegt unter „Navigation“.
+13. **Keine Netzwerkannahmen jetzt, aber keine Sackgassen.** Spielzustand ändert sich nur in der
    Spiellogik, nie direkt im Eingabe-Code.
 
 ## Code-Konventionen

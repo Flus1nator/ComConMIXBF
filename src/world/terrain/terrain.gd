@@ -26,6 +26,10 @@ const TerrainMaterial := preload("res://src/world/terrain/terrain_material.tres"
 @export var noise_seed: int = 7
 @export var noise_frequency: float = 0.006
 @export var with_collision: bool = true
+## Ab dieser Höhe (m) liegt Schnee (sehr hoch = kein Schnee).
+@export var snow_height: float = 9999.0
+## Geländeformen (siehe TerrainMath.apply_features), z. B. ebene Basen, Flussbett, Plateaus.
+var features: Array = []
 
 var _noise := FastNoiseLite.new()
 var _mesh_instance: MeshInstance3D
@@ -50,6 +54,10 @@ func build() -> void:
 	var mesh := _build_mesh(heights)
 	_mesh_instance.mesh = mesh
 	_mesh_instance.material_override = TerrainMaterial
+	if snow_height < 9000.0:
+		var material := TerrainMaterial.duplicate() as ShaderMaterial
+		material.set_shader_parameter("snow_height", snow_height)
+		_mesh_instance.material_override = material
 	add_child(_mesh_instance)
 	if with_collision:
 		add_child(_build_collision(mesh))
@@ -58,8 +66,12 @@ func build() -> void:
 ## Geländehöhe an der Weltposition (x, z), auch für Streuobjekte.
 func height_at(x: float, z: float) -> float:
 	var local := to_local(Vector3(x, 0.0, z)) if is_inside_tree() else Vector3(x, 0.0, z)
-	return TerrainMath.height(_noise.get_noise_2d(local.x, local.z), local.x, local.z, amplitude,
-		playfield_amplitude, inner_half_extent, ramp)
+	return _shaped_height(local.x, local.z)
+
+
+func _shaped_height(x: float, z: float) -> float:
+	var h := TerrainMath.height(_noise.get_noise_2d(x, z), x, z, amplitude, playfield_amplitude, inner_half_extent, ramp)
+	return TerrainMath.apply_features(h, x, z, features) if not features.is_empty() else h
 
 
 ## Abstand zweier Gitterpunkte in Metern.
@@ -81,8 +93,7 @@ func _sample_heights() -> PackedFloat32Array:
 		for ix in resolution:
 			var x := -half + ix * cell
 			var z := -half + iz * cell
-			heights[iz * resolution + ix] = TerrainMath.height(_noise.get_noise_2d(x, z), x, z, amplitude,
-				playfield_amplitude, inner_half_extent, ramp)
+			heights[iz * resolution + ix] = _shaped_height(x, z)
 	return heights
 
 

@@ -33,7 +33,7 @@ func test_enemies_hidden_in_command_view_but_seen_in_direct_mode() -> void:
 	fog.refresh()
 	var red: Unit = main.get_team_units(Teams.Team.RED)[0]
 	var blue: Unit = main.get_team_units(Teams.Team.BLUE)[0]
-	var red_hq: Building = main.get_node("TestMap").get_headquarters(Teams.Team.RED)
+	var red_hq: Building = main.get_node("Map").get_headquarters(Teams.Team.RED)
 	assert_true(ModeManager.is_command_mode())
 	assert_false(red.visible, "Roter Soldat weit weg ist im Nebel")
 	assert_false(red_hq.visible, "Rote Basis ist unerkundet")

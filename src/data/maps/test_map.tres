@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MapInfo" format=3]
+
+[ext_resource type="Script" path="res://src/maps/map_info.gd" id="1_info"]
+
+[resource]
+script = ExtResource("1_info")
+id = &"test_map"
+display_name = "Testkarte"
+description = "Kompakte Übungskarte mit Hügel in der Mitte, zwei Teichen und drei Nachschubpunkten."
+scene_path = "res://src/maps/test_map/test_map.tscn"
+bounds = Rect2(-100, -100, 200, 200)
+time_of_day = 10.0
+fog_density = 0.006
+fog_color = Color(0.72, 0.78, 0.86, 1)
