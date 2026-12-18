@@ -145,7 +145,7 @@ Vorabversion im Updater.
   - Kommando-UI: Gebäude auswählen, Bauknöpfe, Fortschrittsbalken
   - *Abnahme:* GUT-Tests für Warteschlange und Kosten; neue Soldaten laufen zum Sammelpunkt
 
-- [ ] **AP 2.4 – Gebäude platzieren**
+- [x] **AP 2.4 – Gebäude platzieren**
   - Baumodus aus der Kommandoansicht: Vorschau am Mauszeiger, Raster, gültig/ungültig (Hindernisse, Abstand zur
     eigenen Basis), Kosten abziehen, Bauzeit, Navmesh danach neu backen
   - *Abnahme:* GUT-Tests für Platzierungsregeln; gebaute Kaserne funktioniert

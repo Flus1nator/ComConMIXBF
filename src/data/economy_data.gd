@@ -12,3 +12,5 @@ extends Resource
 @export var capture_time: float = 8.0
 ## Radius (m), in dem Soldaten einen Nachschubpunkt einnehmen.
 @export var capture_radius: float = 7.0
+## Neue Gebäude müssen so nah (m) an einem eigenen Gebäude stehen.
+@export var build_radius: float = 40.0

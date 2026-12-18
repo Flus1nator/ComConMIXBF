@@ -21,7 +21,7 @@ var _has_rally := false
 
 
 func _physics_process(delta: float) -> void:
-	if queue.items.is_empty():
+	if queue.items.is_empty() or not is_ready():
 		return
 	var finished := queue.tick(delta)
 	for data in finished:
@@ -32,7 +32,7 @@ func _physics_process(delta: float) -> void:
 
 ## Reiht eine Einheit ein (bezahlt sofort). false = nicht möglich.
 func order_unit(data: UnitData) -> bool:
-	if not options.has(data):
+	if not options.has(data) or not is_ready():
 		return false
 	var ok := queue.enqueue(data, account)
 	if ok:
@@ -44,6 +44,12 @@ func order_unit(data: UnitData) -> bool:
 func cancel_last() -> void:
 	if queue.cancel_last(account) != null:
 		queue_changed.emit()
+
+
+## Kann produziert werden? (Gebäude fertig gebaut.)
+func is_ready() -> bool:
+	var building := get_parent() as Building
+	return building == null or building.is_complete()
 
 
 func set_rally_point(point: Vector3) -> void:

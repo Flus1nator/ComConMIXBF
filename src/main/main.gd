@@ -17,6 +17,7 @@ const SoldierScene := preload("res://src/units/soldier/soldier.tscn")
 @onready var pause_menu: PauseMenu = $PauseMenu
 @onready var economy: MatchEconomy = $Economy
 @onready var _supply_hud: SupplyHud = $Hud/SupplyHud
+@onready var placer: BuildingPlacer = $BuildingPlacer
 
 ## Siegerteam, sobald die Partie entschieden ist (sonst MatchRules.NO_WINNER).
 var winner: int = MatchRules.NO_WINNER
@@ -31,7 +32,12 @@ func _ready() -> void:
 	_spawn_team(Teams.Team.RED)
 	_command_hud.selection = selection
 	_supply_hud.economy = economy
-	($Hud/ProductionPanel as ProductionPanel).selection = selection
+	var panel := $Hud/ProductionPanel as ProductionPanel
+	panel.selection = selection
+	panel.account = economy.get_team(Teams.PLAYER_TEAM)
+	panel.build_requested.connect(placer.start)
+	placer.account = economy.get_team(Teams.PLAYER_TEAM)
+	placer.placement_confirmed.connect(_on_placement_confirmed)
 	ModeManager.possess_requested.connect(_on_possess_requested)
 	ModeManager.mode_changed.connect(_on_mode_changed)
 	ModeManager.switch_unit_requested.connect(_on_switch_unit_requested)
@@ -136,6 +142,30 @@ func register_building(building: Building) -> void:
 	production.account = economy.get_team(building.team)
 	if not production.unit_ready.is_connected(_on_unit_ready):
 		production.unit_ready.connect(_on_unit_ready.bind(building.team))
+
+
+## Errichtet ein Gebäude (bezahlt, Bau startet, Navmesh wird neu gebacken). null = zu teuer/ungültig.
+func place_building(data: BuildingData, team: Teams.Team, where: Transform3D) -> Building:
+	if data == null or data.scene_path.is_empty():
+		return null
+	if not economy.get_team(team).try_spend(data.cost):
+		return null
+	var building: Building = (load(data.scene_path) as PackedScene).instantiate()
+	building.team = team
+	building.transform = where
+	_map.navigation_region.add_child(building, true)
+	building.start_construction()
+	register_building(building)
+	# Grundfläche sofort aus dem Navmesh schneiden, damit Einheiten um die Baustelle laufen.
+	_map.navigation_region.bake_navigation_mesh(false)
+	print("[Main] %s baut %s bei %s" % [Teams.name_of(team), data.display_name, where.origin])
+	return building
+
+
+func _on_placement_confirmed(data: BuildingData, where: Transform3D) -> void:
+	var building := place_building(data, Teams.PLAYER_TEAM, where)
+	if building != null:
+		selection.select_building(building)
 
 
 ## Erzeugt eine fertig gebaute Einheit am Ausgang und schickt sie zum Sammelpunkt.

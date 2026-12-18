@@ -1,6 +1,6 @@
 class_name ProductionPanel
 extends PanelContainer
-## Kommando-UI für ein ausgewähltes Gebäude: Name, Leben, Bauknöpfe, Warteschlange.
+## Kommando-UI für ein ausgewähltes Gebäude: Name, Leben, Bauknöpfe, Warteschlange, Gebäudebau.
 ## Die Hauptszene setzt `selection`. Sichtbar nur im Kommandomodus mit ausgewähltem Gebäude.
 
 ## Auswahl, deren Gebäude angezeigt wird (von der Hauptszene gesetzt).
@@ -10,12 +10,19 @@ var selection: SelectionManager:
 		if selection != null:
 			selection.building_selection_changed.connect(_on_building_selection_changed)
 
+## Der Spieler will ein Gebäude errichten (Baumodus starten).
+signal build_requested(data: BuildingData)
+
+## Nachschubkonto des Spielers für die Gebäudeknöpfe (von der Hauptszene gesetzt).
+var account: TeamEconomy
+
 var _building: Building
 var _title: Label
 var _queue_label: Label
 var _buttons: HBoxContainer
 var _cancel_button: Button
 var _option_buttons: Dictionary = {}
+var _build_buttons: Dictionary = {}
 
 
 func _ready() -> void:
@@ -46,9 +53,18 @@ func _process(_delta: float) -> void:
 		return
 	_title.text = "%s · Leben %d / %d" % [_building.get_display_name(), ceili(_building.health.current_health),
 		roundi(_building.health.max_health)]
+	for data: BuildingData in _build_buttons:
+		(_build_buttons[data] as Button).disabled = account == null or not account.can_afford(data.cost)
+	if not _building.is_complete():
+		_queue_label.text = "Im Bau: %d %%" % roundi(_building.construction_ratio() * 100.0)
+		_cancel_button.visible = false
+		_buttons.visible = false
+		return
+	_buttons.visible = true
 	var production := _building.get_production()
 	if production == null:
-		_queue_label.text = "Produziert nichts"
+		_queue_label.text = "Gebäude errichten: auswählen, dann Platz anklicken" if not _build_buttons.is_empty() \
+			else "Produziert nichts"
 		_cancel_button.visible = false
 		return
 	_queue_label.text = queue_text(production.queue)
@@ -81,6 +97,15 @@ func _show_building(building: Building) -> void:
 	for child in _buttons.get_children():
 		child.queue_free()
 	_option_buttons.clear()
+	_build_buttons.clear()
+	if building != null and building.data != null:
+		for data: BuildingData in building.data.build_options:
+			var build_button := Button.new()
+			build_button.text = "%s bauen (%d)" % [data.display_name, data.cost]
+			build_button.custom_minimum_size = Vector2(160, 40)
+			build_button.pressed.connect(func() -> void: build_requested.emit(data))
+			_buttons.add_child(build_button)
+			_build_buttons[data] = build_button
 	if building != null and building.get_production() != null:
 		for data: UnitData in building.get_production().options:
 			var button := Button.new()

@@ -5,12 +5,18 @@ extends StaticBody3D
 
 ## Das Gebäude wurde zerstört (vor dem Entfernen).
 signal destroyed(building: Building)
+## Der Bau ist abgeschlossen.
+signal construction_finished(building: Building)
 
 @export var data: BuildingData
 @export var team: Teams.Team = Teams.Team.BLUE
 
+const CONSTRUCTION_START_HEALTH := 0.1
+
 var health: HealthComponent
 var is_selected: bool = false
+## Verbleibende Bauzeit in Sekunden (0 = fertig).
+var construction_left: float = 0.0
 
 
 func _ready() -> void:
@@ -22,6 +28,48 @@ func _ready() -> void:
 	add_to_group("buildings")
 	add_to_group("team_%d" % team)
 	_build_placeholder()
+
+
+func _physics_process(delta: float) -> void:
+	if construction_left > 0.0:
+		advance_construction(delta)
+
+
+## Startet den Bau: Gebäude beginnt mit 10 % Leben und wächst in `data.build_time` Sekunden.
+## Muss nach dem Einfügen in den Baum aufgerufen werden.
+func start_construction() -> void:
+	var build_time := data.build_time if data != null else 0.0
+	if build_time <= 0.0:
+		return
+	construction_left = build_time
+	health.current_health = health.max_health * CONSTRUCTION_START_HEALTH
+	health.health_changed.emit(health.current_health, health.max_health)
+	_update_construction_visual()
+
+
+## Baut `delta` Sekunden weiter (Leben wächst mit).
+func advance_construction(delta: float) -> void:
+	if construction_left <= 0.0 or not is_alive():
+		return
+	var step := minf(delta, construction_left)
+	construction_left -= step
+	health.heal(health.max_health * (1.0 - CONSTRUCTION_START_HEALTH) * step / data.build_time)
+	_update_construction_visual()
+	if construction_left <= 0.0:
+		construction_left = 0.0
+		print("[Building] %s (%s) fertig gebaut" % [get_display_name(), Teams.name_of(team)])
+		construction_finished.emit(self)
+
+
+func is_complete() -> bool:
+	return construction_left <= 0.0
+
+
+## Baufortschritt 0..1 (1 = fertig).
+func construction_ratio() -> float:
+	if data == null or data.build_time <= 0.0:
+		return 1.0
+	return clampf(1.0 - construction_left / data.build_time, 0.0, 1.0)
 
 
 ## Wendet Schaden an; gibt den tatsächlich abgezogenen Wert zurück.
@@ -57,8 +105,9 @@ func set_selected(value: bool) -> void:
 		frame.visible = value
 
 
+## Fertiges Gebäude, das Einheiten herstellen kann.
 func is_producer() -> bool:
-	return data != null and data.is_producer
+	return data != null and data.is_producer and is_complete()
 
 
 func _build_placeholder() -> void:
@@ -107,6 +156,20 @@ func _build_placeholder() -> void:
 		frame.material_override = frame_material
 		frame.visible = false
 		add_child(frame)
+
+
+func _update_construction_visual() -> void:
+	var body := get_node_or_null("Body") as Node3D
+	if body == null:
+		return
+	# Im Bau wächst der Körper von unten nach oben.
+	var ratio := maxf(construction_ratio(), 0.1)
+	var height := (data.size.y if data != null else 4.0)
+	body.scale = Vector3(1, ratio, 1)
+	body.position.y = height * ratio * 0.5
+	var roof := get_node_or_null("Roof") as Node3D
+	if roof != null:
+		roof.visible = is_complete()
 
 
 func _on_died() -> void:
