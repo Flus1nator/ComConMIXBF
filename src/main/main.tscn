@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://src/commands/command_orders.gd" id="5_orders"]
 [ext_resource type="Script" path="res://src/ui/update_banner.gd" id="6_update"]
 [ext_resource type="Script" path="res://src/ui/direct_hud.gd" id="7_direct_hud"]
+[ext_resource type="Script" path="res://src/ui/command_hud.gd" id="8_command_hud"]
 
 [sub_resource type="Environment" id="Environment_sky"]
 background_mode = 1
@@ -51,6 +52,10 @@ text = "Modus: Kommando"
 [node name="DirectHud" type="Control" parent="Hud"]
 mouse_filter = 2
 script = ExtResource("7_direct_hud")
+
+[node name="CommandHud" type="Control" parent="Hud"]
+mouse_filter = 2
+script = ExtResource("8_command_hud")
 
 [node name="UpdateBanner" type="PanelContainer" parent="Hud"]
 script = ExtResource("6_update")

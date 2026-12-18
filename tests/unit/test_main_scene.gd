@@ -78,3 +78,16 @@ func test_next_unit_action_emits_request_in_direct_mode_only() -> void:
 	ModeManager._unhandled_input(press)
 	assert_signal_emitted_with_parameters(ModeManager, "switch_unit_requested", [1])
 	ModeManager.release()
+
+
+func test_huds_follow_mode() -> void:
+	var command_hud: CommandHud = _main.get_node("Hud/CommandHud")
+	var direct_hud: Control = _main.get_node("Hud/DirectHud")
+	assert_eq(command_hud.selection, _main.selection)
+	assert_true(command_hud.visible)
+	assert_false(direct_hud.visible)
+	ModeManager.possess(_main.get_team_units(Teams.Team.BLUE)[0])
+	assert_false(command_hud.visible)
+	assert_true(direct_hud.visible)
+	ModeManager.release()
+	assert_true(command_hud.visible)

@@ -105,7 +105,7 @@ Reihenfolge = empfohlene Bearbeitungsreihenfolge. **Definition of Done** für je
 
 ### Block E – Testversion v0.1
 
-- [ ] **AP 1.14 – HUD**
+- [x] **AP 1.14 – HUD**
   - Direktmodus: Fadenkreuz, Leben, Munition, Hinweis „Tab: Kommandoansicht“
   - Kommandomodus: Anzahl/Leben der ausgewählten Einheiten, Hinweis „F: Übernehmen“
 
