@@ -25,3 +25,7 @@ extends Resource
 @export_range(0.0, 50.0) var splash_radius: float = 0.0
 ## Flächenschaden im Zentrum, fällt zum Rand linear auf 0.
 @export_range(0.0, 10000.0) var splash_damage: float = 0.0
+## Geschossgeschwindigkeit in m/s (0 = Hitscan: Treffer sofort, ohne Flugzeit).
+@export_range(0.0, 2000.0) var projectile_speed: float = 0.0
+## Faktor auf die Schwerkraft für den Geschossabfall (nur bei Projektilen).
+@export_range(0.0, 5.0) var gravity_scale: float = 1.0

@@ -159,7 +159,7 @@ func has_line_of_sight(other: Unit) -> bool:
 	var u := unit as Unit
 	if u == null or other == null or not u.is_inside_tree():
 		return false
-	var query := PhysicsRayQueryParameters3D.create(u.get_eye_position(), _aim_point(other))
+	var query := PhysicsRayQueryParameters3D.create(u.get_eye_position(), other.global_position + Vector3.UP * aim_height)
 	query.exclude = [u.get_rid()]
 	var result := u.get_world_3d().direct_space_state.intersect_ray(query)
 	return result.is_empty() or result["collider"] == other
@@ -224,7 +224,13 @@ func _roll_aim_offset() -> void:
 
 
 func _aim_point(other: Unit) -> Vector3:
-	return other.global_position + Vector3.UP * aim_height
+	var point := other.global_position + Vector3.UP * aim_height
+	var u := unit as Unit
+	# Projektilwaffen: Geschossabfall und Vorhalt ausgleichen, wie ein Spieler es auch muss.
+	if u != null and u.weapon != null and u.weapon.data.projectile_speed > 0.0:
+		point = Ballistics.aim_point(u.get_eye_position(), point, other.velocity,
+			u.weapon.data.projectile_speed, u.weapon.projectile_gravity())
+	return point
 
 
 func _set_state(new_state: State) -> void:

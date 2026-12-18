@@ -209,7 +209,7 @@ Vorabversion im Updater.
 
 ### Block L – Infanterie und Artillerie
 
-- [ ] **AP 3.2 – Scharfschütze**
+- [x] **AP 3.2 – Scharfschütze**
   - Neuer Soldatentyp aus der Kaserne: Zielfernrohr (starker Zoom mit `aim`, Overlay), Projektil mit Flugzeit und
     Geschossabfall (testbare Ballistik), hoher Schaden, langsame Schussfolge, große Sichtweite
   - KI nutzt die Reichweite (greift auf Distanz an)

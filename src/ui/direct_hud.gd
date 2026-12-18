@@ -19,6 +19,9 @@ func _ready() -> void:
 	_crosshair.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_crosshair)
+	var scope := ScopeOverlay.new()
+	scope.name = "ScopeOverlay"
+	add_child(scope)
 	_ammo = Label.new()
 	_ammo.add_theme_font_size_override("font_size", 22)
 	_ammo.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 24)
@@ -46,6 +49,7 @@ func _process(_delta: float) -> void:
 	if not visible:
 		return
 	var unit := ModeManager.possessed_unit as Unit
+	_crosshair.visible = not ScopeOverlay.is_scoped(unit)
 	_ammo.text = ammo_text(unit)
 	_health.text = health_text(unit)
 	_health_bar.value = 0.0 if unit == null or not is_instance_valid(unit) else unit.health.get_ratio()
