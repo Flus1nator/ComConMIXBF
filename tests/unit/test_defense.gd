@@ -67,7 +67,7 @@ func test_structure_ignores_move_orders_and_stays() -> void:
 	assert_eq(_main.orders.order_move([trench], Vector3(0, 0, 0)).size(), 0, "kein Marschbefehl")
 	trench.move_direction = Vector3.FORWARD
 	await wait_physics_frames(20)
-	assert_almost_eq(Vector2(trench.global_position.x, trench.global_position.z), Vector2(start.x, start.z), 0.05)
+	assert_almost_eq(Vector2(trench.global_position.x, trench.global_position.z), Vector2(start.x, start.z), Vector2(0.05, 0.05))
 
 
 func test_structure_turns_head_not_body() -> void:
