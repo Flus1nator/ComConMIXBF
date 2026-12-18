@@ -72,7 +72,7 @@ func test_fire_at_order_aims_with_arc_and_fires() -> void:
 	await wait_physics_frames(2)
 	var ai := artillery.ai_controller as AIController
 	assert_true(ai.has_indirect_weapon())
-	var point := artillery.global_position + Vector3(0, 0, -120)
+	var point := artillery.global_position + Vector3(0, 0, -80)
 	ai.fire_at(point, 1)
 	watch_signals(artillery.weapon)
 	await wait_seconds(1.5)

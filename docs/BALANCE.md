@@ -39,17 +39,36 @@ Dauerfeuer ohne Fehlschüsse und ohne Flächenschaden; im Spiel dauert es also l
 
 Rollen: Infanterie gegen Infanterie, Panzer gegen Panzer und Gebäude, Artillerie gegen Gebäude und Gruppen,
 Hubschrauber gegen Bodentruppen, Flugabwehr gegen Luftfahrzeuge. Gewehre richten gegen Fahrzeuge, Luftfahrzeuge
-und Gebäude kaum etwas aus. Verteidigung: Der Geschützturm gewinnt das Duell gegen einen Panzer (25 s gegen
-36 s), der Schützengraben hält Infanterie auf; beide sind gepanzert, gegen Artillerie und Luftangriffe aber
+und Gebäude kaum etwas aus. Verteidigung: Der Geschützturm gewinnt das Duell gegen einen Panzer in seiner Reichweite (25 s gegen
+36 s), ein Panzer kann ihn aber aus 45–55 m belagern, der Schützengraben hält Infanterie auf; beide sind gepanzert, gegen Artillerie und Luftangriffe aber
 verwundbar (der Turm trifft keine Luftziele). Die Panzersperre nehmen nur Waffen mit Sprengwirkung
 (Flächenschaden) auseinander: Panzerkanone 16 s, Haubitze 15 s. Ein feindlicher Soldat direkt daneben baut sie
 in 16 s ab, zwei in 8 s, höchstens drei zählen.
 
+## Reichweiten (Testkarte 200 × 200 m)
+
+Ausgangspunkt war Robins Vorschlag: Soldaten etwa 1/10 der Kartenbreite, Scharfschütze und Fahrzeuge etwa 1/4,
+Verteidigung die halbe Strecke zwischen Basisgrenze (ca. 40 m vor dem HQ) und erstem Nachschubpunkt (ca. 35–65 m).
+
+| Waffe | Reichweite | Begründung |
+|---|---:|---|
+| Sturmgewehr (Soldat) | 30 m | etwas mehr als 1/10, damit Feuergefechte nicht erst auf Nahkampfdistanz beginnen |
+| Scharfschützengewehr | 70 m | übertrifft alle Fahrzeuge, sonst lohnt der Scharfschütze nicht |
+| Panzerkanone | 55 m | ca. 1/4 der Karte |
+| Bordkanone (Hubschrauber) | 50 m | ca. 1/4 der Karte |
+| Bordkanone (Jet) | 80 m | der Jet ist schnell und braucht Anlauf für den Sturzflug |
+| Flugabwehrkanone | 70 m | muss Luftziele erreichen, bevor sie über ihr sind |
+| Haubitze (Artillerie) | 20–100 m | indirektes Feuer, überragt alles; Mindestabstand 20 m |
+| Maschinengewehr (Graben) | 35 m | halbe Strecke Basisgrenze–Nachschubpunkt, übertrifft das Gewehr |
+| Turmkanone | 45 m | etwas weiter als der Graben, aber knapp unter dem Panzer: Panzer können Türme belagern |
+
+Die Sichtweite (Nebel des Krieges) bleibt größer als die Reichweite: Einheiten sehen Feinde, bevor sie sie treffen.
+
 ## Rohstoffe
 
-- **Geld:** Start 1500 (Fabrik plus Truppen sofort), Grundeinkommen 2,5/s, +3/s je gehaltenem Nachschubpunkt, Obergrenze 3000.
+- **Geld:** Start 3000 (Fabrik, Flugfeld und Truppen sofort), Grundeinkommen 2,5/s, +3/s je gehaltenem Nachschubpunkt, Obergrenze 6000.
   Ohne Punkt reicht das für einen Soldaten pro Minute, mit einem Punkt für drei.
-- **Metall:** Start 450 (drei Panzer). Kein laufendes Einkommen. Ein zerstörtes feindliches Fahrzeug bringt
+- **Metall:** Start 900 (sechs Panzer). Kein laufendes Einkommen. Ein zerstörtes feindliches Fahrzeug bringt
   60 % seiner Metallkosten (Panzer 90, Jet 150). Liegt der Vorrat unter 150, kommt langsam (1/s) Metall bis
-  150 nach, damit ein Team nie ganz ohne Fahrzeuge dasteht. Obergrenze 1200.
+  150 nach, damit ein Team nie ganz ohne Fahrzeuge dasteht. Obergrenze 1800.
 - Die KI hat dieselben Regeln; der Schwierigkeitsgrad wirkt auf Einkommen und Notreserve.

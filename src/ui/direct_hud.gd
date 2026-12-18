@@ -6,6 +6,7 @@ var _crosshair: Crosshair
 var _ammo: Label
 var _health: Label
 var _health_bar: ProgressBar
+var _health_fill: StyleBoxFlat
 
 
 func _ready() -> void:
@@ -35,6 +36,12 @@ func _ready() -> void:
 	_health_bar.show_percentage = false
 	_health_bar.custom_minimum_size = Vector2(220, 14)
 	_health_bar.max_value = 1.0
+	_health_fill = StyleBoxFlat.new()
+	_health_fill.bg_color = StatusMarkers.COLOR_OK
+	_health_bar.add_theme_stylebox_override("fill", _health_fill)
+	var background := StyleBoxFlat.new()
+	background.bg_color = StatusMarkers.COLOR_BACK
+	_health_bar.add_theme_stylebox_override("background", background)
 	health_box.add_child(_health_bar)
 	ModeManager.mode_changed.connect(_on_mode_changed)
 	visible = ModeManager.is_direct_mode()
@@ -48,6 +55,7 @@ func _process(_delta: float) -> void:
 	_ammo.text = ammo_text(unit)
 	_health.text = health_text(unit)
 	_health_bar.value = 0.0 if unit == null or not is_instance_valid(unit) else unit.health.get_ratio()
+	_health_fill.bg_color = StatusMarkers.bar_color(_health_bar.value)
 
 
 ## Anzeigetext für das Leben einer Einheit.

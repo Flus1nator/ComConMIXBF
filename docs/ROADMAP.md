@@ -276,6 +276,18 @@ Ziel: Werte, die zueinander passen, besseres Zielen und eine Wirtschaft mit zwei
   - Kräftigere Farben und mehr Kontrast (Umgebung, Boden, Teamfarben), Demo zeigt die Verteidigung
   - *Abnahme:* GUT-Tests für Bau, Übernehmen, Stillstand, Bauanker und KI-Plan der Verteidigung
 
+- [x] **AP 3b.3 – Angriffsbefehle, Lebensbalken, Kamera, Reichweiten**
+  - Panzerschuss sichtbar: Leuchtspur für jeden Direktschuss, Feuerball bei Waffen mit Sprengwirkung
+  - Grüner Lebensbalken über ausgewählten und übernommenen Einheiten (auch ausgewählten Gebäuden), schrumpft mit
+    den Lebenspunkten, ab 20 % Rest rot; im Direktmodus auch der HUD-Balken
+  - Roter Kreis am Boden unter angegriffenen Einheiten und Gebäuden
+  - Rechtsklick auf einen sichtbaren Feind = gezielter Angriff; jeder neue Befehl ersetzt den alten. Ist das Ziel
+    zerstört, greifen die Einheiten selbst das nächste Ziel in Sichtweite an
+  - Startkapital verdoppelt (3000 Geld / 900 Metall)
+  - Kommandokamera: frei kippbar (Bild auf/ab, mittlere Maustaste senkrecht ziehen), weiter Zoom bis zur ganzen Karte
+  - Waffenreichweiten auf die Kartengröße abgestimmt (Tabelle in docs/BALANCE.md)
+  - *Abnahme:* GUT-Tests für Angriffsbefehle, Folgeziel, Lebensbalken, Zielkreis, Kamera-Kippen und Kartenübersicht
+
 ---
 
 ## Phase 4 (grob, wird vor Start detailliert)

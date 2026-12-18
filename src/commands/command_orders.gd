@@ -2,7 +2,9 @@ class_name CommandOrders
 extends Node
 ## Befehle aus der Kommandoansicht an die ausgewählten Einheiten.
 ## Rechtsklick (cmd_order) auf den Boden = Bewegungsbefehl in Formation.
-## Shift (cmd_add_to_selection) hängt den Befehl an statt ihn zu ersetzen.
+## Rechtsklick auf einen sichtbaren Feind (Einheit oder Gebäude) = gezielter Angriff; er ersetzt immer den
+## bisherigen Befehl. Ist das Ziel zerstört, suchen sich die Einheiten selbst das nächste.
+## Shift (cmd_add_to_selection) hängt Bewegungsbefehle an statt sie zu ersetzen.
 ## Strg + Rechtsklick (cmd_force_fire) = Artillerie feuert auf die Position.
 
 ## Ein Bewegungsbefehl wurde erteilt.
@@ -24,11 +26,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		var point: Variant = ground_point(camera, (event as InputEventMouseButton).position)
 		var clicked := selection.pick_object((event as InputEventMouseButton).position, camera)
-		var enemy_building := clicked as Building
-		if enemy_building != null and enemy_building.team != Teams.PLAYER_TEAM and enemy_building.visible \
-				and not selection.get_selected().is_empty():
-			order_attack_building(selection.get_selected(), enemy_building, Input.is_action_pressed("cmd_add_to_selection"))
-			_spawn_marker(enemy_building.global_position)
+		var enemy := attack_target_from(clicked)
+		if enemy != null and not selection.get_selected().is_empty():
+			order_attack(selection.get_selected(), enemy)
+			_spawn_marker(enemy.global_position, Color(1.0, 0.15, 0.1, 0.9))
 			get_viewport().set_input_as_handled()
 			return
 		if point != null and Input.is_action_pressed("cmd_force_fire") \
@@ -58,6 +59,42 @@ func order_move(units: Array, target: Vector3, queue: bool = false) -> Array[Vec
 		((movable[i] as Unit).ai_controller as AIController).move_to(targets[i], queue)
 	move_ordered.emit(movable, target)
 	return targets
+
+
+## Angreifbares feindliches Ziel unter dem Mauszeiger (sichtbare Einheit oder sichtbares Gebäude) oder null.
+static func attack_target_from(clicked: Object) -> Node3D:
+	var enemy_unit := clicked as Unit
+	if enemy_unit != null and enemy_unit.team != Teams.PLAYER_TEAM and enemy_unit.is_alive() \
+			and enemy_unit.is_visible_in_tree():
+		return enemy_unit
+	var enemy_building := clicked as Building
+	if enemy_building != null and enemy_building.team != Teams.PLAYER_TEAM and enemy_building.is_alive() \
+			and enemy_building.is_visible_in_tree():
+		return enemy_building
+	return null
+
+
+## Gezielter Angriff der Einheiten auf `target` (Einheit oder Gebäude). Ersetzt alle bisherigen Befehle.
+## Einheiten, deren Waffe nicht wirkt, gehen stattdessen hin (Soldaten bauen so eine Panzersperre ab);
+## Bauwerke bleiben bei ihrer Stellung. Gibt die Anzahl der angreifenden Einheiten zurück.
+func order_attack(units: Array, target: Node3D) -> int:
+	var count := 0
+	var walkers: Array = []
+	for u: Variant in units:
+		if not (u is Unit) or not is_instance_valid(u):
+			continue
+		var unit := u as Unit
+		var ai := unit.ai_controller as AIController
+		if ai == null or unit.is_structure():
+			continue
+		if ai.can_damage(target):
+			ai.attack(target)
+			count += 1
+		elif target is Building and unit.data != null and not unit.data.is_vehicle and not unit.data.is_aircraft:
+			walkers.append(unit)
+	if not walkers.is_empty():
+		order_move(walkers, target.global_position)
+	return count
 
 
 ## Befiehlt den Einheiten, ein feindliches Gebäude anzugreifen. Gibt die Anzahl der Empfänger zurück.

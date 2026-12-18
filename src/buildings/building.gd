@@ -18,6 +18,8 @@ const MAX_DISMANTLERS := 3
 const DISMANTLE_REACH := 2.0
 
 var health: HealthComponent
+## Lebensbalken und roter Zielkreis (nur Darstellung, in _ready angelegt).
+var status_markers: StatusMarkers
 var is_selected: bool = false
 ## Verbleibende Bauzeit in Sekunden (0 = fertig).
 var construction_left: float = 0.0
@@ -32,6 +34,7 @@ func _ready() -> void:
 	add_to_group("buildings")
 	add_to_group("team_%d" % team)
 	_build_placeholder()
+	_create_status_markers()
 
 
 func _physics_process(delta: float) -> void:
@@ -145,6 +148,23 @@ func set_selected(value: bool) -> void:
 	var frame := get_node_or_null("SelectionFrame") as Node3D
 	if frame != null:
 		frame.visible = value
+	if status_markers != null:
+		status_markers.show_health(value)
+
+
+## Roter Kreis am Boden: das Gebäude wird gerade angegriffen (gesetzt von der Kommando-UI).
+func set_targeted(value: bool) -> void:
+	if status_markers != null:
+		status_markers.set_targeted(value)
+
+
+func _create_status_markers() -> void:
+	var size := data.size if data != null else Vector3(8, 4, 8)
+	status_markers = StatusMarkers.new()
+	status_markers.name = "StatusMarkers"
+	add_child(status_markers)
+	status_markers.setup(health, clampf(size.x * 0.6, 2.0, 7.0), size.y + 1.5,
+		Vector2(size.x, size.z).length() * 0.5 + 0.4)
 
 
 ## Fertiges Gebäude, das Einheiten herstellen kann.
