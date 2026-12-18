@@ -62,8 +62,12 @@ func test_attacks_visible_enemy_in_range() -> void:
 func test_firefight_ends_with_one_side_dead() -> void:
 	var blue := _make_soldier(Teams.Team.BLUE, Vector3.ZERO)
 	var red := _make_soldier(Teams.Team.RED, Vector3(0, 0, -20), Vector3.BACK)
-	await wait_until(func() -> bool: return not is_instance_valid(blue) or not is_instance_valid(red), 10.0)
-	assert_true(not is_instance_valid(blue) or not is_instance_valid(red), "einer muss gefallen sein")
+	# Nur das Array einfangen: freigegebene Einheiten direkt im Lambda erzeugen Engine-Fehler.
+	var fighters: Array = [blue, red]
+	var one_dead := func() -> bool:
+		return not is_instance_valid(fighters[0]) or not is_instance_valid(fighters[1])
+	await wait_until(one_dead, 10.0)
+	assert_true(one_dead.call(), "einer muss gefallen sein")
 
 
 func test_ignores_enemy_out_of_sight_range() -> void:
