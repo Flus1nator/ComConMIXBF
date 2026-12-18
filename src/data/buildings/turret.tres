@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/data/building_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://src/data/buildings/barracks.tres" id="2_barracks"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Geschützturm"
+max_health = 2000.0
+cost = 450
+build_time = 20.0
+size = Vector3(3.6, 4.0, 3.6)
+is_defense = true
+scene_path = "res://src/units/defense/turret.tscn"
+requires = Array[ExtResource("1_data")]([ExtResource("2_barracks")])

@@ -51,7 +51,7 @@ func _physics_process(delta: float) -> void:
 
 func _apply_team_color() -> void:
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Teams.color_of(team).lerp(Color(0.5, 0.52, 0.55), 0.45)
+	material.albedo_color = Teams.color_of(team).lerp(Color(0.35, 0.37, 0.4), 0.25)
 	for path in ["Body", "Body/Wings", "Body/Fin"]:
 		var mesh := get_node_or_null(path) as MeshInstance3D
 		if mesh != null:

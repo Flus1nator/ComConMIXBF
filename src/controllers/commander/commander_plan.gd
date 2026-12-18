@@ -6,7 +6,7 @@ extends RefCounted
 ##   {"type": "build", "building": BuildingData}
 ##   {"type": "train", "producer": int (Index in state.producers), "unit": UnitData}
 ##
-## Bauliste: Kaserne → Fabrik → zweite Kaserne → Flugfeld. Solange für die Fabrik gespart wird, baut er nur
+## Bauliste: Kaserne → Fabrik → zweite Kaserne → Flugfeld → bis zu MAX_DEFENSES Verteidigungsbauwerke. Solange für die Fabrik gespart wird, baut er nur
 ## Soldaten, wenn die Armee klein ist. Jede Produktion hält höchstens QUEUE_TARGET Aufträge.
 ## Welche Einheit ein Gebäude baut, entscheidet choose_unit: Konter gegen Luftfahrzeuge zuerst, sonst eine
 ## gemischte Truppe nach ROLE_RATIOS. Fahrzeuge kosten zusätzlich Metall: Ohne genug Metall wählt er nur
@@ -19,6 +19,10 @@ const MIN_ARMY := 4
 const SECOND_BARRACKS_RESERVE := 400
 ## Zusätzlicher Nachschub, der vor dem Flugfeld übrig bleiben soll.
 const AIRFIELD_RESERVE := 300
+## Höchstens so viele Verteidigungsbauwerke baut die KI.
+const MAX_DEFENSES := 2
+## Zusätzliches Geld, das vor einem Verteidigungsbauwerk übrig bleiben soll.
+const DEFENSE_RESERVE := 500
 ## Gewünschtes Mischungsverhältnis je Rolle (0 = nur als Konter).
 const ROLE_RATIOS := {&"infantry": 4.0, &"sniper": 1.0, &"tank": 3.0, &"artillery": 1.0, &"air_defense": 0.0,
 	&"helicopter": 2.0, &"jet": 1.0}
@@ -27,10 +31,10 @@ const AIR_DEFENSE_PER_AIRCRAFT := 1.0
 
 
 ## state: money (float), metal (float, optional), army (int), barracks (int, inkl. Baustellen), barracks_complete (int),
-##        factories (int, inkl. Baustellen), factories_complete (int), airfields (int),
+##        factories (int, inkl. Baustellen), factories_complete (int), airfields (int), defenses (int),
 ##        producers (Array von {"options": Array[UnitData] oder "unit": UnitData, "queue": int, "ready": bool}),
 ##        own_roles / enemy_roles (Dictionary Rolle → Anzahl, optional).
-## catalog: barracks, factory, optional airfield (BuildingData).
+## catalog: barracks, factory, optional airfield und defense (BuildingData).
 static func decide(state: Dictionary, catalog: Dictionary) -> Array[Dictionary]:
 	var actions: Array[Dictionary] = []
 	var budget := float(state.get("money", 0.0))
@@ -60,6 +64,11 @@ static func decide(state: Dictionary, catalog: Dictionary) -> Array[Dictionary]:
 			and budget >= (catalog["airfield"] as BuildingData).cost + AIRFIELD_RESERVE:
 		actions.append({"type": "build", "building": catalog["airfield"]})
 		budget -= (catalog["airfield"] as BuildingData).cost
+	elif catalog.has("defense") and int(state.get("defenses", 0)) < MAX_DEFENSES \
+			and int(state.get("factories_complete", 0)) > 0 \
+			and budget >= (catalog["defense"] as BuildingData).cost + DEFENSE_RESERVE:
+		actions.append({"type": "build", "building": catalog["defense"]})
+		budget -= (catalog["defense"] as BuildingData).cost
 
 	var army := int(state.get("army", 0))
 	var producers: Array = state.get("producers", [])

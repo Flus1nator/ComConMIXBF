@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://src/data/unit_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+role = &"defense"
+display_name = "Schützengraben"
+max_health = 900.0
+move_speed = 0.0
+sprint_multiplier = 1.0
+jump_velocity = 0.0
+turn_speed = 180.0
+turret_turn_speed = 150.0
+aim_fov = 45.0
+is_structure = true
+is_vehicle = true
+cost = 150
+build_time = 12.0
+scene_path = "res://src/units/defense/trench.tscn"
+sight_range = 75.0
+reaction_time = 0.5
+aim_error_degrees = 1.5

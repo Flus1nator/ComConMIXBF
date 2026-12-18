@@ -47,7 +47,7 @@ func _animate(delta: float, altitude: float) -> void:
 
 func _apply_team_color() -> void:
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Teams.color_of(team).lerp(Color(0.25, 0.27, 0.25), 0.35)
+	material.albedo_color = Teams.color_of(team).lerp(Color(0.18, 0.2, 0.18), 0.2)
 	for path in ["Body", "Body/Tail", "Body/Cockpit"]:
 		var mesh := get_node_or_null(path) as MeshInstance3D
 		if mesh != null:

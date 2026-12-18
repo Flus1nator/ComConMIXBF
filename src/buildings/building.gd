@@ -128,7 +128,7 @@ func _build_placeholder() -> void:
 		body.mesh = mesh
 		body.position.y = size.y * 0.5
 		var material := StandardMaterial3D.new()
-		material.albedo_color = Teams.color_of(team).lerp(Color(0.35, 0.35, 0.35), 0.45)
+		material.albedo_color = Teams.color_of(team).lerp(Color(0.22, 0.22, 0.24), 0.3)
 		body.material_override = material
 		add_child(body)
 		# Dachstreifen in Teamfarbe, damit man das Team aus der Kommandoansicht erkennt.

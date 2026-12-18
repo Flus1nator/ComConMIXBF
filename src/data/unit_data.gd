@@ -4,7 +4,7 @@ extends Resource
 ## Instanzen liegen als .tres unter src/data/units/.
 
 @export var display_name: String = "Einheit"
-## Rolle für die Truppenplanung der KI (infantry, sniper, tank, artillery, air_defense, helicopter, jet).
+## Rolle für die Truppenplanung der KI (infantry, sniper, tank, artillery, air_defense, helicopter, jet, defense).
 @export var role: StringName = &"infantry"
 @export_range(1.0, 10000.0) var max_health: float = 100.0
 ## Gehtempo in m/s.
@@ -22,10 +22,16 @@ extends Resource
 @export_range(0.0, 120.0) var aim_fov: float = 0.0
 
 @export_group("Fahrzeug")
-## Fahrzeuge nutzen bei Waffen den vehicle_damage_factor (Panzerung).
+## Gepanzert: Waffen nutzen den vehicle_damage_factor. Gilt für Fahrzeuge und auch für Bauwerke
+## (Sandsäcke, Beton), damit Gewehre ihnen kaum schaden.
 @export var is_vehicle: bool = false
 ## Drehgeschwindigkeit des Turms in Grad pro Sekunde.
 @export_range(1.0, 720.0) var turret_turn_speed: float = 90.0
+
+@export_group("Bauwerk")
+## Stationäre Verteidigung (Schützengraben, Geschützturm): bewegt sich nie, nimmt keine Marschbefehle an
+## und gehört nicht zu Angriffswellen der KI. Wird über das Baumenü errichtet, kann aber übernommen werden.
+@export var is_structure: bool = false
 
 @export_group("Luftfahrzeug")
 ## Fliegt (keine Schwerkraft im Flug, Höhe über vertical_input, KI hält Reiseflughöhe).

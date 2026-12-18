@@ -73,10 +73,7 @@ func cancel() -> void:
 
 ## Prüft einen Bauplatz (Mittelpunkt am Boden). Gibt den Grund zurück, warum es nicht geht ("" = ok).
 func check_placement(building_data: BuildingData, center: Vector3) -> String:
-	var positions: Array[Vector3] = []
-	for node in get_tree().get_nodes_in_group("team_%d" % team):
-		if node is Building and (node as Building).is_alive():
-			positions.append((node as Building).global_position)
+	var positions := anchor_positions(get_tree(), team, building_data)
 	if requirements_check.is_valid():
 		var lacking: String = requirements_check.call(building_data)
 		if not lacking.is_empty():
@@ -84,6 +81,21 @@ func check_placement(building_data: BuildingData, center: Vector3) -> String:
 	var can_afford := account == null or account.can_afford(building_data.cost)
 	return PlacementRules.problem(center, building_data.size, positions, economy_data.build_radius,
 		is_blocked(building_data, center), can_afford)
+
+
+## Punkte, in deren Nähe (EconomyData.build_radius) `team` bauen darf: eigene Gebäude, bei
+## Verteidigungsbauwerken zusätzlich gehaltene Nachschubpunkte. Für Spieler und KI gleich.
+static func anchor_positions(tree: SceneTree, for_team: Teams.Team, building_data: BuildingData) -> Array[Vector3]:
+	var positions: Array[Vector3] = []
+	for node in tree.get_nodes_in_group("team_%d" % for_team):
+		if node is Building and (node as Building).is_alive() and not (node as Building).is_queued_for_deletion():
+			positions.append((node as Building).global_position)
+	if building_data != null and building_data.is_defense:
+		for node in tree.get_nodes_in_group("supply_points"):
+			var point := node as SupplyPoint
+			if point != null and point.owner_team == for_team:
+				positions.append(point.global_position)
+	return positions
 
 
 ## Steht etwas (Gebäude, Einheit, Hindernis) auf der Grundfläche? Der Boden zählt nicht.

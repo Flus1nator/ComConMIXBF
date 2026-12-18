@@ -19,10 +19,14 @@
 
 [sub_resource type="Environment" id="Environment_sky"]
 background_mode = 1
-background_color = Color(0.56, 0.7, 0.84, 1)
+background_color = Color(0.32, 0.55, 0.9, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.75, 0.75, 0.75, 1)
-ambient_light_energy = 0.6
+ambient_light_color = Color(0.7, 0.74, 0.82, 1)
+ambient_light_energy = 0.4
+tonemap_mode = 2
+adjustment_enabled = true
+adjustment_contrast = 1.2
+adjustment_saturation = 1.35
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -32,6 +36,8 @@ environment = SubResource("Environment_sky")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.6428, -0.766, 0, 0.766, 0.6428, 0, 30, 0)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.4
 shadow_enabled = true
 
 [node name="TestMap" parent="." instance=ExtResource("2_map")]
