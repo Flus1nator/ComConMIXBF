@@ -25,8 +25,13 @@ const Howitzer := preload("res://src/data/weapons/howitzer.tres")
 const HeliGun := preload("res://src/data/weapons/heli_gun.tres")
 const JetCannon := preload("res://src/data/weapons/jet_cannon.tres")
 const FlakCannon := preload("res://src/data/weapons/flak_cannon.tres")
+const TrenchMg := preload("res://src/data/weapons/trench_mg.tres")
+const TurretCannon := preload("res://src/data/weapons/turret_cannon.tres")
+const Trench := preload("res://src/data/units/trench.tres")
+const Turret := preload("res://src/data/units/turret.tres")
 
-var _weapons: Array[WeaponData] = [Rifle, SniperRifle, Cannon, Howitzer, HeliGun, JetCannon, FlakCannon]
+var _weapons: Array[WeaponData] = [Rifle, SniperRifle, Cannon, Howitzer, HeliGun, JetCannon, FlakCannon, TrenchMg,
+	TurretCannon]
 var _buildings: Array[BuildingData] = [Hq, Barracks, Factory, Airfield]
 var _vehicles: Array[UnitData] = [Tank, Artillery, Flak, Heli, Jet]
 
@@ -93,6 +98,16 @@ func test_single_tank_needs_a_minute_for_hq() -> void:
 	assert_between(BalanceMath.time_to_destroy(Cannon, Hq), 45.0, 120.0)
 
 
+func test_defenses_hold_their_ground() -> void:
+	assert_gt(Turret.max_health, Tank.max_health, "Geschützturm hält mehr aus als ein Panzer")
+	assert_gt(Trench.max_health, Soldier.max_health * 5.0, "Graben schützt besser als offenes Feld")
+	assert_lt(BalanceMath.time_to_kill(TurretCannon, Tank), BalanceMath.time_to_kill(Cannon, Turret),
+		"im Duell Turm gegen Panzer gewinnt der Turm")
+	assert_lt(BalanceMath.time_to_kill(TrenchMg, Soldier), 1.0, "MG im Graben mäht Infanterie nieder")
+	assert_gt(BalanceMath.time_to_kill(Rifle, Trench), 30.0, "Gewehre allein knacken keinen Graben")
+	assert_eq(BalanceMath.time_to_kill(TurretCannon, Heli), INF, "Turm trifft keine Luftziele")
+
+
 func test_time_for_shots_includes_reload() -> void:
 	var weapon := WeaponData.new()
 	weapon.fire_rate = 10.0
@@ -114,9 +129,12 @@ func test_vehicles_cost_metal_infantry_does_not() -> void:
 	assert_gt(Jet.metal_cost, Tank.metal_cost, "Jet ist das teuerste Fahrzeug")
 
 
-func test_start_metal_allows_two_vehicles_but_no_flood() -> void:
+func test_start_resources_allow_a_real_opening() -> void:
 	var tanks := floori(float(EconomyRes.start_metal) / Tank.metal_cost)
-	assert_between(tanks, 1, 3, "zu Beginn reicht Metall für ein bis drei Panzer")
+	assert_between(tanks, 2, 3, "zu Beginn reicht Metall für zwei bis drei Panzer")
+	# Startgeld: Fabrik plus ein paar Soldaten, ohne erst warten zu müssen.
+	assert_gte(EconomyRes.start_money, Factory.cost + 4 * Soldier.cost)
+	assert_lt(EconomyRes.start_money, EconomyRes.money_cap)
 
 
 func test_salvage_is_worth_it_but_cannot_snowball() -> void:

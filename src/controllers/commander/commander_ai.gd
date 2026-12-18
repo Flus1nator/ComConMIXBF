@@ -20,6 +20,7 @@ extends Node
 const BarracksData := preload("res://src/data/buildings/barracks.tres")
 const FactoryData := preload("res://src/data/buildings/factory.tres")
 const AirfieldData := preload("res://src/data/buildings/airfield.tres")
+const TurretData := preload("res://src/data/buildings/turret.tres")
 
 ## Von der Partie gesetzt (siehe setup).
 var account: TeamEconomy
@@ -69,10 +70,12 @@ func _physics_process(delta: float) -> void:
 ## Eine Entscheidungsrunde: bauen, produzieren, Nachschubpunkte besetzen.
 func think() -> void:
 	var buildings: Array = _get_buildings.call(team)
-	var units: Array = _get_units.call(team)
+	var all_units: Array = _get_units.call(team)
+	# Verteidigungsbauwerke kämpfen selbst, zählen aber nicht zur beweglichen Armee.
+	var units: Array = all_units.filter(func(u: Unit) -> bool: return not u.is_structure())
 	var producers: Array[ProductionComponent] = []
 	var state := {"money": account.money, "metal": account.metal, "army": units.size(), "barracks": 0,
-		"barracks_complete": 0, "factories": 0, "factories_complete": 0, "airfields": 0, "producers": [],
+		"barracks_complete": 0, "factories": 0, "factories_complete": 0, "airfields": 0, "defenses": all_units.size() - units.size(), "producers": [],
 		"own_roles": count_roles(units), "enemy_roles": count_roles(_enemy_units())}
 	for building: Building in buildings:
 		if building.data == BarracksData:
@@ -91,7 +94,7 @@ func think() -> void:
 			state["producers"].append({"options": production.options, "queue": production.queue.items.size(),
 				"ready": production.is_ready()})
 	for action in CommanderPlan.decide(state, {"barracks": BarracksData, "factory": FactoryData,
-			"airfield": AirfieldData}):
+			"airfield": AirfieldData, "defense": TurretData}):
 		if action["type"] == "build":
 			_build(action["building"])
 		elif action["type"] == "train":
@@ -205,6 +208,9 @@ func _nearest_enemy_building(from: Vector3) -> Building:
 		var building := node as Building
 		if building == null or building.team == team or not building.is_alive():
 			continue
+		# Hindernisse (Panzersperren) sind kein Angriffsziel einer Welle.
+		if building.data != null and building.data.dismantle_time > 0.0:
+			continue
 		var distance := from.distance_squared_to(building.global_position)
 		if distance < best_distance:
 			best_distance = distance
@@ -214,7 +220,7 @@ func _nearest_enemy_building(from: Vector3) -> Building:
 
 ## Kann der Kommandant dieser Einheit Befehle geben? (Lebt, hat KI, wird nicht vom Spieler gesteuert.)
 func _is_free_to_command(unit: Unit) -> bool:
-	if unit == null or not is_instance_valid(unit) or not unit.can_be_possessed():
+	if unit == null or not is_instance_valid(unit) or not unit.can_be_possessed() or unit.is_structure():
 		return false
 	if has_node("/root/ModeManager") and unit == ModeManager.possessed_unit:
 		return false
@@ -230,9 +236,9 @@ func _build(data: BuildingData) -> bool:
 	for site in CommanderPlan.candidate_sites(hq.global_position, forward):
 		var problem: String = _placement_problem.call(data, team, site)
 		if problem.is_empty():
-			var building: Building = _place_building.call(data, team,
+			var placed: Node3D = _place_building.call(data, team,
 				Transform3D(BuildingPlacer.facing_basis(team), site))
-			if building != null:
+			if placed != null:
 				print("[CommanderAI] %s baut %s" % [Teams.name_of(team), data.display_name])
 				return true
 	return false

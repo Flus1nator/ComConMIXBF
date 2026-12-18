@@ -36,9 +36,9 @@ func has_operator() -> bool:
 	return has_crew
 
 
-## Darf `soldier` einsteigen? (Gleiches Team, Panzer leer und intakt.)
+## Darf `soldier` einsteigen? (Gleiches Team, Panzer leer und intakt; Bauwerke können nicht einsteigen.)
 func can_board(soldier: Unit) -> bool:
-	return soldier != null and soldier != self and not (soldier is Tank) and is_alive() \
+	return soldier != null and soldier != self and not (soldier is Tank) and not soldier.is_structure() and is_alive() \
 		and not has_crew and soldier.team == team and soldier.is_alive()
 
 
@@ -91,7 +91,7 @@ func _apply_look(delta: float) -> void:
 ## Wanne und Turm in Teamfarbe.
 func _apply_team_color() -> void:
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Teams.color_of(team).lerp(Color(0.3, 0.32, 0.25), 0.35)
+	material.albedo_color = Teams.color_of(team).lerp(Color(0.2, 0.22, 0.16), 0.2)
 	for path in ["Body", "Head/Turret", "Head/Barrel", "Head/Barrel2"]:
 		var mesh := get_node_or_null(path) as MeshInstance3D
 		if mesh != null:

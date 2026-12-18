@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/buildings/building.gd" id="1_building"]
+[ext_resource type="Resource" path="res://src/data/buildings/tank_trap.tres" id="2_data"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trap"]
+size = Vector3(6, 1.4, 1.6)
+
+[sub_resource type="StandardMaterial3D" id="Mat_steel"]
+albedo_color = Color(0.16, 0.16, 0.17, 1)
+metallic = 0.6
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_beam"]
+material = SubResource("Mat_steel")
+size = Vector3(0.2, 1.9, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_beam_z"]
+material = SubResource("Mat_steel")
+size = Vector3(0.2, 0.2, 1.9)
+
+[node name="TankTrap" type="StaticBody3D"]
+script = ExtResource("1_building")
+data = ExtResource("2_data")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("BoxShape3D_trap")
+
+[node name="Body" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+
+[node name="Hedgehog0A" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(0.7071, 0.7071, 0, -0.7071, 0.7071, 0, 0, 0, 1, -2.0, 0, 0)
+mesh = SubResource("BoxMesh_beam")
+
+[node name="Hedgehog0B" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(0.7071, -0.7071, 0, 0.7071, 0.7071, 0, 0, 0, 1, -2.0, 0, 0)
+mesh = SubResource("BoxMesh_beam")
+
+[node name="Hedgehog0C" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 0.7071, 0.7071, 0, -0.7071, 0.7071, -2.0, 0, 0)
+mesh = SubResource("BoxMesh_beam_z")
+
+[node name="Hedgehog1A" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(0.7071, 0.7071, 0, -0.7071, 0.7071, 0, 0, 0, 1, 0.0, 0, 0)
+mesh = SubResource("BoxMesh_beam")
+
+[node name="Hedgehog1B" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(0.7071, -0.7071, 0, 0.7071, 0.7071, 0, 0, 0, 1, 0.0, 0, 0)
+mesh = SubResource("BoxMesh_beam")
+
+[node name="Hedgehog1C" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 0.7071, 0.7071, 0, -0.7071, 0.7071, 0.0, 0, 0)
+mesh = SubResource("BoxMesh_beam_z")
+
+[node name="Hedgehog2A" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(0.7071, 0.7071, 0, -0.7071, 0.7071, 0, 0, 0, 1, 2.0, 0, 0)
+mesh = SubResource("BoxMesh_beam")
+
+[node name="Hedgehog2B" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(0.7071, -0.7071, 0, 0.7071, 0.7071, 0, 0, 0, 1, 2.0, 0, 0)
+mesh = SubResource("BoxMesh_beam")
+
+[node name="Hedgehog2C" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 0.7071, 0.7071, 0, -0.7071, 0.7071, 2.0, 0, 0)
+mesh = SubResource("BoxMesh_beam_z")

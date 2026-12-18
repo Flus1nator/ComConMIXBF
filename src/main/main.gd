@@ -176,14 +176,26 @@ func register_building(building: Building) -> void:
 
 
 ## Errichtet ein Gebäude (bezahlt, Bau startet, Navmesh wird neu gebacken). null = zu teuer/ungültig.
-func place_building(data: BuildingData, team: Teams.Team, where: Transform3D) -> Building:
+## Verteidigungsbauwerke mit Einheit als Szene (Schützengraben, Geschützturm) entstehen als DefenseStructure.
+func place_building(data: BuildingData, team: Teams.Team, where: Transform3D) -> Node3D:
 	if data == null or data.scene_path.is_empty():
 		return null
 	if BuildRequirements.missing(data, completed_building_types(team)) != null:
 		return null
 	if not economy.get_team(team).try_spend(data.cost):
 		return null
-	var building: Building = (load(data.scene_path) as PackedScene).instantiate()
+	var node := (load(data.scene_path) as PackedScene).instantiate()
+	var structure := node as DefenseStructure
+	if structure != null:
+		structure.team = team
+		structure.transform = where
+		_produced_count[team] = int(_produced_count.get(team, 0)) + 1
+		structure.name = "%s_%s_N%d" % [Teams.name_of(team), data.display_name, _produced_count[team]]
+		_units.add_child(structure)
+		structure.start_construction(data.build_time)
+		print("[Main] %s baut %s bei %s" % [Teams.name_of(team), data.display_name, where.origin])
+		return structure
+	var building := node as Building
 	building.team = team
 	building.transform = where
 	_map.navigation_region.add_child(building, true)
@@ -200,17 +212,15 @@ func placement_problem(data: BuildingData, team: Teams.Team, center: Vector3) ->
 	var lacking := BuildRequirements.problem_text(data, completed_building_types(team))
 	if not lacking.is_empty():
 		return lacking
-	var positions: Array[Vector3] = []
-	for building in get_team_buildings(team):
-		positions.append(building.global_position)
+	var positions := BuildingPlacer.anchor_positions(get_tree(), team, data)
 	return PlacementRules.problem(center, data.size, positions, economy.data.build_radius,
 		placer.is_blocked(data, center), economy.get_team(team).can_afford(data.cost))
 
 
 func _on_placement_confirmed(data: BuildingData, where: Transform3D) -> void:
-	var building := place_building(data, Teams.PLAYER_TEAM, where)
-	if building != null:
-		selection.select_building(building)
+	var placed := place_building(data, Teams.PLAYER_TEAM, where)
+	if placed is Building:
+		selection.select_building(placed as Building)
 
 
 ## Erzeugt eine fertig gebaute Einheit am Ausgang und schickt sie zum Sammelpunkt.

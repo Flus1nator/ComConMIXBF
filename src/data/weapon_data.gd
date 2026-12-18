@@ -41,6 +41,11 @@ extends Resource
 @export_range(0.0, 1000.0) var min_range: float = 0.0
 
 
+## Hat die Waffe Sprengwirkung (Flächenschaden)? Nur solche Waffen beschädigen z. B. Panzersperren.
+func is_explosive() -> bool:
+	return splash_radius > 0.0 and splash_damage > 0.0
+
+
 ## Kann die Waffe Luftfahrzeuge bekämpfen?
 func can_hit_air() -> bool:
 	return air_damage_factor > 0.0

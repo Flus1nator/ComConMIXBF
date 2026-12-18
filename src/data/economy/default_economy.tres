@@ -4,13 +4,13 @@
 
 [resource]
 script = ExtResource("1_data")
-start_money = 500
+start_money = 1500
 base_income = 2.5
 point_income = 3.0
 capture_time = 8.0
 capture_radius = 7.0
 build_radius = 40.0
-start_metal = 300
+start_metal = 450
 money_cap = 3000
 metal_cap = 1200
 metal_reserve = 150

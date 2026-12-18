@@ -8,7 +8,7 @@ extends Resource
 
 @export_group("Geld")
 ## Geld zu Spielbeginn.
-@export var start_money: int = 500
+@export var start_money: int = 1500
 ## Höchstes Guthaben: darüber verfällt Einkommen (zwingt zum Ausgeben, verhindert Horten).
 @export var money_cap: int = 3000
 ## Grundeinkommen pro Sekunde (immer).
@@ -18,7 +18,7 @@ extends Resource
 
 @export_group("Metall")
 ## Metall zu Spielbeginn.
-@export var start_metal: int = 300
+@export var start_metal: int = 450
 ## Höchster Metallvorrat (Bergung darüber verfällt).
 @export var metal_cap: int = 1200
 ## Notreserve: Unter diesem Vorrat kommt langsam Metall nach, aber nie darüber hinaus.

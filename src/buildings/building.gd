@@ -12,6 +12,10 @@ signal construction_finished(building: Building)
 @export var team: Teams.Team = Teams.Team.BLUE
 
 const CONSTRUCTION_START_HEALTH := 0.1
+## Höchstens so viele Soldaten bauen gleichzeitig ab (BuildingData.dismantle_time).
+const MAX_DISMANTLERS := 3
+## Abstand (m) um die Grundfläche, in dem feindliche Soldaten abbauen.
+const DISMANTLE_REACH := 2.0
 
 var health: HealthComponent
 var is_selected: bool = false
@@ -33,6 +37,44 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if construction_left > 0.0:
 		advance_construction(delta)
+	elif data != null and data.dismantle_time > 0.0:
+		dismantle(delta, count_dismantlers())
+
+
+## Abbauschaden in `delta` Sekunden: `workers` Soldaten (höchstens MAX_DISMANTLERS) brauchen zusammen
+## `dismantle_time` / workers Sekunden für das volle Leben.
+static func dismantle_damage(max_health: float, dismantle_time: float, workers: int, delta: float) -> float:
+	if dismantle_time <= 0.0 or workers <= 0 or delta <= 0.0:
+		return 0.0
+	return max_health / dismantle_time * mini(workers, MAX_DISMANTLERS) * delta
+
+
+## Baut `delta` Sekunden mit `workers` Soldaten ab (Schaden ohne Waffe, wirkt auch auf explosive_only).
+func dismantle(delta: float, workers: int) -> void:
+	if data == null or not is_alive():
+		return
+	var amount := dismantle_damage(health.max_health, data.dismantle_time, workers, delta)
+	if amount > 0.0:
+		take_damage(amount)
+
+
+## Lebende feindliche Soldaten (keine Fahrzeuge, keine Bauwerke) direkt an der Grundfläche.
+func count_dismantlers() -> int:
+	if data == null or not is_inside_tree():
+		return 0
+	var half := data.size * 0.5
+	var count := 0
+	for node in get_tree().get_nodes_in_group("units"):
+		var unit := node as Unit
+		if unit == null or not unit.is_alive() or unit.data == null or unit.data.is_vehicle or unit.is_structure():
+			continue
+		if not Teams.are_enemies(team, unit.team):
+			continue
+		var local := to_local(unit.global_position)
+		if absf(local.x) <= half.x + DISMANTLE_REACH and absf(local.z) <= half.z + DISMANTLE_REACH \
+				and absf(local.y) < 4.0:
+			count += 1
+	return count
 
 
 ## Startet den Bau: Gebäude beginnt mit 10 % Leben und wächst in `data.build_time` Sekunden.
@@ -128,7 +170,7 @@ func _build_placeholder() -> void:
 		body.mesh = mesh
 		body.position.y = size.y * 0.5
 		var material := StandardMaterial3D.new()
-		material.albedo_color = Teams.color_of(team).lerp(Color(0.35, 0.35, 0.35), 0.45)
+		material.albedo_color = Teams.color_of(team).lerp(Color(0.22, 0.22, 0.24), 0.3)
 		body.material_override = material
 		add_child(body)
 		# Dachstreifen in Teamfarbe, damit man das Team aus der Kommandoansicht erkennt.

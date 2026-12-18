@@ -129,6 +129,11 @@ func get_altitude() -> float:
 	return 0.0
 
 
+## Stationäre Verteidigung (bewegt sich nie, nimmt keine Marschbefehle an)?
+func is_structure() -> bool:
+	return data != null and data.is_structure
+
+
 func is_alive() -> bool:
 	return not health.is_dead()
 

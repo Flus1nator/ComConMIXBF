@@ -3,7 +3,8 @@ extends Node
 ## Nutzt nur dieselben Wege wie ein Spieler: Auswahl, Befehle, Bauleiste, ModeManager und
 ## Input-Aktionen. Gehört nicht zum Spiel (tools/ wird nicht exportiert).
 ##
-## Ablauf (Phase 3): Basis im Nebel → Fabrik platzieren → Soldaten und Scharfschütze bestellen →
+## Ablauf (Phase 3): Basis im Nebel → Fabrik platzieren → Soldaten und Scharfschütze bestellen,
+## Schützengraben und Geschützturm vor der Basis →
 ## Nachschubpunkt einnehmen → Panzer übernehmen, aus- und wieder einsteigen → Flugfeld bauen →
 ## Artillerie beschießt das rote HQ → Scharfschütze mit Zielfernrohr → Hubschrauber fliegen →
 ## Kommandoansicht, Angriff aller Einheiten auf das rote HQ → Sieg.
@@ -17,6 +18,10 @@ const TankData := preload("res://src/data/units/tank.tres")
 const ArtilleryData := preload("res://src/data/units/artillery.tres")
 const HeliData := preload("res://src/data/units/helicopter.tres")
 const JetData := preload("res://src/data/units/jet.tres")
+const TrenchData := preload("res://src/data/buildings/trench.tres")
+const TurretData := preload("res://src/data/buildings/turret.tres")
+## Plätze für Schützengraben und Geschützturm vor der Basis (der erste freie wird genommen).
+const DEFENSE_SITES := [Vector3(-14, 0, 66), Vector3(14, 0, 66), Vector3(-24, 0, 70), Vector3(24, 0, 70)]
 const FACTORY_SITE := Vector3(34, 0, 84)
 ## Bevorzugte Flugfeld-Plätze: seitlich der Basis, damit der Ausgang frei bleibt.
 const AIRFIELD_SITES := [Vector3(-44, 0, 84), Vector3(58, 0, 84), Vector3(-44, 0, 60)]
@@ -115,7 +120,9 @@ func _physics_process(delta: float) -> void:
 				main.selection.select_building(barracks)
 				for _i in 3:
 					_order_next(barracks, BARRACKS_CYCLE)
-			_set_phase("Kaserne: zwei Soldaten und ein Scharfschütze bestellt"))
+			_place_defense(TrenchData)
+			_place_defense(TurretData)
+			_set_phase("Kaserne bestellt Truppen, vor der Basis entstehen Schützengraben und Geschützturm"))
 		_camera().focus_on(Vector3(-15, 0, 86))
 	elif _time < 16.0:
 		_once("capture", func() -> void:
@@ -249,6 +256,16 @@ func _order_next(building: Building, cycle: Array) -> void:
 	var count := int(_ordered.get(building.name, 0))
 	if building.get_production().order_unit(cycle[count % cycle.size()]):
 		_ordered[building.name] = count + 1
+
+
+## Setzt ein Verteidigungsbauwerk auf den ersten freien Platz aus DEFENSE_SITES.
+func _place_defense(data: BuildingData) -> void:
+	for site: Vector3 in DEFENSE_SITES:
+		if main.placement_problem(data, Teams.Team.BLUE, site).is_empty():
+			var where := Transform3D(BuildingPlacer.facing_basis(Teams.Team.BLUE), site)
+			if main.place_building(data, Teams.Team.BLUE, where) != null:
+				print("[Demo] %5.1fs %s bei %s" % [_time, data.display_name, site])
+				return
 
 
 ## Setzt das Flugfeld auf den ersten freien Bauplatz vor dem HQ, sobald die Fabrik steht.

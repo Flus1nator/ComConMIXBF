@@ -49,7 +49,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Schickt die Einheiten in Formation zum Ziel. Gibt die Zielpunkte zurück.
 func order_move(units: Array, target: Vector3, queue: bool = false) -> Array[Vector3]:
 	var movable: Array = units.filter(func(u): return u is Unit and is_instance_valid(u) \
-		and (u as Unit).ai_controller is AIController)
+		and (u as Unit).ai_controller is AIController and not (u as Unit).is_structure())
 	if movable.is_empty():
 		return []
 	var positions: Array = movable.map(func(u): return (u as Unit).global_position)
@@ -67,7 +67,7 @@ func order_attack_building(units: Array, building: Building, queue: bool = false
 		if not (u is Unit) or not is_instance_valid(u):
 			continue
 		var ai := (u as Unit).ai_controller as AIController
-		if ai == null or not (u as Unit).is_enemy_of_team(building.team):
+		if ai == null or (u as Unit).is_structure() or not (u as Unit).is_enemy_of_team(building.team):
 			continue
 		ai.attack_building(building, queue)
 		count += 1

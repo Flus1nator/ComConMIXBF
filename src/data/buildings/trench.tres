@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/data/building_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://src/data/buildings/barracks.tres" id="2_barracks"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Schützengraben"
+max_health = 900.0
+cost = 150
+build_time = 12.0
+size = Vector3(4.4, 1.6, 2.6)
+is_defense = true
+scene_path = "res://src/units/defense/trench.tscn"
+requires = Array[ExtResource("1_data")]([ExtResource("2_barracks")])

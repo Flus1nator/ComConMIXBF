@@ -7,8 +7,8 @@ enum Team { BLUE, RED }
 const PLAYER_TEAM := Team.BLUE
 
 const COLORS := {
-	Team.BLUE: Color(0.2, 0.4, 0.95),
-	Team.RED: Color(0.9, 0.2, 0.15),
+	Team.BLUE: Color(0.08, 0.32, 1.0),
+	Team.RED: Color(1.0, 0.12, 0.06),
 }
 
 
