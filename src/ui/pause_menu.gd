@@ -74,8 +74,7 @@ func show_result(text: String) -> void:
 
 ## Lädt die Partie neu.
 func restart() -> void:
-	get_tree().paused = false
-	get_tree().reload_current_scene()
+	MatchSetup.start(get_tree())
 
 
 ## Zurück ins Hauptmenü.

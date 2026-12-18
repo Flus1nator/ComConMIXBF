@@ -1,0 +1,166 @@
+class_name GameMap
+extends Node3D
+## Basis aller Karten (AP 4.15). Eine Karte ist eine eigene Szene mit `MapInfo` (Name, Größe, Tageszeit).
+##
+## Alle begehbaren und blockierenden Objekte liegen als StaticBody3D unter dem
+## NavigationRegion3D "Navigation". Das Navmesh wird beim Start aus diesen
+## Kollisionsformen gebacken, damit Kartenänderungen nie ein veraltetes Navmesh
+## hinterlassen. Startzonen und Spawnpunkte liegen außerhalb der Navigation.
+
+## Das Navmesh ist gebacken und die Navigationskarte nutzbar.
+signal navigation_ready
+
+## Abstand der Fahrzeug-Wegfindung zu Hindernissen (m), etwa halbe Panzerbreite plus Luft.
+const VEHICLE_AGENT_RADIUS := 2.0
+
+## Beschreibung der Karte (Name, Grenzen, Licht). Ohne Info gelten 200 × 200 m.
+@export var info: MapInfo
+
+@onready var navigation_region: NavigationRegion3D = $Navigation
+
+## Eigene Navigationskarte für Fahrzeuge: gleiche Geometrie, größerer Abstand zu Hindernissen,
+## damit Panzer nicht an Ecken hängen bleiben, die für Soldaten passierbar sind.
+var vehicle_navigation_map: RID
+var vehicle_navigation_mesh: NavigationMesh
+var _vehicle_region: RID
+
+
+func _ready() -> void:
+	_build_layout()
+	_create_vehicle_navigation()
+	navigation_region.bake_finished.connect(_on_bake_finished, CONNECT_ONE_SHOT)
+	# Synchron backen: die Karte ist klein, und Einheiten brauchen das Navmesh sofort.
+	rebake_navigation()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		if _vehicle_region.is_valid():
+			NavigationServer3D.free_rid(_vehicle_region)
+		if vehicle_navigation_map.is_valid():
+			NavigationServer3D.free_rid(vehicle_navigation_map)
+
+
+## Baut den Karteninhalt per Code auf, bevor das Navmesh gebacken wird (für prozedurale Karten).
+func _build_layout() -> void:
+	pass
+
+
+## Spielbare Fläche (x/z) für Kamera, Nebel und Minikarte.
+func get_bounds() -> Rect2:
+	return info.bounds if info != null else Rect2(-100, -100, 200, 200)
+
+
+## Bodenhöhe an (x, z) für Darstellungen wie den Nebel des Krieges. Standard: flacher Boden.
+func ground_height(_x: float, _z: float) -> float:
+	return 0.0
+
+
+## Backt beide Navmeshes (Soldaten und Fahrzeuge) neu, z. B. nach dem Platzieren eines Gebäudes.
+func rebake_navigation() -> void:
+	navigation_region.bake_navigation_mesh(false)
+	_bake_vehicle_navigation()
+
+
+## Erzeugt das Fahrzeug-Navmesh als Kopie der Soldaten-Einstellungen mit größerem Radius.
+static func make_vehicle_mesh(base: NavigationMesh) -> NavigationMesh:
+	var mesh := base.duplicate() as NavigationMesh
+	mesh.clear_polygons()
+	mesh.agent_radius = VEHICLE_AGENT_RADIUS
+	mesh.agent_height = 2.5
+	return mesh
+
+
+func _create_vehicle_navigation() -> void:
+	vehicle_navigation_mesh = make_vehicle_mesh(navigation_region.navigation_mesh)
+	vehicle_navigation_map = NavigationServer3D.map_create()
+	NavigationServer3D.map_set_cell_size(vehicle_navigation_map, vehicle_navigation_mesh.cell_size)
+	NavigationServer3D.map_set_cell_height(vehicle_navigation_map, vehicle_navigation_mesh.cell_height)
+	NavigationServer3D.map_set_active(vehicle_navigation_map, true)
+	_vehicle_region = NavigationServer3D.region_create()
+	NavigationServer3D.region_set_map(_vehicle_region, vehicle_navigation_map)
+	NavigationServer3D.region_set_transform(_vehicle_region, navigation_region.global_transform)
+
+
+func _bake_vehicle_navigation() -> void:
+	var source := NavigationMeshSourceGeometryData3D.new()
+	NavigationServer3D.parse_source_geometry_data(vehicle_navigation_mesh, source, navigation_region)
+	add_vehicle_obstructions(source)
+	NavigationServer3D.bake_from_source_geometry_data(vehicle_navigation_mesh, source)
+	NavigationServer3D.region_set_navigation_mesh(_vehicle_region, vehicle_navigation_mesh)
+	print("[Map] Fahrzeug-Navmesh gebacken: %d Polygone" % vehicle_navigation_mesh.get_polygon_count())
+
+
+## Spart Wasser und andere Fahrzeugsperren dieser Karte im Fahrzeug-Navmesh aus (AP 4.6),
+## mit dem Fahrzeugradius als Abstand zum Ufer (carve = false).
+func add_vehicle_obstructions(source: NavigationMeshSourceGeometryData3D) -> void:
+	for node in get_tree().get_nodes_in_group(WaterBody.NAV_BLOCKER_GROUP):
+		if node is WaterBody and is_ancestor_of(node):
+			source.add_projected_obstruction((node as WaterBody).get_obstruction_outline(), -1.0, 6.0, false)
+
+
+## Spawnpunkte (globale Positionen) eines Teams.
+func get_spawn_points(team: Teams.Team) -> Array[Vector3]:
+	var zone := $BlueStartZone if team == Teams.Team.BLUE else $RedStartZone
+	var points: Array[Vector3] = []
+	for marker in zone.get_node("SpawnPoints").get_children():
+		points.append((marker as Node3D).global_position)
+	return points
+
+
+## Startpunkt für Fahrzeuge eines Teams (vor den Soldaten).
+func get_vehicle_spawn(team: Teams.Team) -> Vector3:
+	var zone: Node3D = $BlueStartZone if team == Teams.Team.BLUE else $RedStartZone
+	return (zone.get_node("VehicleSpawn") as Node3D).global_position
+
+
+## Plätze der Start-Geschütztürme eines Teams (vordere Ecken der Basis).
+func get_start_defense_positions(team: Teams.Team) -> Array[Vector3]:
+	var zone: Node3D = $BlueStartZone if team == Teams.Team.BLUE else $RedStartZone
+	var result: Array[Vector3] = []
+	var holder := zone.get_node_or_null("StartDefenses")
+	if holder == null:
+		return result
+	for marker in holder.get_children():
+		result.append((marker as Node3D).global_position)
+	return result
+
+
+## Mittelpunkt der Startzone eines Teams.
+func get_start_zone_center(team: Teams.Team) -> Vector3:
+	var zone: Node3D = $BlueStartZone if team == Teams.Team.BLUE else $RedStartZone
+	return zone.global_position
+
+
+## Hauptquartier eines Teams (null, wenn zerstört).
+func get_headquarters(team: Teams.Team) -> Building:
+	var node := get_node_or_null("Navigation/BlueHQ" if team == Teams.Team.BLUE else "Navigation/RedHQ")
+	var building := node as Building
+	if building == null or building.is_queued_for_deletion() or not building.is_alive():
+		return null
+	return building
+
+
+## Alle Nachschubpunkte der Karte.
+func get_supply_points() -> Array[SupplyPoint]:
+	var points: Array[SupplyPoint] = []
+	for child in $SupplyPoints.get_children():
+		if child is SupplyPoint:
+			points.append(child)
+	return points
+
+
+func is_navigation_ready() -> bool:
+	return navigation_region.navigation_mesh.get_polygon_count() > 0
+
+
+## Navigationskarte für eine Einheit: Fahrzeuge bekommen die eigene Fahrzeugkarte.
+func get_navigation_map_for(unit: Unit) -> RID:
+	if unit != null and unit.data != null and unit.data.is_vehicle:
+		return vehicle_navigation_map
+	return navigation_region.get_navigation_map()
+
+
+func _on_bake_finished() -> void:
+	print("[Map] Navmesh gebacken: %d Polygone" % navigation_region.navigation_mesh.get_polygon_count())
+	navigation_ready.emit()

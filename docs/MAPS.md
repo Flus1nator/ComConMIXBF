@@ -20,7 +20,7 @@ Artillerie bis 100 m), deshalb sind größere Karten vor allem länger, nicht nu
   Mittelübergang.
 - Die Basen liegen auf leicht erhöhten Hofanlagen am Kartenrand.
 
-**Nachschubpunkte (5):** je eine Brücke (3), das Dorf, eine Mühle an der Furt.
+**Nachschubpunkte (5):** je eine Brücke (3), die Kirche im Dorf, die Mühle (je an einer der zwei Furten).
 
 **Spielgefühl:** Die Brücken sind natürliche Engstellen. Das ist ideal, um Panzersperren, Gräben und Türme
 sinnvoll zu nutzen. Infanterie umgeht Sperren über die Furt, Artillerie beschießt Brückenköpfe. Die Karte ist
@@ -41,7 +41,8 @@ sinnvoll zu nutzen. Infanterie umgeht Sperren über die Furt, Artillerie beschie
 - Eine breite Uferstraße am Hafen ist der einzige gerade Weg für Panzer. In der Altstadt kommen Fahrzeuge
   nur langsam voran.
 
-**Nachschubpunkte (5):** Rathausplatz, Bahnhofsvorplatz, Containerterminal, Leuchtturm auf der Mole, Markthalle.
+**Nachschubpunkte (5):** Rathausplatz, Markthalle, Leuchtturm auf der Mole, Containerterminal Nord und Süd
+(umgesetzt mit zwei Containerterminals statt Bahnhofsvorplatz, damit die Karte symmetrisch bleibt).
 
 **Spielgefühl:** Kurze Sichtlinien begünstigen Soldaten und Scharfschützen auf Dächern. Panzer sind in den Gassen
 verwundbar und stark auf der Uferstraße. Hubschrauber sind wichtig, weil sie über die Häuser sehen. Die Gebäude
@@ -63,9 +64,10 @@ Morgensonne
   steht.
 - Seitlich liegen **zwei Hochplateaus**. Fahrzeuge erreichen sie nur über steile Rampen, Infanterie auch über
   Pfade.
-- Ein **Tunnel** unter dem Sattel ist eine riskante Abkürzung: kurz, aber ohne Ausweichmöglichkeit.
+- Zwei **Schluchten** schneiden den Sattel seitlich: tiefer gelegene Abkürzungen ohne Ausweichmöglichkeit
+  (umgesetzt statt des ursprünglich geplanten Tunnels).
 
-**Nachschubpunkte (5):** Grenzfort (Mitte, hoch umkämpft), beide Plateaus, Tunneleingänge (2).
+**Nachschubpunkte (5):** Grenzfort (Mitte, hoch umkämpft), beide Plateaus, beide Schluchten.
 
 **Spielgefühl:** Lange Sichtlinien und Höhenunterschiede machen Artillerie, Scharfschützen und Kampfjets stark.
 Wer das Fort hält, sieht weit in beide Täler. Die langen Wege belohnen Planung und Nachschub, Panzer brauchen

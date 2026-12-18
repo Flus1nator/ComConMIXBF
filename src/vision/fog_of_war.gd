@@ -16,9 +16,9 @@ extends Node3D
 
 const UNEXPLORED_ALPHA := 0.88
 const EXPLORED_ALPHA := 0.5
-## Plateau des Hügels (Mitte, halbe Kantenlänge, Höhe), damit der Nebel auch oben liegt.
-const PLATEAU_HALF := 15.0
-const PLATEAU_HEIGHT := 4.0
+## Abstand der Nebelfläche über dem Boden und Rasterweite des Nebelnetzes (m).
+const HOVER := 0.3
+const MESH_STEP := 4.0
 
 var grid := VisionGrid.new()
 var team: Teams.Team = Teams.PLAYER_TEAM
@@ -31,24 +31,63 @@ var _planes: Array[MeshInstance3D] = []
 
 
 func _ready() -> void:
-	_image = Image.create(grid.cells_per_side, grid.cells_per_side, false, Image.FORMAT_RGBA8)
-	_texture = ImageTexture.create_from_image(_image)
 	_material = StandardMaterial3D.new()
 	_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_material.albedo_texture = _texture
 	_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
 	_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var extent := grid.half_extent
-	_add_plane(Vector2(2.0 * extent, 2.0 * extent), Vector3(0, 0.25, 0), Vector2.ONE, Vector2.ZERO)
-	# Eigene Fläche auf dem Plateau, die denselben Ausschnitt der Textur zeigt.
-	var uv_scale := Vector2.ONE * (2.0 * PLATEAU_HALF) / (2.0 * extent)
-	var uv_offset := Vector2.ONE * (extent - PLATEAU_HALF) / (2.0 * extent)
-	_add_plane(Vector2(2.0 * PLATEAU_HALF, 2.0 * PLATEAU_HALF), Vector3(0, PLATEAU_HEIGHT + 0.25, 0), uv_scale,
-		uv_offset)
+	configure(grid.half_extent, func(_x: float, _z: float) -> float: return 0.0)
 	if has_node("/root/ModeManager"):
 		ModeManager.mode_changed.connect(func(_new: int, _old: int) -> void: refresh())
 	refresh()
+
+
+## Stellt Größe (halbe Kantenlänge) und Bodenhöhe der Karte ein (AP 4.15). Die Nebelfläche folgt dem Gelände.
+func configure(half_extent: float, height_at: Callable) -> void:
+	if not is_equal_approx(half_extent, grid.half_extent) or _image == null:
+		grid = VisionGrid.new(half_extent, grid.cell_size)
+		_image = Image.create(grid.cells_per_side, grid.cells_per_side, false, Image.FORMAT_RGBA8)
+		_texture = ImageTexture.create_from_image(_image)
+		_material.albedo_texture = _texture
+	for plane in _planes:
+		plane.queue_free()
+	_planes.clear()
+	var plane := MeshInstance3D.new()
+	plane.name = "FogMesh"
+	plane.mesh = build_mesh(half_extent, MESH_STEP, height_at)
+	plane.material_override = _material
+	plane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(plane)
+	_planes.append(plane)
+	if is_inside_tree():
+		refresh()
+
+
+## Gitternetz über die Karte, das `height_at(x, z)` + HOVER folgt; UV 0–1 über die ganze Fläche.
+static func build_mesh(half_extent: float, step: float, height_at: Callable) -> ArrayMesh:
+	var cells := maxi(1, ceili(2.0 * half_extent / step))
+	var size := 2.0 * half_extent / cells
+	var vertices := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	for iz in cells + 1:
+		for ix in cells + 1:
+			var x := -half_extent + ix * size
+			var z := -half_extent + iz * size
+			vertices.append(Vector3(x, float(height_at.call(x, z)) + HOVER, z))
+			uvs.append(Vector2(float(ix) / cells, float(iz) / cells))
+	var indices := PackedInt32Array()
+	for iz in cells:
+		for ix in cells:
+			var a := iz * (cells + 1) + ix
+			indices.append_array([a, a + 1, a + cells + 1, a + 1, a + cells + 2, a + cells + 1])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
 
 
 func _process(delta: float) -> void:
@@ -118,18 +157,3 @@ func _update_texture() -> void:
 			var alpha := 0.0 if state == 2 else (EXPLORED_ALPHA if state == 1 else UNEXPLORED_ALPHA)
 			_image.set_pixel(x, y, Color(0.02, 0.03, 0.05, alpha))
 	_texture.update(_image)
-
-
-func _add_plane(size: Vector2, at: Vector3, uv_scale: Vector2, uv_offset: Vector2) -> void:
-	var mesh := PlaneMesh.new()
-	mesh.size = size
-	var material := _material.duplicate() as StandardMaterial3D
-	material.uv1_scale = Vector3(uv_scale.x, uv_scale.y, 1.0)
-	material.uv1_offset = Vector3(uv_offset.x, uv_offset.y, 0.0)
-	mesh.material = material
-	var plane := MeshInstance3D.new()
-	plane.mesh = mesh
-	plane.position = at
-	plane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(plane)
-	_planes.append(plane)

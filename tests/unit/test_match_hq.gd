@@ -18,14 +18,14 @@ func after_all() -> void:
 
 
 func test_each_team_has_hq() -> void:
-	var map: TestMap = _main.get_node("TestMap")
+	var map: GameMap = _main.get_node("Map")
 	assert_not_null(map.get_headquarters(Teams.Team.BLUE))
 	assert_not_null(map.get_headquarters(Teams.Team.RED))
 	assert_true(_main.team_state(Teams.Team.BLUE)["hq"])
 
 
 func test_map_has_three_neutral_supply_points() -> void:
-	var map: TestMap = _main.get_node("TestMap")
+	var map: GameMap = _main.get_node("Map")
 	var points := map.get_supply_points()
 	assert_eq(points.size(), 3)
 	for point in points:
@@ -49,7 +49,7 @@ func test_supply_hud_shows_resources() -> void:
 # Muss der letzte Test sein: zerstört das rote HQ.
 func test_zz_destroying_red_hq_wins() -> void:
 	watch_signals(GameEvents)
-	var map: TestMap = _main.get_node("TestMap")
+	var map: GameMap = _main.get_node("Map")
 	var hq := map.get_headquarters(Teams.Team.RED)
 	hq.take_damage(100000.0)
 	await wait_frames(3)

@@ -10,6 +10,8 @@ extends Area3D
 ## Physikebene (1-basiert) für Sperren, die nur Bodenfahrzeuge betreffen.
 const VEHICLE_BLOCKER_LAYER := 5
 const NAV_BLOCKER_GROUP := &"vehicle_nav_blockers"
+## Alle Wasserflächen (z. B. für die Minikarte).
+const WATER_GROUP := &"water_bodies"
 const WaterShader := preload("res://src/world/water/water.gdshader")
 
 ## Ausdehnung in x/z (m).
@@ -19,6 +21,13 @@ const WaterShader := preload("res://src/world/water/water.gdshader")
 ## Tempofaktor für watende Soldaten.
 @export_range(0.1, 1.0) var wade_factor: float = 0.5
 @export var blocks_vehicles: bool = true
+## Tiefes Wasser: eine Sperre auf Ebene 1 hält auch Soldaten ab. Liegt das Wasser unter dem Navigationsknoten der
+## Karte, spart das Navmesh die Fläche dann für alle aus (Fluss außerhalb von Brücken und Furten).
+@export var blocks_infantry: bool = false
+## Oberkante der Soldatensperre über der Wasseroberfläche (m).
+@export var infantry_blocker_height: float = 2.4
+## Tiefe des Wassers unter der Oberfläche (für die Sperre).
+@export var depth: float = 3.0
 
 var _units_inside: Array[Unit] = []
 
@@ -29,6 +38,7 @@ func _ready() -> void:
 	_build()
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
+	add_to_group(WATER_GROUP)
 	if blocks_vehicles:
 		add_to_group(NAV_BLOCKER_GROUP)
 
@@ -100,6 +110,17 @@ func _build() -> void:
 		blocker_shape.position.y = 2.0
 		blocker.add_child(blocker_shape)
 		add_child(blocker)
+
+	if blocks_infantry:
+		var wall := StaticBody3D.new()
+		wall.name = "InfantryBlocker"
+		var wall_shape := CollisionShape3D.new()
+		var wall_box := BoxShape3D.new()
+		wall_box.size = Vector3(size.x, depth + infantry_blocker_height, size.y)
+		wall_shape.shape = wall_box
+		wall_shape.position.y = surface_height + (infantry_blocker_height - depth) * 0.5
+		wall.add_child(wall_shape)
+		add_child(wall)
 
 
 func _on_body_entered(body: Node3D) -> void:

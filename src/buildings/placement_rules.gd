@@ -6,6 +6,9 @@ extends RefCounted
 const GRID_SIZE := 2.0
 ## Halbe Kartenbreite abzüglich Randmauer.
 const MAP_HALF_EXTENT := 98.0
+
+## Bebaubare Fläche der aktuellen Karte (setzt die Partie aus `GameMap.get_bounds()`, AP 4.15).
+static var map_bounds: Rect2 = Rect2(-MAP_HALF_EXTENT, -MAP_HALF_EXTENT, 2.0 * MAP_HALF_EXTENT, 2.0 * MAP_HALF_EXTENT)
 ## Höchste erlaubte Bodenhöhe (nur ebenes Gelände, nicht auf dem Hügel).
 const MAX_GROUND_HEIGHT := 0.5
 
@@ -13,6 +16,12 @@ const MAX_GROUND_HEIGHT := 0.5
 ## Rastet einen Punkt auf das Bauraster ein (Höhe bleibt).
 static func snap(point: Vector3, grid: float = GRID_SIZE) -> Vector3:
 	return Vector3(snappedf(point.x, grid), point.y, snappedf(point.z, grid))
+
+
+## Liegt die Grundfläche vollständig in `rect` (x/z)?
+static func in_rect(center: Vector3, size: Vector3, rect: Rect2) -> bool:
+	return center.x - size.x * 0.5 >= rect.position.x and center.x + size.x * 0.5 <= rect.end.x \
+		and center.z - size.z * 0.5 >= rect.position.y and center.z + size.z * 0.5 <= rect.end.y
 
 
 ## Liegt die Grundfläche vollständig innerhalb der Karte?
@@ -46,7 +55,7 @@ static func problem(center: Vector3, size: Vector3, own_building_positions: Arra
 		return "Nicht genug Geld"
 	if center.y > MAX_GROUND_HEIGHT:
 		return "Nur auf ebenem Boden"
-	if not in_bounds(center, size):
+	if not in_rect(center, size, map_bounds):
 		return "Außerhalb der Karte"
 	if not near_own_base(center, own_building_positions, radius):
 		return "Zu weit von der eigenen Basis"

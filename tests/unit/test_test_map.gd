@@ -88,8 +88,8 @@ func test_ramps_are_solid_underneath() -> void:
 
 func test_vehicle_navmesh_is_baked_with_larger_radius() -> void:
 	assert_gt(_map.vehicle_navigation_mesh.get_polygon_count(), 0, "Fahrzeug-Navmesh hat keine Polygone")
-	assert_eq(_map.vehicle_navigation_mesh.agent_radius, TestMap.VEHICLE_AGENT_RADIUS)
-	assert_gt(TestMap.VEHICLE_AGENT_RADIUS, _map.navigation_region.navigation_mesh.agent_radius)
+	assert_eq(_map.vehicle_navigation_mesh.agent_radius, GameMap.VEHICLE_AGENT_RADIUS)
+	assert_gt(GameMap.VEHICLE_AGENT_RADIUS, _map.navigation_region.navigation_mesh.agent_radius)
 
 
 func test_vehicle_path_between_vehicle_spawns_exists() -> void:

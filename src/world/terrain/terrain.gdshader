@@ -10,6 +10,8 @@ uniform vec3 grass_light_color : source_color = vec3(0.30, 0.38, 0.12);
 uniform vec3 dry_color : source_color = vec3(0.45, 0.40, 0.22);
 uniform vec3 dirt_color : source_color = vec3(0.30, 0.23, 0.15);
 uniform vec3 rock_color : source_color = vec3(0.38, 0.36, 0.33);
+uniform vec3 snow_color : source_color = vec3(0.86, 0.88, 0.92);
+uniform float snow_height = 9999.0;
 uniform float rock_slope_start = 0.22;
 uniform float rock_slope_end = 0.40;
 uniform float macro_scale = 0.012;
@@ -84,6 +86,9 @@ void fragment() {
 	color = mix(color, dry_color, smoothstep(14.0, 30.0, world_pos.y) * 0.5);
 	color = mix(color, rock, smoothstep(rock_slope_start, rock_slope_end, slope + (detail - 0.5) * 0.12));
 	color *= 0.88 + 0.24 * detail;
+	// Schnee auf hohen, nicht zu steilen Flächen.
+	float snow = smoothstep(snow_height, snow_height + 8.0, world_pos.y + (macro - 0.5) * 10.0) * (1.0 - smoothstep(0.35, 0.6, slope));
+	color = mix(color, snow_color * (0.92 + 0.08 * detail), snow);
 
 	ALBEDO = color;
 	ROUGHNESS = 0.92;

@@ -24,7 +24,7 @@ script = ExtResource("1_main")
 [node name="WorldLighting" type="Node3D" parent="."]
 script = ExtResource("17_lighting")
 
-[node name="TestMap" parent="." instance=ExtResource("2_map")]
+[node name="Map" parent="." instance=ExtResource("2_map")]
 
 [node name="CommandCamera" parent="." instance=ExtResource("3_cam")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 72)

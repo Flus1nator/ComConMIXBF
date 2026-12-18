@@ -126,7 +126,7 @@ func take_damage(amount: float, source: Node = null) -> float:
 	return health.take_damage(amount, source)
 
 
-## Setzt die Navigationskarte der Wegfindung (Fahrzeuge nutzen eine eigene, siehe TestMap).
+## Setzt die Navigationskarte der Wegfindung (Fahrzeuge nutzen eine eigene, siehe GameMap).
 func set_navigation_map(map: RID) -> void:
 	var agent := get_node_or_null("NavigationAgent3D") as NavigationAgent3D
 	if agent != null and map.is_valid():

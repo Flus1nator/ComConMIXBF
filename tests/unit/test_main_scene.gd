@@ -40,7 +40,7 @@ func test_each_base_starts_with_two_turrets_at_front_corners() -> void:
 
 
 func test_tanks_use_vehicle_navigation_map() -> void:
-	var map: TestMap = _main.get_node("TestMap")
+	var map: GameMap = _main.get_node("Map")
 	for unit: Unit in _main.get_team_units(Teams.Team.BLUE):
 		if unit.is_structure():
 			continue  # Türme bewegen sich nicht und haben keinen NavigationAgent3D.

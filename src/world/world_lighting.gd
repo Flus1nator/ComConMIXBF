@@ -35,6 +35,19 @@ func _ready() -> void:
 		apply_quality(GraphicsSettings.new())
 
 
+## Übernimmt Tageszeit und Dunst einer Karte (AP 4.15).
+func apply_map(info: MapInfo) -> void:
+	if info == null:
+		return
+	time_of_day = info.time_of_day
+	fog_density = info.fog_density
+	fog_color = info.fog_color
+	if environment != null:
+		environment.fog_density = fog_density
+		environment.fog_light_color = fog_color
+	apply_time_of_day()
+
+
 ## Sonnenhöhe (Grad) zu einer Tageszeit: Aufgang 6 Uhr, höchster Stand 12 Uhr, Untergang 18 Uhr.
 static func sun_elevation(hour: float, max_elevation: float) -> float:
 	var day_part := (fposmod(hour, 24.0) - 6.0) / 12.0

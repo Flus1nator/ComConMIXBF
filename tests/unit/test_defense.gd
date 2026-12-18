@@ -89,7 +89,7 @@ func test_tank_trap_is_a_building() -> void:
 
 
 func test_defenses_may_be_built_at_held_supply_points() -> void:
-	var points: Array = _main.get_node("TestMap").get_supply_points()
+	var points: Array = _main.get_node("Map").get_supply_points()
 	var point: SupplyPoint = points[0]
 	point.owner_team = Teams.Team.BLUE
 	var anchors := BuildingPlacer.anchor_positions(get_tree(), Teams.Team.BLUE, TurretData)

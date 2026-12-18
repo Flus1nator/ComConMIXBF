@@ -8,6 +8,7 @@
 [ext_resource type="Material" path="res://src/world/terrain/terrain_material.tres" id="6_terrain_mat"]
 [ext_resource type="Script" path="res://src/world/water/water_body.gd" id="7_water"]
 [ext_resource type="Script" path="res://src/world/vegetation/vegetation_scatter.gd" id="8_vegetation"]
+[ext_resource type="Resource" path="res://src/data/maps/test_map.tres" id="9_info"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_rock"]
 albedo_color = Color(0.45, 0.37, 0.28, 1)
@@ -141,6 +142,7 @@ agent_max_slope = 40.0
 
 [node name="TestMap" type="Node3D"]
 script = ExtResource("1_map")
+info = ExtResource("9_info")
 
 [node name="Navigation" type="NavigationRegion3D" parent="."]
 navigation_mesh = SubResource("NavigationMesh_map")

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MapInfo" format=3]
+
+[ext_resource type="Script" path="res://src/maps/map_info.gd" id="1_info"]
+
+[resource]
+script = ExtResource("1_info")
+id = &"harbor_town"
+display_name = "Hafenstadt"
+description = "Häuserkampf in der Altstadt. Die Uferstraße am Hafen ist der einzige schnelle Weg für Panzer, Container und Mole bieten Deckung."
+scene_path = "res://src/maps/harbor_town/harbor_town.tscn"
+bounds = Rect2(-150, -180, 300, 360)
+time_of_day = 16.8
+fog_density = 0.004
+fog_color = Color(0.86, 0.78, 0.66, 1)
