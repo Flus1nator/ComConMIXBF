@@ -16,6 +16,14 @@ extends Resource
 ## Drehgeschwindigkeit des Körpers in Grad/s, wenn die KI steuert.
 @export_range(1.0, 1080.0) var turn_speed: float = 540.0
 
+@export_group("Produktion")
+## Kosten in Nachschub.
+@export var cost: int = 100
+## Bauzeit in Sekunden.
+@export_range(0.1, 300.0) var build_time: float = 6.0
+## Szene der Einheit (als Pfad, damit Szene und Daten sich nicht gegenseitig laden).
+@export_file("*.tscn") var scene_path: String = ""
+
 @export_group("KI")
 ## Sichtweite der KI in Metern (Ziele werden nur bis hier erkannt).
 @export_range(1.0, 1000.0) var sight_range: float = 60.0

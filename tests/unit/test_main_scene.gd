@@ -105,9 +105,50 @@ func test_debug_overlay_toggles() -> void:
 	assert_false(overlay.visible)
 
 
+func test_barracks_are_registered() -> void:
+	var blue_buildings: Array = _main.get_team_buildings(Teams.Team.BLUE)
+	var barracks: Array = blue_buildings.filter(func(b: Building) -> bool: return b.get_production() != null)
+	assert_eq(barracks.size(), 1, "Blau braucht eine Kaserne")
+	var production: ProductionComponent = (barracks[0] as Building).get_production()
+	assert_eq(production.account, _main.economy.get_team(Teams.Team.BLUE))
+
+
+func test_spawned_unit_walks_to_rally_point() -> void:
+	var barracks: Building = _main.get_team_buildings(Teams.Team.BLUE).filter(
+		func(b: Building) -> bool: return b.get_production() != null)[0]
+	var production := barracks.get_production()
+	var before: int = _main.get_team_units(Teams.Team.BLUE).size()
+	var unit: Unit = _main.spawn_unit(production.options[0], Teams.Team.BLUE,
+		production.get_spawn_transform(), production.get_rally_point())
+	assert_not_null(unit)
+	assert_eq(_main.get_team_units(Teams.Team.BLUE).size(), before + 1)
+	assert_lt(unit.global_position.distance_to(barracks.global_position), 12.0, "Einheit nicht am Ausgang")
+	await wait_physics_frames(30)
+	assert_eq((unit.ai_controller as AIController).state, AIController.State.MOVE)
+	unit.take_damage(10000.0)
+	await wait_frames(2)
+
+
+func test_select_building_and_set_rally_point() -> void:
+	var barracks: Building = _main.get_team_buildings(Teams.Team.BLUE).filter(
+		func(b: Building) -> bool: return b.get_production() != null)[0]
+	_main.selection.select_units([_main.get_team_units(Teams.Team.BLUE)[0]])
+	_main.selection.select_building(barracks)
+	assert_eq(_main.selection.get_selected_building(), barracks)
+	assert_true(_main.selection.get_selected().is_empty(), "Gebäudeauswahl hebt Einheitenauswahl auf")
+	assert_true(_main.orders.set_rally_point(barracks, Vector3(-20, 0, 70)))
+	assert_eq(barracks.get_production().get_rally_point(), Vector3(-20, 0, 70))
+	_main.selection.clear_selection()
+	assert_null(_main.selection.get_selected_building())
+
+
 # Muss der letzte Test sein: löscht das rote Team aus.
 func test_zz_victory_when_red_team_is_wiped_out() -> void:
 	watch_signals(GameEvents)
+	# Mit stehender Kaserne kann Rot nachbauen: erst Einheiten und Produktion weg = besiegt.
+	for building in _main.get_team_buildings(Teams.Team.RED):
+		if building.is_producer():
+			building.take_damage(100000.0)
 	for unit in _main.get_team_units(Teams.Team.RED):
 		unit.take_damage(10000.0)
 	await wait_frames(3)

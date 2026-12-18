@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://src/ui/pause_menu.gd" id="10_pause"]
 [ext_resource type="Script" path="res://src/economy/match_economy.gd" id="11_economy"]
 [ext_resource type="Script" path="res://src/ui/supply_hud.gd" id="12_supply"]
+[ext_resource type="Script" path="res://src/ui/production_panel.gd" id="13_production"]
 
 [sub_resource type="Environment" id="Environment_sky"]
 background_mode = 1
@@ -80,6 +81,9 @@ theme_override_font_sizes/font_size = 40
 text = "Sieg!"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="ProductionPanel" type="PanelContainer" parent="Hud"]
+script = ExtResource("13_production")
 
 [node name="SupplyHud" type="Label" parent="Hud"]
 script = ExtResource("12_supply")

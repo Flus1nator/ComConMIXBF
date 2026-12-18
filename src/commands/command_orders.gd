@@ -22,7 +22,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if camera == null or selection == null:
 			return
 		var point: Variant = ground_point(camera, (event as InputEventMouseButton).position)
-		if point != null:
+		var building := selection.get_selected_building()
+		if point != null and building != null:
+			set_rally_point(building, point)
+			_spawn_marker(point)
+		elif point != null:
 			order_move(selection.get_selected(), point, Input.is_action_pressed("cmd_add_to_selection"))
 			_spawn_marker(point)
 		get_viewport().set_input_as_handled()
@@ -40,6 +44,15 @@ func order_move(units: Array, target: Vector3, queue: bool = false) -> Array[Vec
 		((movable[i] as Unit).ai_controller as AIController).move_to(targets[i], queue)
 	move_ordered.emit(movable, target)
 	return targets
+
+
+## Setzt den Sammelpunkt eines Produktionsgebäudes. false = Gebäude produziert nichts.
+func set_rally_point(building: Building, point: Vector3) -> bool:
+	var production := building.get_production() if building != null else null
+	if production == null:
+		return false
+	production.set_rally_point(point)
+	return true
 
 
 ## Bodenpunkt unter einer Bildschirmposition (oder null).

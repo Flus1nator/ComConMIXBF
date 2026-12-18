@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/maps/test_map/test_map.gd" id="1_map"]
 [ext_resource type="PackedScene" path="res://src/buildings/hq/hq.tscn" id="2_hq"]
 [ext_resource type="Script" path="res://src/economy/supply_point.gd" id="3_supply"]
+[ext_resource type="PackedScene" path="res://src/buildings/barracks/barracks.tscn" id="4_barracks"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_ground"]
 albedo_color = Color(0.33, 0.43, 0.27, 1)
@@ -400,6 +401,14 @@ team = 0
 
 [node name="RedHQ" parent="Navigation" instance=ExtResource("2_hq")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -93)
+team = 1
+
+[node name="BlueBarracks" parent="Navigation" instance=ExtResource("4_barracks")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 90)
+team = 0
+
+[node name="RedBarracks" parent="Navigation" instance=ExtResource("4_barracks")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 20, 0, -90)
 team = 1
 
 [node name="SupplyPoints" type="Node3D" parent="."]

@@ -8,6 +8,8 @@ extends Node
 
 ## Die Auswahl hat sich geändert.
 signal selection_changed(units: Array)
+## Ausgewähltes eigenes Gebäude hat sich geändert (null = keins).
+signal building_selection_changed(building: Building)
 
 ## Physik-Ebenen, die ein Klick trifft.
 @export_flags_3d_physics var click_mask: int = 1
@@ -15,6 +17,8 @@ signal selection_changed(units: Array)
 @export var box_border_color: Color = Color(0.4, 0.8, 1.0, 0.9)
 
 var _selected: Array = []
+## Ausgewähltes eigenes Gebäude (schließt Einheitenauswahl aus).
+var selected_building: Building
 var _press_position: Vector2
 var _pressing := false
 var _box: Panel
@@ -63,11 +67,40 @@ func has_selection() -> bool:
 ## Setzt die Auswahl (nur eigene Einheiten werden übernommen).
 func select_units(units: Array, additive: bool = false, toggle: bool = false) -> void:
 	var own := units.filter(_is_selectable)
+	if not own.is_empty():
+		select_building(null)
 	_set_selection(SelectionMath.combine(get_selected(), own, additive, toggle))
 
 
 func clear_selection() -> void:
 	_set_selection([])
+	select_building(null)
+
+
+## Wählt ein eigenes Gebäude aus (null = Gebäudeauswahl aufheben). Hebt die Einheitenauswahl auf.
+func select_building(building: Building) -> void:
+	if building != null and (building.team != Teams.PLAYER_TEAM or not building.is_alive()):
+		return
+	if building == selected_building:
+		return
+	if is_instance_valid(selected_building):
+		selected_building.set_selected(false)
+		if selected_building.tree_exiting.is_connected(_on_building_removed):
+			selected_building.tree_exiting.disconnect(_on_building_removed)
+	selected_building = building
+	if building != null:
+		if not _selected.is_empty():
+			_set_selection([])
+		building.set_selected(true)
+		building.tree_exiting.connect(_on_building_removed)
+	building_selection_changed.emit(building)
+
+
+## Ausgewähltes Gebäude, falls es noch steht.
+func get_selected_building() -> Building:
+	if is_instance_valid(selected_building) and not selected_building.is_queued_for_deletion():
+		return selected_building
+	return null
 
 
 ## Wählt alle eigenen Einheiten, deren Bildschirmposition im Rechteck liegt.
@@ -83,13 +116,18 @@ func box_select(rect: Rect2, camera: Camera3D, additive: bool) -> void:
 
 ## Einheit unter einer Bildschirmposition (oder null).
 func pick_unit(screen_position: Vector2, camera: Camera3D) -> Unit:
+	return pick_object(screen_position, camera) as Unit
+
+
+## Objekt (Einheit, Gebäude, Gelände) unter einer Bildschirmposition (oder null).
+func pick_object(screen_position: Vector2, camera: Camera3D) -> Object:
 	var from := camera.project_ray_origin(screen_position)
 	var to := from + camera.project_ray_normal(screen_position) * 2000.0
 	var query := PhysicsRayQueryParameters3D.create(from, to, click_mask)
 	var hit := camera.get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():
 		return null
-	return hit["collider"] as Unit
+	return hit["collider"]
 
 
 ## Doppelklick auf eine eigene Einheit: auswählen und direkt übernehmen.
@@ -112,9 +150,13 @@ func _finish_selection(start: Vector2, end: Vector2) -> void:
 	if SelectionMath.is_drag(start, end):
 		box_select(SelectionMath.rect_from_points(start, end), camera, additive)
 		return
-	var unit := pick_unit(end, camera)
+	var picked := pick_object(end, camera)
+	var unit := picked as Unit
+	var building := picked as Building
 	if unit != null and _is_selectable(unit):
 		select_units([unit], additive, true)
+	elif building != null and building.team == Teams.PLAYER_TEAM and not additive:
+		select_building(building)
 	elif not additive:
 		clear_selection()
 
@@ -141,6 +183,11 @@ func _set_selection(units: Array) -> void:
 func _on_unit_removed(unit: Unit) -> void:
 	_selected.erase(unit)
 	selection_changed.emit(get_selected())
+
+
+func _on_building_removed() -> void:
+	selected_building = null
+	building_selection_changed.emit(null)
 
 
 func _on_mode_changed(_new_mode: int, _old_mode: int) -> void:
