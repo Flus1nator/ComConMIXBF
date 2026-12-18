@@ -113,6 +113,18 @@ func test_vehicle_navmesh_keeps_more_distance_to_walls() -> void:
 
 
 ## Wartet, bis `nav_map` synchronisiert ist und `probe` auf dem Netz liegt (höchstens 2 s).
+func test_vehicle_navmesh_avoids_ponds_soldiers_wade() -> void:
+	await _await_navigation_sync()
+	await _await_map_sync(_map.vehicle_navigation_map, _map.get_vehicle_spawn(Teams.Team.BLUE))
+	var pond := _map.get_node("Water/PondWest") as WaterBody
+	var center := pond.global_position
+	var vehicle_point := NavigationServer3D.map_get_closest_point(_map.vehicle_navigation_map, center)
+	assert_false(pond.contains_point(vehicle_point), "Fahrzeug-Navmesh spart den Teich aus: %s" % vehicle_point)
+	assert_gt(vehicle_point.distance_to(center), 5.0, "nächster Fahrzeugpunkt liegt am Ufer: %s" % vehicle_point)
+	var soldier_point := NavigationServer3D.map_get_closest_point(_map.navigation_region.get_navigation_map(), center)
+	assert_true(pond.contains_point(soldier_point), "Soldaten dürfen hindurchwaten: %s" % soldier_point)
+
+
 func _await_map_sync(nav_map: RID, probe: Vector3) -> void:
 	for _i in 120:
 		if NavigationServer3D.map_get_iteration_id(nav_map) > 0 \

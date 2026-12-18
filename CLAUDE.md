@@ -42,7 +42,7 @@ src/
   maps/          Karten (test_map/ = Phase-1-Testkarte); Navmesh wird beim Start gebacken
   core/          Autoloads: ModeManager, GameEvents, Settings (Grafik/Audio), UpdateService
   camera/        CommandCamera (RTS), Kamera-Übergänge
-  world/         Licht, Himmel, Atmosphäre (WorldLighting), später Gelände und Wasser
+  world/         Licht/Atmosphäre (WorldLighting), terrain/, vegetation/, water/
   controllers/   UnitController (Basis), AIController, PlayerController
   units/         Unit-Basis + je Einheitentyp ein Unterordner (soldier/, tank/, …)
   buildings/     Building-Basis + je Gebäudetyp ein Unterordner (hq/, …)
@@ -96,6 +96,8 @@ einer Sache liegen nebeneinander.
    lässt nur Waffen mit Sprengwirkung wirken, `dismantle_time` erlaubt feindlichen Soldaten den Abbau.
    Jede Basis startet mit den Türmen an den Markern `StartDefenses` der Karte. Verteidigung zählt für die
    Siegbedingung nicht als Einheit. Kein Gebäude darf Ausgänge von Produktionsgebäuden zustellen.
+   Wasser (`WaterBody`) bremst Infanterie über `Unit.terrain_speed_factor`; Bodenfahrzeuge stoßen an eine Sperre
+   auf Physikebene 5 (`vehicle_blocker`) und umfahren Wasser, weil die Karte es im Fahrzeug-Navmesh ausspart.
 10. **Zwei Rohstoffe.** Geld (`TeamEconomy.money`) bezahlt Truppen und Gebäude und kommt stetig aus Grundeinkommen
    und Nachschubpunkten. Metall (`TeamEconomy.metal`) bezahlt Fahrzeuge (`UnitData.metal_cost`) und kommt nur durch
    Bergung zerstörter feindlicher Fahrzeuge (`MatchEconomy`) plus eine kleine Notreserve. Beide haben eine

@@ -322,11 +322,13 @@ Versionen 0.5.0-alpha.N, Abschluss v0.5.0 mit Gameplay-Video.
   Schatten- und GI-Qualität, gespeichert in `user://settings.cfg`
 
 ### Block P – Gelände und Umgebung
-- [ ] **AP 4.4 – Höhenfeld-Gelände:** Terrain-Plugin (z. B. Terrain3D) oder eigenes Heightmap-Mesh mit
+- [x] **AP 4.4 – Höhenfeld-Gelände:** Terrain-Plugin (z. B. Terrain3D) oder eigenes Heightmap-Mesh mit
   Texturmischung (Gras, Erde, Fels, Sand nach Neigung und Höhe), Navmesh weiterhin beim Start gebacken
-- [ ] **AP 4.5 – Vegetation und Streuobjekte:** Bäume, Büsche, Gras als MultiMesh mit Wind und LOD;
+- [x] **AP 4.5 – Vegetation und Streuobjekte:** Bäume, Büsche, Gras als MultiMesh mit Wind und LOD;
   Felsen, Zäune, Ruinen als Deckung (Kollision und Sichtlinie wie bisher)
-- [ ] **AP 4.6 – Wasser:** Fluss/Küste mit Wellen, Uferschaum und Furten; Wasser blockiert Fahrzeuge,
+  *Umgesetzt: eigenes Heightmap-Mesh (`Terrain`) und `VegetationScatter`; die Deckungsobjekte bekommen ihre
+  Modelle mit den neuen Karten (Block S).*
+- [x] **AP 4.6 – Wasser:** Fluss/Küste mit Wellen, Uferschaum und Furten; Wasser blockiert Fahrzeuge,
   Soldaten waten langsamer
 
 ### Block Q – Einheiten und Gebäude
