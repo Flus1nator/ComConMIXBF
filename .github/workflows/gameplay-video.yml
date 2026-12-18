@@ -54,7 +54,7 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x720x24" \
             ~/godot/godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 \
               --audio-driver Dummy --resolution 1280x720 --fixed-fps 30 \
-              --write-movie build/video/gameplay.avi --quit-after 5700 \
+              --write-movie build/video/gameplay.avi --quit-after 7500 \
               res://tools/demo/demo.tscn 2>&1 | tee build/video/demo.log
           ls -la build/video
           grep -E "SCRIPT ERROR|^ERROR" build/video/demo.log && echo "::warning::Fehler im Demo-Log" || true

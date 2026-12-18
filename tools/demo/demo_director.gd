@@ -7,7 +7,7 @@ extends Node
 ## Nachschubpunkte einnehmen → Panzer übernehmen und fahren → aus- und wieder einsteigen →
 ## Panzer aus der Fabrik → Kommandoansicht, Angriff auf das rote HQ → Sieg.
 
-const END_TIME := 180.0
+const END_TIME := 240.0
 const FactoryData := preload("res://src/data/buildings/factory.tres")
 const FACTORY_SITE := Vector3(34, 0, 84)
 
@@ -19,6 +19,9 @@ var _log_left: float = 0.0
 var _ended_at: float = -1.0
 var _done: Dictionary = {}
 var _fire_pressed := false
+## Einheiten, die schon den Angriffsbefehl aufs rote HQ haben (Instanz-IDs).
+var _attackers: Dictionary = {}
+var _reorder_left: float = 0.0
 
 
 func _enter_tree() -> void:
@@ -41,8 +44,10 @@ func _ready() -> void:
 	_caption.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	layer.add_child(_caption)
 	GameEvents.match_ended.connect(_on_match_ended)
-	# Mehr Startnachschub, damit Fabrik, Soldaten und Panzer in die Aufnahme passen.
-	main.economy.get_team(Teams.Team.BLUE).supply += 1200.0
+	# Mehr Startnachschub für Blau und kein Vorrat für Rot, damit Fabrik, Nachschub an Soldaten
+	# und Panzern und ein Sieg in die Aufnahme passen.
+	main.economy.get_team(Teams.Team.BLUE).supply += 3000.0
+	main.economy.get_team(Teams.Team.RED).supply = 0.0
 	print("[Demo] Start, Version %s" % ProjectSettings.get_setting("application/config/version"))
 
 
@@ -59,6 +64,8 @@ func _physics_process(delta: float) -> void:
 		if _time - _ended_at > 5.0:
 			_finish()
 		return
+	if _time >= 9.0:
+		_keep_producing()
 	if _time >= END_TIME:
 		print("[Demo] Zeit abgelaufen ohne Sieger")
 		_finish()
@@ -91,11 +98,9 @@ func _physics_process(delta: float) -> void:
 		_once("capture", func() -> void:
 			var soldiers := _blue_soldiers()
 			var points := _map().get_supply_points()
-			var half := int(soldiers.size() / 2.0)
 			main.selection.select_units(soldiers)
-			main.orders.order_move(soldiers.slice(0, half), points[0].global_position)
-			main.orders.order_move(soldiers.slice(half), points[1].global_position)
-			_set_phase("Soldaten nehmen die Nachschubpunkte West und Hügel ein"))
+			main.orders.order_move(soldiers, points[0].global_position)
+			_set_phase("Soldaten nehmen gemeinsam den Nachschubpunkt West ein"))
 		_camera().focus_on(_centroid(Teams.Team.BLUE))
 	elif _time < 62.0:
 		_tank_phase()
@@ -103,17 +108,12 @@ func _physics_process(delta: float) -> void:
 		_once("release", func() -> void:
 			_release_inputs()
 			ModeManager.release()
-			var red_hq := _map().get_headquarters(Teams.Team.RED)
-			var blue: Array = main.get_team_units(Teams.Team.BLUE)
-			main.selection.select_units(blue)
-			if red_hq != null:
-				main.orders.order_attack_building(blue, red_hq)
+			main.selection.select_units(main.get_team_units(Teams.Team.BLUE))
 			_set_phase("Kommandoansicht: alle Einheiten greifen das rote HQ an"))
-		var factory := _blue_factory()
-		if factory != null and factory.is_complete():
-			_once("tank_order", func() -> void:
-				factory.get_production().set_rally_point(Vector3(30, 0, 40))
-				factory.get_production().order_unit(factory.get_production().options[0]))
+		_reorder_left -= get_physics_process_delta_time()
+		if _reorder_left <= 0.0:
+			_reorder_left = 3.0
+			_order_new_attackers()
 		_camera().focus_on(_battle_focus())
 
 
@@ -164,7 +164,8 @@ func _drive_tank() -> void:
 	var angle := Vector2(hull.x, hull.z).angle_to(Vector2(to.x, to.z))
 	_set_action("move_left", angle < -deg_to_rad(12.0))
 	_set_action("move_right", angle > deg_to_rad(12.0))
-	_set_action("move_forward", enemy == null and absf(angle) < deg_to_rad(50.0))
+	var close := enemy != null and tank.global_position.distance_to(enemy.global_position) < 30.0
+	_set_action("move_forward", not close and absf(angle) < deg_to_rad(50.0))
 	# Kanone ist halbautomatisch: Taste kurz drücken und wieder loslassen.
 	if enemy != null and aligned and tank.weapon.state.ammo > 0 and not _fire_pressed:
 		Input.action_press("fire")
@@ -172,6 +173,36 @@ func _drive_tank() -> void:
 	elif _fire_pressed:
 		Input.action_release("fire")
 		_fire_pressed = false
+
+
+## Hält Kaserne (2 in der Schlange) und fertige Fabrik (1) beschäftigt; Sammelpunkt West.
+func _keep_producing() -> void:
+	var rally: Vector3 = _map().get_supply_points()[0].global_position
+	for building: Building in [_blue_barracks(), _blue_factory()]:
+		if building == null or not building.is_complete():
+			continue
+		var production := building.get_production()
+		if not _done.has("rally_%s" % building.name):
+			_done["rally_%s" % building.name] = true
+			production.set_rally_point(rally)
+		var wanted := 2 if building == _blue_barracks() else 1
+		if production.queue.items.size() < wanted:
+			production.order_unit(production.options[0])
+
+
+## Schickt alle blauen Einheiten, die noch keinen Angriffsbefehl haben, gegen das rote HQ.
+func _order_new_attackers() -> void:
+	var red_hq := _map().get_headquarters(Teams.Team.RED)
+	if red_hq == null or not is_instance_valid(red_hq):
+		return
+	var fresh: Array = []
+	for unit: Unit in main.get_team_units(Teams.Team.BLUE):
+		if unit == ModeManager.possessed_unit or _attackers.has(unit.get_instance_id()):
+			continue
+		_attackers[unit.get_instance_id()] = true
+		fresh.append(unit)
+	if not fresh.is_empty():
+		main.orders.order_attack_building(fresh, red_hq)
 
 
 func _next_path_point(unit: Unit, target: Vector3) -> Vector3:
