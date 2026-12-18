@@ -1,0 +1,563 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+
+Movie Maker mode enabled, recording movie in 1600×900 @ 30 FPS...
+WARNING: TAA is only available when using the Forward+ renderer.
+     at: viewport_set_use_taa (servers/rendering/renderer_viewport.cpp:1478)
+     GDScript backtrace (most recent call first):
+         [0] apply_viewport (res://src/core/settings.gd:46)
+         [1] _ready (res://src/core/settings.gd:17)
+[Map] Navmesh gebacken: 417 Polygone
+[Map] Fahrzeug-Navmesh gebacken: 485 Polygone
+[Main] Karte Testkarte geladen (Godot 4.8-stable (official))
+[Demo] Start, Version 0.5.0
+[Demo]   0.0s Modus=Kommando Blau=9 Rot=9 Spieler-LP=- Munition=- Pos=- FPS=1
+[Demo]   0.0s Kommandoansicht: eigene Basis, ringsum Nebel des Krieges
+[Demo]   2.0s Modus=Kommando Blau=9 Rot=9 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo]   3.0s HQ ausgewählt: Fabrik bauen
+[Demo]   4.0s Modus=Kommando Blau=9 Rot=9 Spieler-LP=- Munition=- Pos=- FPS=4
+[Main] Blau baut Fabrik bei (34.0, 0.0, 84.0)
+[Demo]   6.0s Fabrik platziert: Bauzeit 30 s
+[Map] Fahrzeug-Navmesh gebacken: 505 Polygone
+[Demo]   6.1s Modus=Kommando Blau=9 Rot=9 Spieler-LP=- Munition=- Pos=- FPS=4
+[Demo]   8.1s Modus=Kommando Blau=9 Rot=9 Spieler-LP=- Munition=- Pos=- FPS=4
+[Main] Blau baut Schützengraben bei (-14.0, 0.0, 66.0)
+[Demo]   9.0s Schützengraben bei (-14.0, 0.0, 66.0)
+[Main] Blau baut Geschützturm bei (14.0, 0.0, 66.0)
+[Demo]   9.0s Geschützturm bei (14.0, 0.0, 66.0)
+[Demo]   9.0s Kaserne bestellt Truppen, vor der Basis entstehen Schützengraben und Geschützturm
+[Demo]  10.1s Modus=Kommando Blau=11 Rot=9 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo]     Blau_Soldier1 pos=(-10, 0.0, 80) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Blau_Soldier2 pos=(-6, 0.0, 80) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Blau_Soldier3 pos=(-2, 0.0, 80) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Blau_Soldier4 pos=(2, 0.0, 80) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Blau_Soldier5 pos=(6, 0.0, 80) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Blau_Soldier6 pos=(10, 0.0, 80) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Blau_Tank1 pos=(0, -0.0, 70) LP=1200 IDLE Ziel=- Munition=1
+[Demo]     Blau_TurmL pos=(-28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_TurmR pos=(28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Rot_Soldier1 pos=(-29, 0.0, -50) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Rot_Soldier2 pos=(-20, 0.0, -48) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Rot_Soldier3 pos=(-5, 0.0, -45) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Rot_Soldier4 pos=(3, 0.0, -46) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Rot_Soldier5 pos=(17, 0.0, -53) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Rot_Soldier6 pos=(27, 0.0, -62) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Rot_Tank1 pos=(0, -0.0, -70) LP=1200 IDLE Ziel=- Munition=1
+[Demo]     Rot_TurmL pos=(-28, 0.0, -60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Rot_TurmR pos=(28, 0.0, -60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Schützengraben_N1 pos=(-14, 0.0, 66) LP=165 IDLE Ziel=- Munition=100
+[Demo]     Blau_Geschützturm_N2 pos=(14, 0.0, 66) LP=299 IDLE Ziel=- Munition=1
+[Demo]  12.0s Soldaten nehmen gemeinsam den Nachschubpunkt West ein
+[Demo]  12.1s Modus=Kommando Blau=11 Rot=9 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo]  14.1s Modus=Kommando Blau=11 Rot=9 Spieler-LP=- Munition=- Pos=- FPS=3
+[ModeManager] Kommando -> Direkt
+[Demo]  16.0s Panzer übernommen: W/A/S/D fahren, Maus dreht den Turm
+[Demo]  16.2s Modus=Direkt Blau=12 Rot=9 Spieler-LP=1200 Munition=1 Pos=(-0, -0.0, 70) FPS=3
+[Demo]  18.2s Modus=Direkt Blau=12 Rot=9 Spieler-LP=1200 Munition=1 Pos=(-9, -0.0, 64) FPS=3
+[Demo]  18.2s Panzer: Feind in Sicht, Feuer!
+[Demo]  20.2s Modus=Direkt Blau=12 Rot=9 Spieler-LP=1200 Munition=0 Pos=(-16, -0.0, 48) FPS=4
+[Demo]     Blau_Soldier1 pos=(-15, -0.0, 68) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Soldier2 pos=(-24, 0.0, 44) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Soldier3 pos=(-22, 0.0, 45) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Soldier4 pos=(-22, 0.0, 47) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Soldier5 pos=(-9, 0.0, 46) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Soldier6 pos=(-8, 0.0, 46) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Tank1 pos=(-16, -0.0, 48) LP=1200 Spieler Ziel=- Munition=0
+[Demo]     Blau_TurmL pos=(-28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_TurmR pos=(28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Rot_Soldier1 pos=(-50, 0.0, -5) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Rot_Soldier2 pos=(-48, 0.0, -6) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Rot_Soldier3 pos=(-6, 4.0, 4) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Rot_Soldier4 pos=(-5, 4.0, 3) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Rot_Soldier5 pos=(48, 0.0, -13) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Rot_Soldier6 pos=(45, 0.0, -23) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Rot_Tank1 pos=(0, -0.0, -70) LP=1200 IDLE Ziel=- Munition=1
+[Demo]     Rot_TurmL pos=(-28, 0.0, -60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Rot_TurmR pos=(28, 0.0, -60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Schützengraben_N1 pos=(-14, 0.0, 66) LP=845 IDLE Ziel=- Munition=100
+[Demo]     Blau_Geschützturm_N2 pos=(14, 0.0, 66) LP=1207 IDLE Ziel=- Munition=1
+[Demo]     Blau_Soldat_N3 pos=(-25, 0.0, 59) LP=100 MOVE Ziel=- Munition=30
+[DefenseStructure] Schützengraben (Blau) fertig gebaut
+[Demo]  22.2s Modus=Direkt Blau=13 Rot=9 Spieler-LP=1200 Munition=0 Pos=(-25, -0.0, 32) FPS=3
+[SupplyPoint] Hügel gehört jetzt Rot
+[Demo]  24.2s Modus=Direkt Blau=13 Rot=8 Spieler-LP=1199 Munition=0 Pos=(-31, -0.0, 19) FPS=3
+[SupplyPoint] Ost gehört jetzt Rot
+[Demo]  26.2s Modus=Direkt Blau=13 Rot=7 Spieler-LP=1178 Munition=0 Pos=(-31, -0.0, 19) FPS=4
+[Demo]  26.3s Panzer rückt vor
+[Demo]  28.2s Modus=Direkt Blau=13 Rot=6 Spieler-LP=1176 Munition=0 Pos=(-32, -0.0, 16) FPS=3
+[Demo]  28.7s Panzer festgefahren bei (-32, 16): zurücksetzen
+[Demo]  28.9s Panzer: Feind in Sicht, Feuer!
+[DefenseStructure] Geschützturm (Blau) fertig gebaut
+[Demo]  29.0s Panzer rückt vor
+[Demo]  29.1s Panzer: Feind in Sicht, Feuer!
+[Demo]  29.2s Panzer rückt vor
+[Demo]  30.3s Modus=Direkt Blau=13 Rot=6 Spieler-LP=1173 Munition=0 Pos=(-28, -0.0, 15) FPS=4
+[Demo]     Blau_Soldier1 pos=(-24, 0.0, 44) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Soldier2 pos=(-51, 0.0, 10) LP=62 MOVE Ziel=- Munition=22
+[Demo]     Blau_Soldier3 pos=(-50, 0.0, 8) LP=83 MOVE Ziel=- Munition=27
+[Demo]     Blau_Soldier5 pos=(-47, 0.0, 13) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Soldier6 pos=(-45, 0.0, 12) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Tank1 pos=(-28, -0.0, 15) LP=1173 Spieler Ziel=- Munition=0
+[Demo]     Blau_TurmL pos=(-28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_TurmR pos=(28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Rot_Soldier3 pos=(-6, 4.0, 5) LP=83 IDLE Ziel=- Munition=17
+[Demo]     Rot_Soldier5 pos=(55, 0.0, -6) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Rot_Soldier6 pos=(54, 0.0, -5) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Rot_Tank1 pos=(-29, -0.0, -32) LP=1200 ATTACK Ziel=Blau_Soldier3 (46 m, Sicht=true) Munition=0
+[Demo]     Rot_TurmL pos=(-28, 0.0, -60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Rot_TurmR pos=(28, 0.0, -60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Schützengraben_N1 pos=(-14, 0.0, 66) LP=900 IDLE Ziel=- Munition=100
+[Demo]     Blau_Geschützturm_N2 pos=(14, 0.0, 66) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Soldat_N3 pos=(-33, 0.0, 16) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Soldat_N4 pos=(-28, 0.0, 39) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Scharfschütze_N5 pos=(-20, 0.0, 83) LP=80 MOVE Ziel=- Munition=5
+[Demo]  32.3s Modus=Direkt Blau=13 Rot=6 Spieler-LP=1173 Munition=1 Pos=(-29, -0.0, 11) FPS=3
+[Demo]  32.8s Panzer: Feind in Sicht, Feuer!
+[ModeManager] Blau_Tank1_Besatzung steigt aus Blau_Tank1 aus
+[Demo]  34.0s E: Besatzung steigt aus
+[Demo]  34.3s Modus=Direkt Blau=13 Rot=5 Spieler-LP=100 Munition=30 Pos=(-31, 0.0, 2) FPS=3
+[SupplyPoint] West gehört jetzt Blau
+[Building] Fabrik (Blau) fertig gebaut
+[Demo]  36.3s Modus=Direkt Blau=14 Rot=5 Spieler-LP=100 Munition=30 Pos=(-31, 0.0, 2) FPS=3
+[ModeManager] Blau_Tank1_Besatzung steigt in Blau_Tank1 ein
+[Demo]  38.0s E: wieder einsteigen
+[Demo]  38.3s Modus=Direkt Blau=13 Rot=5 Spieler-LP=971 Munition=1 Pos=(-34, -0.0, 2) FPS=4
+[Main] Blau baut Flugfeld bei (-44.0, 0.0, 84.0)
+[Demo]  40.0s Flugfeld bei (-44.0, 0.0, 84.0)
+[Map] Fahrzeug-Navmesh gebacken: 527 Polygone
+[Demo]  40.3s Modus=Direkt Blau=13 Rot=5 Spieler-LP=971 Munition=1 Pos=(-34, -0.0, 2) FPS=4
+[Demo]     Blau_Soldier1 pos=(-57, 0.0, 6) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Soldier2 pos=(-55, 0.0, 5) LP=29 IDLE Ziel=- Munition=22
+[Demo]     Blau_Soldier5 pos=(-54, 0.0, 6) LP=81 IDLE Ziel=- Munition=30
+[Demo]     Blau_Soldier6 pos=(-52, 0.0, 5) LP=73 IDLE Ziel=- Munition=30
+[Demo]     Blau_Tank1 pos=(-34, -0.0, 2) LP=971 Spieler Ziel=- Munition=1
+[Demo]     Blau_TurmL pos=(-28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_TurmR pos=(28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Rot_Soldier5 pos=(55, 0.0, -6) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Rot_Soldier6 pos=(54, 0.0, -5) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Rot_Tank1 pos=(-29, -0.0, -32) LP=1200 ATTACK Ziel=Blau_Tank1 (34 m, Sicht=true) Munition=0
+[Demo]     Rot_TurmL pos=(-28, 0.0, -60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Rot_TurmR pos=(28, 0.0, -60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Schützengraben_N1 pos=(-14, 0.0, 66) LP=900 IDLE Ziel=- Munition=100
+[Demo]     Blau_Geschützturm_N2 pos=(14, 0.0, 66) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Soldat_N3 pos=(-51, 0.0, 7) LP=40 MOVE Ziel=- Munition=20
+[Demo]     Blau_Soldat_N4 pos=(-51, 0.0, 5) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Scharfschütze_N5 pos=(-27, 0.0, 44) LP=80 MOVE Ziel=- Munition=4
+[Demo]     Blau_Soldat_N6 pos=(-23, 0.0, 63) LP=100 MOVE Ziel=- Munition=30
+[Demo]  41.0s Panzer: Feind in Sicht, Feuer!
+[Demo]  42.4s Modus=Direkt Blau=14 Rot=5 Spieler-LP=771 Munition=0 Pos=(-35, -0.0, -5) FPS=3
+[Demo]  44.4s Modus=Direkt Blau=14 Rot=5 Spieler-LP=771 Munition=0 Pos=(-35, -0.0, -7) FPS=3
+[Demo]  46.4s Modus=Direkt Blau=14 Rot=5 Spieler-LP=571 Munition=0 Pos=(-35, -0.0, -7) FPS=3
+[Demo]  48.4s Modus=Direkt Blau=14 Rot=5 Spieler-LP=571 Munition=0 Pos=(-35, -0.0, -7) FPS=3
+[Demo]  50.0s Scharfschütze übernommen: Rechtsklick öffnet das Zielfernrohr
+[Demo]  50.4s Modus=Direkt Blau=14 Rot=5 Spieler-LP=80 Munition=2 Pos=(-33, 0.0, 11) FPS=4
+[Demo]     Blau_Soldier1 pos=(-57, 0.0, 6) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Blau_Soldier2 pos=(-55, 0.0, 5) LP=29 IDLE Ziel=- Munition=22
+[Demo]     Blau_Soldier5 pos=(-54, 0.0, 6) LP=81 IDLE Ziel=- Munition=30
+[Demo]     Blau_Soldier6 pos=(-52, 0.0, 5) LP=73 IDLE Ziel=- Munition=30
+[Demo]     Blau_Tank1 pos=(-35, -0.0, -7) LP=371 ATTACK Ziel=Rot_Tank1 (26 m, Sicht=true) Munition=0
+[Demo]     Blau_TurmL pos=(-28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_TurmR pos=(28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Rot_Soldier5 pos=(55, 0.0, -6) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Rot_Soldier6 pos=(54, 0.0, -5) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Rot_Tank1 pos=(-29, -0.0, -32) LP=576 ATTACK Ziel=Blau_Tank1 (26 m, Sicht=true) Munition=0
+[Demo]     Rot_TurmL pos=(-28, 0.0, -60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Rot_TurmR pos=(28, 0.0, -60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Schützengraben_N1 pos=(-14, 0.0, 66) LP=900 IDLE Ziel=- Munition=100
+[Demo]     Blau_Geschützturm_N2 pos=(14, 0.0, 66) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Soldat_N3 pos=(-54, 0.0, 5) LP=40 IDLE Ziel=- Munition=20
+[Demo]     Blau_Soldat_N4 pos=(-54, 0.0, 4) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Blau_Scharfschütze_N5 pos=(-33, 0.0, 11) LP=80 Spieler Ziel=- Munition=2
+[Demo]     Blau_Soldat_N6 pos=(-30, 0.0, 19) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Soldat_N7 pos=(-20, 0.0, 44) LP=100 MOVE Ziel=- Munition=30
+[Demo]  52.4s Modus=Direkt Blau=15 Rot=6 Spieler-LP=80 Munition=1 Pos=(-33, 0.0, 11) FPS=4
+[Demo]  54.5s Modus=Direkt Blau=16 Rot=6 Spieler-LP=80 Munition=0 Pos=(-33, 0.0, 11) FPS=3
+[Demo]  56.5s Modus=Direkt Blau=16 Rot=6 Spieler-LP=80 Munition=0 Pos=(-33, 0.0, 11) FPS=3
+[Economy] Rot birgt 90 Metall aus Panzer
+[Demo]  58.5s Modus=Direkt Blau=16 Rot=6 Spieler-LP=80 Munition=4 Pos=(-33, 0.0, 11) FPS=3
+[Demo]  60.5s Modus=Direkt Blau=16 Rot=6 Spieler-LP=80 Munition=2 Pos=(-33, 0.0, 11) FPS=4
+[Demo]     Blau_Soldier1 pos=(-57, 0.0, 6) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Blau_Soldier2 pos=(-55, 0.0, 5) LP=29 IDLE Ziel=- Munition=22
+[Demo]     Blau_Soldier5 pos=(-54, 0.0, 6) LP=81 IDLE Ziel=- Munition=30
+[Demo]     Blau_Soldier6 pos=(-52, 0.0, 5) LP=73 IDLE Ziel=- Munition=30
+[Demo]     Blau_TurmL pos=(-28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_TurmR pos=(28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Rot_Soldier5 pos=(55, 0.0, -6) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Rot_Soldier6 pos=(54, 0.0, -5) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Rot_Tank1 pos=(-29, -0.0, -32) LP=128 ATTACK Ziel=Blau_Soldat_N6 (44 m, Sicht=true) Munition=0
+[Demo]     Rot_TurmL pos=(-28, 0.0, -60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Rot_TurmR pos=(28, 0.0, -60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Schützengraben_N1 pos=(-14, 0.0, 66) LP=900 IDLE Ziel=- Munition=100
+[Demo]     Blau_Geschützturm_N2 pos=(14, 0.0, 66) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Soldat_N3 pos=(-54, 0.0, 5) LP=40 IDLE Ziel=- Munition=20
+[Demo]     Blau_Soldat_N4 pos=(-54, 0.0, 4) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Blau_Scharfschütze_N5 pos=(-33, 0.0, 11) LP=80 Spieler Ziel=- Munition=2
+[Demo]     Blau_Soldat_N6 pos=(-53, 0.0, 4) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Soldat_N7 pos=(-44, 0.0, 6) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Scharfschütze_N8 pos=(-20, 0.0, 43) LP=80 MOVE Ziel=- Munition=5
+[Demo]     Rot_Scharfschütze_N1 pos=(8, 0.0, -62) LP=80 MOVE Ziel=- Munition=5
+[Demo]     Blau_Artillerie_N9 pos=(3, -0.0, 49) LP=500 MOVE Ziel=- Munition=1
+[Demo]     Blau_Soldat_N10 pos=(-17, 0.0, 67) LP=100 MOVE Ziel=- Munition=30
+[Demo]  62.5s Modus=Direkt Blau=15 Rot=6 Spieler-LP=80 Munition=1 Pos=(-33, 0.0, 11) FPS=4
+[ModeManager] Direkt -> Kommando
+[Demo]  64.0s Kommandoansicht: Fabrik baut Artillerie
+[Demo]  64.0s Artillerie: Steilfeuer auf das rote HQ
+[Demo]  64.5s Modus=Kommando Blau=16 Rot=6 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo]  66.6s Modus=Kommando Blau=15 Rot=6 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo]  68.6s Modus=Kommando Blau=14 Rot=5 Spieler-LP=- Munition=- Pos=- FPS=3
+[Building] Flugfeld (Blau) fertig gebaut
+[Demo]  70.6s Modus=Kommando Blau=14 Rot=5 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo]     Blau_Soldier1 pos=(-57, 0.0, 6) LP=95 IDLE Ziel=- Munition=30
+[Demo]     Blau_Soldier2 pos=(-55, 0.0, 5) LP=1 IDLE Ziel=- Munition=22
+[Demo]     Blau_Soldier5 pos=(-54, 0.0, 6) LP=55 IDLE Ziel=- Munition=30
+[Demo]     Blau_TurmL pos=(-28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_TurmR pos=(28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Rot_Soldier5 pos=(55, 0.0, -6) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Rot_Soldier6 pos=(54, 0.0, -5) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Rot_TurmL pos=(-28, 0.0, -60) LP=1976 IDLE Ziel=- Munition=1
+[Demo]     Rot_TurmR pos=(28, 0.0, -60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Schützengraben_N1 pos=(-14, 0.0, 66) LP=900 IDLE Ziel=- Munition=100
+[Demo]     Blau_Geschützturm_N2 pos=(14, 0.0, 66) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Soldat_N3 pos=(-54, 0.0, 5) LP=8 IDLE Ziel=- Munition=20
+[Demo]     Blau_Scharfschütze_N5 pos=(-34, 0.0, 8) LP=80 ATTACK Ziel=Rot_TurmL (69 m, Sicht=true) Munition=3
+[Demo]     Blau_Scharfschütze_N8 pos=(-34, 0.0, 9) LP=80 ATTACK Ziel=Rot_TurmL (69 m, Sicht=true) Munition=4
+[Demo]     Rot_Scharfschütze_N1 pos=(-8, 0.0, -45) LP=80 ATTACK Ziel=Blau_Soldat_N3 (69 m, Sicht=true) Munition=2
+[Demo]     Blau_Artillerie_N9 pos=(-26, -0.0, 18) LP=500 ATTACK Ziel=Rot_Scharfschütze_N1 (66 m, Sicht=false) Munition=1
+[Demo]     Blau_Soldat_N10 pos=(-30, 0.0, 20) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Soldat_N11 pos=(-18, 0.0, 47) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Panzer_N12 pos=(29, -0.0, 69) LP=1200 MOVE Ziel=- Munition=1
+[Demo]  72.6s Modus=Kommando Blau=14 Rot=5 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo]  74.6s Modus=Kommando Blau=13 Rot=6 Spieler-LP=- Munition=- Pos=- FPS=4
+[Demo]  76.6s Modus=Kommando Blau=13 Rot=6 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo]  78.7s Modus=Kommando Blau=14 Rot=6 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo]  80.0s Kommandoansicht: Flugfeld baut einen Hubschrauber
+[Demo]  80.7s Modus=Kommando Blau=13 Rot=7 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo]     Blau_Soldier1 pos=(-57, 0.0, 6) LP=95 IDLE Ziel=- Munition=30
+[Demo]     Blau_TurmL pos=(-28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_TurmR pos=(28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Rot_Soldier5 pos=(55, 0.0, -6) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Rot_Soldier6 pos=(54, 0.0, -5) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Rot_TurmL pos=(-28, 0.0, -60) LP=1868 IDLE Ziel=- Munition=1
+[Demo]     Rot_TurmR pos=(28, 0.0, -60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Schützengraben_N1 pos=(-14, 0.0, 66) LP=900 IDLE Ziel=- Munition=100
+[Demo]     Blau_Geschützturm_N2 pos=(14, 0.0, 66) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Scharfschütze_N5 pos=(-35, 0.0, 7) LP=80 ATTACK Ziel=Rot_TurmL (68 m, Sicht=true) Munition=3
+[Demo]     Blau_Scharfschütze_N8 pos=(-34, 0.0, 9) LP=80 ATTACK Ziel=Rot_TurmL (69 m, Sicht=true) Munition=4
+[Demo]     Rot_Scharfschütze_N1 pos=(-9, 0.0, -44) LP=29 ATTACK Ziel=Blau_Soldier1 (69 m, Sicht=true) Munition=2
+[Demo]     Blau_Artillerie_N9 pos=(-26, -0.0, 17) LP=500 ATTACK Ziel=Rot_Scharfschütze_N1 (64 m, Sicht=false) Munition=0
+[Demo]     Blau_Soldat_N10 pos=(-34, 0.0, 10) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Soldat_N11 pos=(-40, 0.0, 6) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Panzer_N12 pos=(-44, -0.0, 14) LP=1200 MOVE Ziel=- Munition=1
+[Demo]     Blau_Scharfschütze_N13 pos=(-19, 0.0, 46) LP=80 MOVE Ziel=- Munition=5
+[Demo]     Rot_Soldat_N2 pos=(6, 0.0, -60) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Soldat_N14 pos=(-18, 0.0, 71) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Rot_Soldat_N3 pos=(20, 0.0, -83) LP=100 MOVE Ziel=- Munition=30
+[Demo]  82.7s Modus=Kommando Blau=12 Rot=7 Spieler-LP=- Munition=- Pos=- FPS=4
+[Demo]  84.7s Modus=Kommando Blau=13 Rot=7 Spieler-LP=- Munition=- Pos=- FPS=4
+[Demo]  86.7s Modus=Kommando Blau=13 Rot=7 Spieler-LP=- Munition=- Pos=- FPS=4
+[Demo]  88.7s Modus=Kommando Blau=13 Rot=5 Spieler-LP=- Munition=- Pos=- FPS=4
+[ModeManager] Kommando -> Direkt
+[Demo]  90.0s Hubschrauber übernommen: Leertaste steigt, W fliegt vorwärts
+[Demo]  90.8s Modus=Direkt Blau=14 Rot=5 Spieler-LP=600 Munition=60 Pos=(-44, 2.7, 70) FPS=3
+[Demo]     Blau_TurmL pos=(-28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_TurmR pos=(28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Rot_Soldier5 pos=(55, 0.0, -6) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Rot_Soldier6 pos=(54, 0.0, -5) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Rot_TurmL pos=(-28, 0.0, -60) LP=1748 IDLE Ziel=- Munition=1
+[Demo]     Rot_TurmR pos=(28, 0.0, -60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Schützengraben_N1 pos=(-14, 0.0, 66) LP=900 IDLE Ziel=- Munition=100
+[Demo]     Blau_Geschützturm_N2 pos=(14, 0.0, 66) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Scharfschütze_N5 pos=(-36, 0.0, 7) LP=80 ATTACK Ziel=Rot_TurmL (67 m, Sicht=true) Munition=3
+[Demo]     Blau_Scharfschütze_N8 pos=(-35, 0.0, 7) LP=80 MOVE Ziel=- Munition=0
+[Demo]     Blau_Artillerie_N9 pos=(-32, -0.0, 6) LP=500 ATTACK Ziel=Rot_TurmL (66 m, Sicht=true) Munition=0
+[Demo]     Blau_Soldat_N10 pos=(-54, 0.0, 5) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Blau_Panzer_N12 pos=(-57, -0.0, 3) LP=1188 IDLE Ziel=- Munition=1
+[Demo]     Blau_Scharfschütze_N13 pos=(-35, 0.0, 8) LP=80 MOVE Ziel=- Munition=5
+[Demo]     Blau_Soldat_N14 pos=(-28, 0.0, 24) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Rot_Soldat_N3 pos=(14, 0.0, -70) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Soldat_N15 pos=(-17, 0.0, 51) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Panzer_N16 pos=(-8, -0.0, 41) LP=1200 MOVE Ziel=- Munition=1
+[Demo]     Blau_Hubschrauber_N17 pos=(-44, 2.7, 70) LP=600 Spieler Ziel=- Munition=60
+[Demo]  92.8s Modus=Direkt Blau=14 Rot=5 Spieler-LP=600 Munition=60 Pos=(-42, 16.8, 62) FPS=3
+[Demo]  94.6s Hubschrauber: Feind in Sicht, Feuer!
+[Demo]  94.8s Modus=Direkt Blau=15 Rot=5 Spieler-LP=600 Munition=59 Pos=(-31, 20.4, 24) FPS=3
+[Demo]  96.8s Modus=Direkt Blau=15 Rot=5 Spieler-LP=600 Munition=38 Pos=(-25, 20.4, 4) FPS=3
+[Demo]  98.8s Modus=Direkt Blau=15 Rot=5 Spieler-LP=600 Munition=18 Pos=(-25, 20.4, 4) FPS=3
+[Demo] 100.8s Modus=Direkt Blau=16 Rot=4 Spieler-LP=600 Munition=0 Pos=(-25, 20.4, 4) FPS=3
+[Demo]     Blau_TurmL pos=(-28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_TurmR pos=(28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Rot_Soldier5 pos=(55, 0.0, -6) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Rot_Soldier6 pos=(54, 0.0, -5) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Rot_TurmL pos=(-28, 0.0, -60) LP=1412 IDLE Ziel=- Munition=1
+[Demo]     Rot_TurmR pos=(28, 0.0, -60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Schützengraben_N1 pos=(-14, 0.0, 66) LP=900 IDLE Ziel=- Munition=100
+[Demo]     Blau_Geschützturm_N2 pos=(14, 0.0, 66) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Scharfschütze_N5 pos=(-37, 0.0, 6) LP=80 ATTACK Ziel=Rot_TurmL (67 m, Sicht=true) Munition=3
+[Demo]     Blau_Scharfschütze_N8 pos=(-36, 0.0, 6) LP=80 ATTACK Ziel=Rot_TurmL (66 m, Sicht=true) Munition=1
+[Demo]     Blau_Artillerie_N9 pos=(-32, -0.0, 6) LP=500 ATTACK Ziel=Rot_TurmL (66 m, Sicht=true) Munition=0
+[Demo]     Blau_Soldat_N10 pos=(-54, 0.0, 5) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Blau_Panzer_N12 pos=(-57, -0.0, 3) LP=1188 IDLE Ziel=- Munition=1
+[Demo]     Blau_Scharfschütze_N13 pos=(-36, 0.0, 7) LP=80 ATTACK Ziel=Rot_TurmL (67 m, Sicht=true) Munition=1
+[Demo]     Blau_Soldat_N14 pos=(-35, 0.0, 7) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Soldat_N15 pos=(-35, 0.0, 7) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Panzer_N16 pos=(-51, -0.0, 8) LP=1200 MOVE Ziel=- Munition=1
+[Demo]     Blau_Hubschrauber_N17 pos=(-25, 20.4, 4) LP=600 Spieler Ziel=- Munition=0
+[Demo]     Blau_Scharfschütze_N18 pos=(-17, 0.0, 50) LP=80 MOVE Ziel=- Munition=5
+[Demo]     Blau_Soldat_N19 pos=(-19, 0.0, 75) LP=100 MOVE Ziel=- Munition=30
+[Demo] 102.9s Modus=Direkt Blau=17 Rot=4 Spieler-LP=600 Munition=0 Pos=(-25, 20.4, 4) FPS=3
+[Demo] 104.9s Modus=Direkt Blau=17 Rot=4 Spieler-LP=600 Munition=47 Pos=(-25, 20.4, 4) FPS=3
+[Demo] 106.9s Modus=Direkt Blau=18 Rot=5 Spieler-LP=600 Munition=27 Pos=(-25, 20.4, 4) FPS=3
+[Demo] 108.9s Modus=Direkt Blau=18 Rot=5 Spieler-LP=600 Munition=7 Pos=(-25, 20.4, 4) FPS=3
+[Demo] 110.9s Modus=Direkt Blau=18 Rot=5 Spieler-LP=600 Munition=0 Pos=(-25, 20.4, 4) FPS=3
+[Demo]     Blau_TurmL pos=(-28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_TurmR pos=(28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Rot_Soldier5 pos=(55, 0.0, -6) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Rot_Soldier6 pos=(54, 0.0, -5) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Rot_TurmL pos=(-28, 0.0, -60) LP=1064 IDLE Ziel=- Munition=1
+[Demo]     Rot_TurmR pos=(28, 0.0, -60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Schützengraben_N1 pos=(-14, 0.0, 66) LP=900 IDLE Ziel=- Munition=100
+[Demo]     Blau_Geschützturm_N2 pos=(14, 0.0, 66) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Scharfschütze_N5 pos=(-37, 0.0, 6) LP=80 ATTACK Ziel=Rot_TurmL (67 m, Sicht=true) Munition=3
+[Demo]     Blau_Scharfschütze_N8 pos=(-36, 0.0, 6) LP=80 ATTACK Ziel=Rot_TurmL (66 m, Sicht=true) Munition=1
+[Demo]     Blau_Artillerie_N9 pos=(-32, -0.0, 6) LP=500 ATTACK Ziel=Rot_TurmL (66 m, Sicht=true) Munition=0
+[Demo]     Blau_Soldat_N10 pos=(-54, 0.0, 5) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Blau_Panzer_N12 pos=(-57, -0.0, 3) LP=1188 IDLE Ziel=- Munition=1
+[Demo]     Blau_Scharfschütze_N13 pos=(-36, 0.0, 7) LP=80 ATTACK Ziel=Rot_TurmL (67 m, Sicht=true) Munition=1
+[Demo]     Blau_Soldat_N14 pos=(-35, 0.0, 6) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Soldat_N15 pos=(-35, 0.0, 7) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Panzer_N16 pos=(-53, -0.0, 9) LP=1200 MOVE Ziel=- Munition=1
+[Demo]     Blau_Hubschrauber_N17 pos=(-25, 20.4, 4) LP=600 Spieler Ziel=- Munition=0
+[Demo]     Blau_Scharfschütze_N18 pos=(-35, 0.0, 8) LP=80 MOVE Ziel=- Munition=5
+[Demo]     Blau_Soldat_N19 pos=(-26, 0.0, 27) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Artillerie_N20 pos=(-11, -0.0, 39) LP=500 MOVE Ziel=- Munition=1
+[Demo]     Blau_Soldat_N21 pos=(-15, 0.0, 55) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Rot_Scharfschütze_N4 pos=(14, 0.0, -71) LP=80 MOVE Ziel=- Munition=5
+[Demo] 112.9s Modus=Direkt Blau=18 Rot=5 Spieler-LP=600 Munition=55 Pos=(-25, 20.4, 4) FPS=3
+[Demo] 115.0s Modus=Direkt Blau=19 Rot=5 Spieler-LP=600 Munition=35 Pos=(-25, 20.4, 4) FPS=4
+[Demo] 117.0s Modus=Direkt Blau=20 Rot=5 Spieler-LP=588 Munition=15 Pos=(-25, 20.4, 4) FPS=3
+[ModeManager] Direkt -> Kommando
+[Demo] 118.0s Kommandoansicht: alle Einheiten greifen das rote HQ an
+[Demo] 119.0s Modus=Kommando Blau=21 Rot=5 Spieler-LP=- Munition=- Pos=- FPS=4
+[Demo] 121.0s Modus=Kommando Blau=22 Rot=6 Spieler-LP=- Munition=- Pos=- FPS=4
+[Demo]     Blau_TurmL pos=(-28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_TurmR pos=(28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Rot_Soldier5 pos=(55, 0.0, -6) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Rot_Soldier6 pos=(54, 0.0, -5) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Rot_TurmL pos=(-28, 0.0, -60) LP=695 IDLE Ziel=- Munition=1
+[Demo]     Rot_TurmR pos=(28, 0.0, -60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Schützengraben_N1 pos=(-14, 0.0, 66) LP=900 IDLE Ziel=- Munition=100
+[Demo]     Blau_Geschützturm_N2 pos=(14, 0.0, 66) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Scharfschütze_N5 pos=(-37, 0.0, 6) LP=80 ATTACK Ziel=Rot_TurmL (67 m, Sicht=true) Munition=3
+[Demo]     Blau_Scharfschütze_N8 pos=(-36, 0.0, 6) LP=80 ATTACK Ziel=Rot_TurmL (66 m, Sicht=true) Munition=1
+[Demo]     Blau_Artillerie_N9 pos=(-32, -0.0, 6) LP=500 ATTACK Ziel=Rot_TurmL (66 m, Sicht=true) Munition=0
+[Demo]     Blau_Soldat_N10 pos=(-42, 0.0, -2) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Panzer_N12 pos=(-49, -0.0, -11) LP=1188 MOVE Ziel=- Munition=1
+[Demo]     Blau_Scharfschütze_N13 pos=(-36, 0.0, 7) LP=80 ATTACK Ziel=Rot_TurmL (67 m, Sicht=true) Munition=1
+[Demo]     Blau_Soldat_N14 pos=(-35, 0.0, 6) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Soldat_N15 pos=(-35, 0.0, 7) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Panzer_N16 pos=(-48, -0.0, -3) LP=1200 MOVE Ziel=- Munition=1
+[Demo]     Blau_Hubschrauber_N17 pos=(-15, 22.4, -32) LP=564 ATTACK Ziel=Rot_TurmL (38 m, Sicht=true) Munition=2
+[Demo]     Blau_Scharfschütze_N18 pos=(-34, 0.0, 7) LP=80 MOVE Ziel=- Munition=5
+[Demo]     Blau_Soldat_N19 pos=(-34, 0.0, 7) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Artillerie_N20 pos=(-44, -0.0, 4) LP=500 ATTACK Ziel=Rot_TurmL (66 m, Sicht=true) Munition=0
+[Demo]     Blau_Soldat_N21 pos=(-30, 0.0, 9) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Rot_Scharfschütze_N4 pos=(3, 0.0, -56) LP=80 ATTACK Ziel=Blau_Hubschrauber_N17 (38 m, Sicht=true) Munition=1
+[Demo]     Blau_Scharfschütze_N22 pos=(-16, 0.0, 53) LP=80 MOVE Ziel=- Munition=5
+[Demo]     Blau_Kampfjet_N23 pos=(-58, 45.0, 90) LP=450 MOVE Ziel=- Munition=80
+[Demo]     Blau_Panzer_N24 pos=(34, -0.0, 53) LP=1200 MOVE Ziel=- Munition=1
+[Demo]     Rot_Soldat_N5 pos=(20, 0.0, -79) LP=100 IDLE Ziel=- Munition=30
+[Demo]     Blau_Soldat_N25 pos=(-19, 0.0, 79) LP=100 MOVE Ziel=- Munition=30
+[Demo] 123.0s Modus=Kommando Blau=22 Rot=6 Spieler-LP=- Munition=- Pos=- FPS=3
+[CommanderAI] Rot verteidigt die Basis bei (8.404988, 13.78017, -65.17632)
+[Demo] 125.0s Modus=Kommando Blau=22 Rot=5 Spieler-LP=- Munition=- Pos=- FPS=4
+[CommanderAI] Rot: Basis wieder sicher
+[Demo] 127.1s Modus=Kommando Blau=23 Rot=4 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo] 129.1s Modus=Kommando Blau=23 Rot=2 Spieler-LP=- Munition=- Pos=- FPS=4
+[Demo] 131.1s Modus=Kommando Blau=23 Rot=2 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo]     Blau_TurmL pos=(-28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_TurmR pos=(28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Rot_Soldier5 pos=(36, 0.0, -37) LP=58 MOVE Ziel=- Munition=30
+[Demo]     Rot_TurmR pos=(28, 0.0, -60) LP=1885 IDLE Ziel=- Munition=1
+[Demo]     Blau_Schützengraben_N1 pos=(-14, 0.0, 66) LP=900 IDLE Ziel=- Munition=100
+[Demo]     Blau_Geschützturm_N2 pos=(14, 0.0, 66) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Scharfschütze_N5 pos=(-28, 0.0, -15) LP=80 MOVE Ziel=- Munition=5
+[Demo]     Blau_Scharfschütze_N8 pos=(-29, 0.0, -11) LP=80 MOVE Ziel=- Munition=5
+[Demo]     Blau_Artillerie_N9 pos=(-33, -0.0, -10) LP=500 MOVE Ziel=- Munition=0
+[Demo]     Blau_Soldat_N10 pos=(-19, 0.0, -44) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Panzer_N12 pos=(-26, -0.0, -57) LP=1188 ATTACK Ziel=Rot_TurmR (54 m, Sicht=true) Munition=0
+[Demo]     Blau_Scharfschütze_N13 pos=(-28, 0.0, -14) LP=80 MOVE Ziel=- Munition=5
+[Demo]     Blau_Soldat_N14 pos=(-28, 0.0, -19) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Soldat_N15 pos=(-29, 0.0, -12) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Panzer_N16 pos=(-25, -0.0, -49) LP=1200 ATTACK Ziel=Rot_TurmR (54 m, Sicht=true) Munition=1
+[Demo]     Blau_Hubschrauber_N17 pos=(-12, 22.1, -44) LP=528 ATTACK Ziel=Rot_TurmR (49 m, Sicht=true) Munition=16
+[Demo]     Blau_Scharfschütze_N18 pos=(-28, 0.0, -13) LP=80 MOVE Ziel=- Munition=5
+[Demo]     Blau_Soldat_N19 pos=(-28, 0.0, -18) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Artillerie_N20 pos=(-39, -0.0, -14) LP=500 MOVE Ziel=- Munition=0
+[Demo]     Blau_Soldat_N21 pos=(-29, 0.0, -10) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Scharfschütze_N22 pos=(-30, 0.0, 10) LP=80 MOVE Ziel=- Munition=5
+[Demo]     Blau_Kampfjet_N23 pos=(37, 8.7, -82) LP=447 ATTACK Ziel=Rot_Soldier5 (46 m, Sicht=true) Munition=75
+[Demo]     Blau_Panzer_N24 pos=(37, -0.0, 17) LP=1200 ATTACK Ziel=Rot_Soldier5 (53 m, Sicht=true) Munition=0
+[Demo]     Blau_Soldat_N25 pos=(-23, 0.0, 31) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Soldat_N26 pos=(-16, 0.0, 59) LP=100 MOVE Ziel=- Munition=30
+[CommanderAI] Rot verteidigt die Basis bei (50.57975, 8.500248, -82.49035)
+[Demo] 133.1s Modus=Kommando Blau=24 Rot=1 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo] 135.1s Modus=Kommando Blau=26 Rot=1 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo] 137.2s Modus=Kommando Blau=26 Rot=1 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo] 139.2s Modus=Kommando Blau=26 Rot=1 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo] 141.2s Modus=Kommando Blau=26 Rot=1 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo]     Blau_TurmL pos=(-28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_TurmR pos=(28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Rot_TurmR pos=(28, 0.0, -60) LP=526 IDLE Ziel=- Munition=0
+[Demo]     Blau_Schützengraben_N1 pos=(-14, 0.0, 66) LP=900 IDLE Ziel=- Munition=100
+[Demo]     Blau_Geschützturm_N2 pos=(14, 0.0, 66) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Scharfschütze_N5 pos=(-26, 0.0, -40) LP=80 ATTACK Ziel=Rot_TurmR (57 m, Sicht=true) Munition=2
+[Demo]     Blau_Scharfschütze_N8 pos=(-26, 0.0, -38) LP=80 MOVE Ziel=- Munition=5
+[Demo]     Blau_Artillerie_N9 pos=(-33, -0.0, -10) LP=500 MOVE Ziel=- Munition=0
+[Demo]     Blau_Panzer_N12 pos=(-24, -0.0, -60) LP=1188 MOVE Ziel=- Munition=0
+[Demo]     Blau_Scharfschütze_N13 pos=(-26, 0.0, -39) LP=80 MOVE Ziel=- Munition=2
+[Demo]     Blau_Soldat_N14 pos=(-29, 0.0, -49) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Soldat_N15 pos=(-24, 0.0, -40) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Panzer_N16 pos=(-25, -0.0, -49) LP=1200 ATTACK Ziel=Rot_TurmR (54 m, Sicht=true) Munition=0
+[Demo]     Blau_Hubschrauber_N17 pos=(-12, 22.1, -44) LP=528 ATTACK Ziel=Rot_TurmR (49 m, Sicht=true) Munition=5
+[Demo]     Blau_Scharfschütze_N18 pos=(-24, 0.0, -37) LP=80 MOVE Ziel=- Munition=4
+[Demo]     Blau_Soldat_N19 pos=(-28, 0.0, -49) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Artillerie_N20 pos=(-39, -0.0, -14) LP=500 MOVE Ziel=- Munition=0
+[Demo]     Blau_Soldat_N21 pos=(-29, 0.0, -38) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Scharfschütze_N22 pos=(-26, 0.0, -34) LP=80 MOVE Ziel=- Munition=5
+[Demo]     Blau_Kampfjet_N23 pos=(34, 9.4, 17) LP=447 ATTACK Ziel=Rot_TurmR (78 m, Sicht=true) Munition=75
+[Demo]     Blau_Panzer_N24 pos=(39, -0.0, -11) LP=1200 ATTACK Ziel=Rot_TurmR (50 m, Sicht=true) Munition=0
+[Demo]     Blau_Soldat_N25 pos=(-28, 0.0, -18) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Soldat_N26 pos=(-29, 0.0, 11) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Panzer_N27 pos=(37, -0.0, 9) LP=1200 MOVE Ziel=- Munition=1
+[Demo]     Blau_Scharfschütze_N28 pos=(-15, 0.0, 57) LP=80 MOVE Ziel=- Munition=5
+[Demo]     Blau_Hubschrauber_N29 pos=(-19, 22.1, -27) LP=600 MOVE Ziel=- Munition=60
+[Demo]     Blau_Soldat_N30 pos=(-20, 0.0, 84) LP=100 MOVE Ziel=- Munition=30
+[CommanderAI] Rot: Basis wieder sicher
+[Demo] 143.2s Modus=Kommando Blau=26 Rot=1 Spieler-LP=- Munition=- Pos=- FPS=4
+[CommanderAI] Rot verteidigt die Basis bei (15.5242, 8.589288, -82.391)
+[Demo] 145.2s Modus=Kommando Blau=26 Rot=0 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo] 147.2s Modus=Kommando Blau=27 Rot=0 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo] 149.3s Modus=Kommando Blau=27 Rot=0 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo] 151.3s Modus=Kommando Blau=28 Rot=0 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo]     Blau_TurmL pos=(-28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_TurmR pos=(28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Schützengraben_N1 pos=(-14, 0.0, 66) LP=900 IDLE Ziel=- Munition=100
+[Demo]     Blau_Geschützturm_N2 pos=(14, 0.0, 66) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Scharfschütze_N5 pos=(-25, 0.0, -46) LP=80 MOVE Ziel=- Munition=2
+[Demo]     Blau_Scharfschütze_N8 pos=(-29, 0.0, -45) LP=80 MOVE Ziel=- Munition=5
+[Demo]     Blau_Artillerie_N9 pos=(-33, -0.0, -10) LP=500 MOVE Ziel=- Munition=0
+[Demo]     Blau_Panzer_N12 pos=(-24, -0.0, -60) LP=1188 MOVE Ziel=- Munition=0
+[Demo]     Blau_Scharfschütze_N13 pos=(-27, 0.0, -46) LP=80 MOVE Ziel=- Munition=4
+[Demo]     Blau_Soldat_N14 pos=(-18, 0.0, -75) LP=100 MOVE Ziel=- Munition=16
+[Demo]     Blau_Soldat_N15 pos=(-19, 0.0, -65) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Panzer_N16 pos=(-27, -0.0, -54) LP=1200 MOVE Ziel=- Munition=1
+[Demo]     Blau_Hubschrauber_N17 pos=(-7, 22.0, -64) LP=528 MOVE Ziel=- Munition=15
+[Demo]     Blau_Scharfschütze_N18 pos=(-24, 0.0, -45) LP=80 MOVE Ziel=- Munition=0
+[Demo]     Blau_Soldat_N19 pos=(-22, 0.0, -69) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Artillerie_N20 pos=(-39, -0.0, -14) LP=500 MOVE Ziel=- Munition=0
+[Demo]     Blau_Soldat_N21 pos=(-24, 0.0, -56) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Scharfschütze_N22 pos=(-24, 0.0, -44) LP=80 MOVE Ziel=- Munition=2
+[Demo]     Blau_Kampfjet_N23 pos=(39, 11.2, -105) LP=447 MOVE Ziel=- Munition=75
+[Demo]     Blau_Panzer_N24 pos=(5, -0.0, -41) LP=1200 MOVE Ziel=- Munition=0
+[Demo]     Blau_Soldat_N25 pos=(-23, 0.0, -44) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Soldat_N26 pos=(-26, 0.0, -38) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Panzer_N27 pos=(10, -0.0, -35) LP=1200 MOVE Ziel=- Munition=1
+[Demo]     Blau_Scharfschütze_N28 pos=(-29, 0.0, 14) LP=80 MOVE Ziel=- Munition=5
+[Demo]     Blau_Hubschrauber_N29 pos=(-7, 22.0, -77) LP=600 MOVE Ziel=- Munition=22
+[Demo]     Blau_Soldat_N30 pos=(-22, 0.0, 35) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Soldat_N31 pos=(-17, 0.0, 63) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Artillerie_N32 pos=(32, -0.0, 71) LP=500 MOVE Ziel=- Munition=1
+[Demo] 153.3s Modus=Kommando Blau=28 Rot=0 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo] 155.3s Modus=Kommando Blau=28 Rot=0 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo] 157.3s Modus=Kommando Blau=29 Rot=0 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo] 159.3s Modus=Kommando Blau=29 Rot=0 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo] 161.4s Modus=Kommando Blau=29 Rot=0 Spieler-LP=- Munition=- Pos=- FPS=4
+[Demo]     Blau_TurmL pos=(-28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_TurmR pos=(28, 0.0, 60) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Schützengraben_N1 pos=(-14, 0.0, 66) LP=900 IDLE Ziel=- Munition=100
+[Demo]     Blau_Geschützturm_N2 pos=(14, 0.0, 66) LP=2000 IDLE Ziel=- Munition=1
+[Demo]     Blau_Scharfschütze_N5 pos=(-25, 0.0, -47) LP=80 MOVE Ziel=- Munition=2
+[Demo]     Blau_Scharfschütze_N8 pos=(-29, 0.0, -51) LP=80 MOVE Ziel=- Munition=0
+[Demo]     Blau_Artillerie_N9 pos=(-33, -0.0, -10) LP=500 MOVE Ziel=- Munition=0
+[Demo]     Blau_Panzer_N12 pos=(-24, -0.0, -60) LP=1188 MOVE Ziel=- Munition=0
+[Demo]     Blau_Scharfschütze_N13 pos=(-28, 0.0, -51) LP=80 MOVE Ziel=- Munition=0
+[Demo]     Blau_Soldat_N14 pos=(-18, 0.0, -75) LP=100 MOVE Ziel=- Munition=28
+[Demo]     Blau_Soldat_N15 pos=(-16, 0.0, -73) LP=100 MOVE Ziel=- Munition=9
+[Demo]     Blau_Panzer_N16 pos=(-27, -0.0, -55) LP=1200 MOVE Ziel=- Munition=1
+[Demo]     Blau_Hubschrauber_N17 pos=(-7, 22.0, -64) LP=528 MOVE Ziel=- Munition=3
+[Demo]     Blau_Scharfschütze_N18 pos=(-24, 0.0, -46) LP=80 MOVE Ziel=- Munition=0
+[Demo]     Blau_Soldat_N19 pos=(-19, 0.0, -75) LP=100 MOVE Ziel=- Munition=7
+[Demo]     Blau_Artillerie_N20 pos=(-39, -0.0, -14) LP=500 MOVE Ziel=- Munition=0
+[Demo]     Blau_Soldat_N21 pos=(-15, 0.0, -72) LP=100 MOVE Ziel=- Munition=0
+[Demo]     Blau_Scharfschütze_N22 pos=(-23, 0.0, -45) LP=80 MOVE Ziel=- Munition=2
+[Demo]     Blau_Kampfjet_N23 pos=(-17, 45.2, -33) LP=447 MOVE Ziel=- Munition=75
+[Demo]     Blau_Panzer_N24 pos=(-8, -0.0, -61) LP=1200 MOVE Ziel=- Munition=0
+[Demo]     Blau_Soldat_N25 pos=(-24, -0.0, -57) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Soldat_N26 pos=(-25, 0.0, -45) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Panzer_N27 pos=(-5, -0.0, -56) LP=1200 MOVE Ziel=- Munition=1
+[Demo]     Blau_Scharfschütze_N28 pos=(-27, 0.0, -31) LP=80 MOVE Ziel=- Munition=5
+[Demo]     Blau_Hubschrauber_N29 pos=(-7, 22.0, -77) LP=600 MOVE Ziel=- Munition=11
+[Demo]     Blau_Soldat_N30 pos=(-28, 0.0, -14) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Soldat_N31 pos=(-28, 0.0, 15) LP=100 MOVE Ziel=- Munition=30
+[Demo]     Blau_Artillerie_N32 pos=(37, -0.0, 8) LP=500 MOVE Ziel=- Munition=1
+[Demo]     Blau_Scharfschütze_N33 pos=(-16, 0.0, 61) LP=80 MOVE Ziel=- Munition=5
+[Building] Hauptquartier (Rot) zerstört
+[Demo] 163.0s Sieg! Der Gegner ist besiegt.
+[Demo] Partie entschieden nach 163.0s, Sieger: Blau
+[Demo] 163.4s Modus=Kommando Blau=30 Rot=0 Spieler-LP=- Munition=- Pos=- FPS=4
+[Demo] 165.4s Modus=Kommando Blau=30 Rot=1 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo] 167.4s Modus=Kommando Blau=30 Rot=0 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo] 168.0s Modus=Kommando Blau=30 Rot=0 Spieler-LP=- Munition=- Pos=- FPS=3
+[Demo] Ende, weiter mit dem Kartenrundgang
+[Map] Navmesh gebacken: 1697 Polygone
+[Map] Fahrzeug-Navmesh gebacken: 1467 Polygone
+[Main] Karte Flusstal geladen (Godot 4.8-stable (official))
+[Tour] Karte Flusstal
+[Main] Rot baut Fabrik bei (-16.0, 0.0, -140.0)
+[CommanderAI] Rot baut Fabrik
+[Map] Fahrzeug-Navmesh gebacken: 1484 Polygone
+[Main] Rot baut Kaserne bei (0.0, 0.0, -130.0)
+[CommanderAI] Rot baut Kaserne
+[Map] Fahrzeug-Navmesh gebacken: 1494 Polygone
+[Economy] Blau birgt 120 Metall aus Hubschrauber
+[Building] Kaserne (Rot) fertig gebaut
+[Map] Navmesh gebacken: 1410 Polygone
+[Map] Fahrzeug-Navmesh gebacken: 1443 Polygone
+[Main] Karte Hafenstadt geladen (Godot 4.8-stable (official))
+[Tour] Karte Hafenstadt
+[Main] Rot baut Fabrik bei (-30.0, 0.0, -156.0)
+[CommanderAI] Rot baut Fabrik
+[Map] Fahrzeug-Navmesh gebacken: 1465 Polygone
+[Main] Rot baut Kaserne bei (0.0, 0.0, -146.0)
+[CommanderAI] Rot baut Kaserne
+[Map] Fahrzeug-Navmesh gebacken: 1487 Polygone
+[Economy] Blau birgt 120 Metall aus Hubschrauber
+[SupplyPoint] Rathausplatz gehört jetzt Blau
+[Building] Kaserne (Rot) fertig gebaut
+[Map] Navmesh gebacken: 1867 Polygone
+[Map] Fahrzeug-Navmesh gebacken: 1834 Polygone
+[Main] Karte Gebirgspass geladen (Godot 4.8-stable (official))
+[Tour] Karte Gebirgspass
+[Main] Rot baut Fabrik bei (-30.0, 0.0, -188.0)
+[CommanderAI] Rot baut Fabrik
+[Map] Fahrzeug-Navmesh gebacken: 1830 Polygone
+[Main] Rot baut Kaserne bei (0.0, 0.0, -178.0)
+[CommanderAI] Rot baut Kaserne
+[Map] Fahrzeug-Navmesh gebacken: 1864 Polygone
+[Economy] Blau birgt 120 Metall aus Hubschrauber
+[Building] Kaserne (Rot) fertig gebaut
+[SupplyPoint] Grenzfort gehört jetzt Blau
+[Tour] Ende
+WARNING: 58 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 21 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+--------------------------------------------------------------------------------
+Done recording movie at path: /home/runner/work/ComConMIXBF/ComConMIXBF/build/video/gameplay.avi
+7740 frames at 30 FPS (movie length: 00:04:18:00), recorded in 00:40:49 (10% of real-time speed).
+CPU render time: 2013.46 seconds (average: 260.14 ms/frame)
+GPU render time: 2008.75 seconds (average: 259.53 ms/frame)
+Encoding time: 134.10 seconds (average: 17.33 ms/frame)
+--------------------------------------------------------------------------------
