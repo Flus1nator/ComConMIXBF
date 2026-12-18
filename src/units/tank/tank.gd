@@ -3,11 +3,12 @@ extends Unit
 ## Panzer: Kettenfahrwerk (TankMath), Turm folgt der Blickrichtung, Kanone mit Flächenschaden.
 ## Wie jede Einheit ohne Eingabe- und KI-Code; Controller setzen dieselben Intents wie beim Soldaten.
 
-const MIN_PITCH := deg_to_rad(-8.0)
-const MAX_PITCH := deg_to_rad(18.0)
 ## Szene der Besatzung, wenn der Panzer mit Besatzung gestartet ist und jemand aussteigt.
 const CREW_SCENE := "res://src/units/soldier/soldier.tscn"
 
+## Grenzen für die Rohrneigung (Grad).
+@export_range(-45.0, 0.0) var min_pitch_degrees: float = -8.0
+@export_range(0.0, 89.0) var max_pitch_degrees: float = 18.0
 ## Hat der Panzer eine Besatzung? Ohne Besatzung ist er untätig.
 @export var has_crew: bool = true
 ## Eingestiegener Soldat (aus dem Baum genommen) oder null.
@@ -76,7 +77,7 @@ func _exit_tree() -> void:
 
 ## Turm (Head) dreht zur Blickrichtung, das Rohr neigt sich in Grenzen.
 func _apply_look(delta: float) -> void:
-	head.rotation.x = clampf(aim_pitch, MIN_PITCH, MAX_PITCH)
+	head.rotation.x = clampf(aim_pitch, deg_to_rad(min_pitch_degrees), deg_to_rad(max_pitch_degrees))
 	var flat := Vector3(look_direction.x, 0.0, look_direction.z)
 	if flat.length_squared() < 0.0001:
 		return

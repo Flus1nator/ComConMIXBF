@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://src/components/production_component.gd" id="3_production"]
 [ext_resource type="Resource" path="res://src/data/units/tank.tres" id="4_tank"]
 [ext_resource type="Script" path="res://src/data/unit_data.gd" id="5_unit_data"]
+[ext_resource type="Resource" path="res://src/data/units/artillery.tres" id="6_artillery"]
 
 [node name="Factory" type="StaticBody3D"]
 script = ExtResource("1_building")
@@ -12,5 +13,5 @@ data = ExtResource("2_data")
 
 [node name="Production" type="Node" parent="."]
 script = ExtResource("3_production")
-options = Array[ExtResource("5_unit_data")]([ExtResource("4_tank")])
+options = Array[ExtResource("5_unit_data")]([ExtResource("4_tank"), ExtResource("6_artillery")])
 exit_distance = 5.0

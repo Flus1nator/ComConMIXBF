@@ -3,7 +3,8 @@ extends UnitController
 ## KI-Steuerung einer Einheit. Führt Befehle aus der Kommandoansicht aus und kämpft.
 ##
 ## Befehle sind Dictionaries, z. B. {"type": "move", "target": Vector3(...)} oder
-## {"type": "attack_building", "target": Building} (hinfahren, bis in Reichweite, dann beschießen).
+## {"type": "attack_building", "target": Building} (hinfahren, bis in Reichweite, dann beschießen) oder
+## {"type": "fire_at", "target": Vector3, "shots": int} (indirektes Feuer auf einen Punkt, 0 = ohne Ende).
 ## "move" läuft über den NavigationAgent3D der Einheit (falls vorhanden, sonst
 ## direkt).
 ## Zustände: IDLE (kein Befehl), MOVE (Befehl läuft), ATTACK (Feind in Sicht und
@@ -62,6 +63,12 @@ func _physics_process(delta: float) -> void:
 	if _scan_left <= 0.0:
 		_scan_left = scan_interval
 		_update_target()
+	# Feuerbefehl auf eine Position geht vor: die Artillerie bleibt bei ihrem Ziel.
+	if get_current_order().get("type", "") == "fire_at":
+		target = null
+		_set_state(State.ATTACK)
+		_process_fire_at(get_current_order())
+		return
 	if _is_target_valid():
 		_set_state(State.ATTACK)
 		_process_attack(delta)
@@ -106,6 +113,21 @@ func move_to(target: Vector3, queue: bool = false) -> void:
 		queue_order(order)
 	else:
 		set_order(order)
+
+
+## Kurzform: indirektes Feuer auf `point` (shots = 0: bis zum nächsten Befehl).
+func fire_at(point: Vector3, shots: int = 0, queue: bool = false) -> void:
+	var order := {"type": "fire_at", "target": point, "shots": shots}
+	if queue:
+		queue_order(order)
+	else:
+		set_order(order)
+
+
+## Kann die Einheit indirekt feuern (Artillerie)?
+func has_indirect_weapon() -> bool:
+	var u := unit as Unit
+	return u != null and u.weapon != null and u.weapon.data.indirect
 
 
 ## Kurzform: Gebäude angreifen. Feindliche Einheiten in Sicht haben Vorrang.
@@ -173,7 +195,7 @@ func _update_target() -> void:
 		return
 	# Aktuelles Ziel behalten, solange es sichtbar und in Reichweite ist.
 	if _is_target_valid() and u.global_position.distance_to(target.global_position) <= engage_range \
-			and has_line_of_sight(target):
+			and _can_engage(target):
 		_roll_aim_offset()
 		return
 	var enemies: Array[Unit] = []
@@ -184,12 +206,34 @@ func _update_target() -> void:
 			enemies.append(other)
 			positions.append(other.global_position)
 	var index := TargetSelection.pick_nearest(u.global_position, positions, engage_range,
-		func(i: int) -> bool: return has_line_of_sight(enemies[i]))
+		func(i: int) -> bool: return _can_engage(enemies[i]))
 	var new_target: Unit = null if index < 0 else enemies[index]
 	if new_target != target:
 		target = new_target
 		_reaction_left = u.data.reaction_time
 	_roll_aim_offset()
+
+
+## Darf auf `other` geschossen werden? Direktfeuer braucht Sichtlinie, indirektes Feuer nur Mindestabstand.
+func _can_engage(other: Unit) -> bool:
+	var u := unit as Unit
+	var offset := other.global_position - u.global_position
+	if u.weapon != null and Vector2(offset.x, offset.z).length() < u.weapon.data.min_range:
+		return false
+	return has_indirect_weapon() or has_line_of_sight(other)
+
+
+## Rohrneigung zu `point`: direkt, oder bei indirektem Feuer der Abschusswinkel der Flugbahn.
+func _pitch_to_point(eye: Vector3, point: Vector3) -> float:
+	if has_indirect_weapon():
+		var u := unit as Unit
+		var tank := u as Tank
+		var max_pitch := deg_to_rad(tank.max_pitch_degrees if tank != null else 85.0)
+		var pitch := Ballistics.firing_pitch(Vector2(point.x - eye.x, point.z - eye.z).length(), point.y - eye.y,
+			u.weapon.data.projectile_speed, u.weapon.projectile_gravity(), max_pitch)
+		if not is_nan(pitch):
+			return pitch
+	return TargetSelection.pitch_to(eye, point)
 
 
 func _is_target_valid() -> bool:
@@ -205,7 +249,7 @@ func _process_attack(delta: float) -> void:
 	var flat := Vector3(to_target.x, 0.0, to_target.z)
 	u.look_direction = flat.rotated(Vector3.UP, _aim_offset.x)
 	u.snap_look = false
-	u.aim_pitch = TargetSelection.pitch_to(eye, _aim_point(target)) + _aim_offset.y
+	u.aim_pitch = _pitch_to_point(eye, _aim_point(target)) + _aim_offset.y
 	if _reaction_left > 0.0:
 		_reaction_left -= delta
 		u.wants_fire = false
@@ -227,7 +271,7 @@ func _aim_point(other: Unit) -> Vector3:
 	var point := other.global_position + Vector3.UP * aim_height
 	var u := unit as Unit
 	# Projektilwaffen: Geschossabfall und Vorhalt ausgleichen, wie ein Spieler es auch muss.
-	if u != null and u.weapon != null and u.weapon.data.projectile_speed > 0.0:
+	if u != null and u.weapon != null and u.weapon.data.projectile_speed > 0.0 and not u.weapon.data.indirect:
 		point = Ballistics.aim_point(u.get_eye_position(), point, other.velocity,
 			u.weapon.data.projectile_speed, u.weapon.projectile_gravity())
 	return point
@@ -247,6 +291,9 @@ func _begin_order(order: Dictionary) -> void:
 	_reset_stuck_check()
 	var agent := _get_agent()
 	if order.get("type", "") == "move":
+		if agent != null:
+			agent.target_position = order["target"]
+	elif order.get("type", "") == "fire_at":
 		if agent != null:
 			agent.target_position = order["target"]
 	elif order.get("type", "") == "attack_building":
@@ -339,14 +386,17 @@ func _process_attack_building(order: Dictionary) -> void:
 	var aim_point := building.global_position + Vector3.UP * minf(size.y * 0.5, 2.0)
 	var offset := building.global_position - u.global_position
 	var distance := Vector2(offset.x, offset.z).length() - maxf(size.x, size.z) * 0.5
-	if distance <= get_engage_range() * 0.7 and _has_line_of_sight_to(building, aim_point):
+	var in_range := distance <= get_engage_range() * 0.7 and _has_line_of_sight_to(building, aim_point)
+	if has_indirect_weapon():
+		in_range = distance <= u.weapon.data.max_range * 0.85 and distance >= u.weapon.data.min_range
+	if in_range:
 		u.move_direction = Vector3.ZERO
 		u.wants_sprint = false
 		var eye := u.get_eye_position()
 		var flat := Vector3(aim_point.x - eye.x, 0.0, aim_point.z - eye.z)
 		u.look_direction = flat
 		u.snap_look = false
-		u.aim_pitch = TargetSelection.pitch_to(eye, aim_point)
+		u.aim_pitch = _pitch_to_point(eye, aim_point)
 		var aligned := TargetSelection.yaw_error_degrees(u.get_aim_direction(), flat) <= facing_tolerance_degrees
 		u.wants_fire = aligned and (u.weapon == null or u.weapon.state.ammo > 0)
 		_reset_stuck_check()
@@ -356,6 +406,68 @@ func _process_attack_building(order: Dictionary) -> void:
 	var agent := _get_agent()
 	if agent != null and not agent.is_navigation_finished():
 		next_point = agent.get_next_path_position()
+	var direction := next_point - u.global_position
+	direction.y = 0.0
+	if direction.length_squared() < 0.0001:
+		u.move_direction = Vector3.ZERO
+		return
+	direction = direction.normalized()
+	u.move_direction = direction
+	u.look_direction = direction
+
+
+func _process_fire_at(order: Dictionary) -> void:
+	var u := unit as Unit
+	if u.weapon == null:
+		_complete_current_order()
+		return
+	var point: Vector3 = order["target"]
+	var weapon_data := u.weapon.data
+	var offset := point - u.global_position
+	var distance := Vector2(offset.x, offset.z).length()
+	var flat := Vector3(offset.x, 0.0, offset.z)
+	u.wants_sprint = false
+	if distance > weapon_data.max_range * 0.95:
+		u.wants_fire = false
+		_drive_towards(point)
+		return
+	if distance < weapon_data.min_range and flat.length_squared() > 0.0001:
+		# Zu nah: zurücksetzen, Turm bleibt zum Ziel gerichtet.
+		u.wants_fire = false
+		u.move_direction = -flat.normalized()
+		u.look_direction = flat
+		return
+	u.move_direction = Vector3.ZERO
+	_reset_stuck_check()
+	var eye := u.get_eye_position()
+	var aim_flat := Vector3(point.x - eye.x, 0.0, point.z - eye.z)
+	u.look_direction = aim_flat
+	u.snap_look = false
+	u.aim_pitch = _pitch_to_point(eye, point)
+	# Abgegebene Schüsse zählen (Munition sinkt; Nachladen zählt nicht).
+	var ammo := u.weapon.state.ammo
+	var last_ammo: int = order.get("last_ammo", ammo)
+	if ammo < last_ammo:
+		order["shots_fired"] = int(order.get("shots_fired", 0)) + last_ammo - ammo
+	order["last_ammo"] = ammo
+	var shots: int = order.get("shots", 0)
+	if shots > 0 and int(order.get("shots_fired", 0)) >= shots:
+		u.wants_fire = false
+		_complete_current_order()
+		return
+	var aligned := TargetSelection.yaw_error_degrees(u.get_aim_direction(), aim_flat) <= facing_tolerance_degrees
+	u.wants_fire = aligned and ammo > 0
+
+
+## Fährt über das Navmesh (falls vorhanden) in Richtung `point`.
+func _drive_towards(point: Vector3) -> void:
+	var u := unit as Unit
+	var next_point := point
+	var agent := _get_agent()
+	if agent != null and not agent.is_navigation_finished():
+		var candidate := agent.get_next_path_position()
+		if Vector2(candidate.x - u.global_position.x, candidate.z - u.global_position.z).length() > 0.01:
+			next_point = candidate
 	var direction := next_point - u.global_position
 	direction.y = 0.0
 	if direction.length_squared() < 0.0001:
