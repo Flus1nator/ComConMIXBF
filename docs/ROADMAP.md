@@ -178,7 +178,7 @@ Vorabversion im Updater.
 
 ### Block J – Gegner-Kommandant
 
-- [ ] **AP 2.9 – Gegner-KI: Wirtschaft**
+- [x] **AP 2.9 – Gegner-KI: Wirtschaft**
   - `CommanderAI` (Logik-Klasse + Knoten) für Rot: baut Kaserne/Fabrik nach Bauliste, hält Produktion am Laufen,
     nimmt Nachschubpunkte ein
   - *Abnahme:* GUT-Tests für Bauentscheidungen; Rot wächst ohne Zutun
