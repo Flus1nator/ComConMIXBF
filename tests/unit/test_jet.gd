@@ -70,7 +70,7 @@ func test_ai_jet_loiters_near_its_point() -> void:
 
 func test_ai_jet_dives_on_ground_target() -> void:
 	var jet := _make_jet(Vector3(600, 45, -600))
-	var target := _make_ground_unit(Vector3(600, 0.1, -700))
+	var target := _make_ground_unit(Vector3(600, 0.1, -655))
 	await wait_physics_frames(20)
 	var ai := jet.ai_controller as AIController
 	assert_eq(ai.target, target, "Bodenziel erfasst")

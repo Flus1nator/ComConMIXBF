@@ -46,6 +46,9 @@ var is_selected: bool = false
 ## Waffe (optional).
 @onready var weapon: WeaponComponent = get_node_or_null("Head/Weapon")
 
+## Lebensbalken und roter Zielkreis (nur Darstellung, in _ready angelegt).
+var status_markers: StatusMarkers
+
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 var _default_fov: float = 0.0
 
@@ -58,6 +61,7 @@ func _ready() -> void:
 	add_to_group("units")
 	add_to_group("team_%d" % team)
 	_apply_team_color()
+	_create_status_markers()
 	if ai_controller != null:
 		ai_controller.activate(self)
 
@@ -146,12 +150,31 @@ func is_enemy_of_team(other_team: Teams.Team) -> bool:
 	return Teams.are_enemies(team, other_team)
 
 
-## Zeigt oder versteckt den Auswahlring.
+## Zeigt oder versteckt den Auswahlring und den Lebensbalken.
 func set_selected(value: bool) -> void:
 	is_selected = value
 	var ring := get_node_or_null("SelectionRing") as Node3D
 	if ring != null:
 		ring.visible = value
+	if status_markers != null:
+		status_markers.show_health(value)
+
+
+## Roter Kreis am Boden: die Einheit wird gerade angegriffen (gesetzt von der Kommando-UI).
+func set_targeted(value: bool) -> void:
+	if status_markers != null:
+		status_markers.set_targeted(value)
+
+
+func _create_status_markers() -> void:
+	var radius := 0.9
+	var ring := get_node_or_null("SelectionRing") as MeshInstance3D
+	if ring != null and ring.mesh is TorusMesh:
+		radius = (ring.mesh as TorusMesh).outer_radius
+	status_markers = StatusMarkers.new()
+	status_markers.name = "StatusMarkers"
+	add_child(status_markers)
+	status_markers.setup(health, clampf(radius * 1.6, 1.2, 4.0), head.position.y + 1.0, radius)
 
 
 ## Kamera für die Ego-Perspektive (oder null).

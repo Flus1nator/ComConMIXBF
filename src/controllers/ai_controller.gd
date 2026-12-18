@@ -4,7 +4,9 @@ extends UnitController
 ##
 ## Befehle sind Dictionaries, z. B. {"type": "move", "target": Vector3(...)} oder
 ## {"type": "attack_building", "target": Building} (hinfahren, bis in Reichweite, dann beschießen) oder
-## {"type": "fire_at", "target": Vector3, "shots": int} (indirektes Feuer auf einen Punkt, 0 = ohne Ende).
+## {"type": "fire_at", "target": Vector3, "shots": int} (indirektes Feuer auf einen Punkt, 0 = ohne Ende) oder
+## {"type": "attack", "target": Unit/Building} (gezielter Angriff des Spielers: verfolgen und beschießen, andere
+## Feinde haben keinen Vorrang; ist das Ziel zerstört, sucht die Einheit selbst das nächste in Sichtweite).
 ## "move" läuft über den NavigationAgent3D der Einheit (falls vorhanden, sonst
 ## direkt).
 ## Zustände: IDLE (kein Befehl), MOVE (Befehl läuft), ATTACK (Feind in Sicht und
@@ -78,6 +80,9 @@ func _physics_process(delta: float) -> void:
 		_set_state(State.ATTACK)
 		_process_fire_at(get_current_order())
 		return
+	if get_current_order().get("type", "") == "attack":
+		_process_attack_order(delta, get_current_order())
+		return
 	if _is_target_valid():
 		_set_state(State.ATTACK)
 		_process_attack(delta)
@@ -148,6 +153,34 @@ func attack_building(building: Building, queue: bool = false) -> void:
 		queue_order(order)
 	else:
 		set_order(order)
+
+
+## Kurzform: gezielter Angriff auf eine Einheit oder ein Gebäude. Ersetzt immer alle bisherigen Befehle
+## (jedes neue Ziel per Rechtsklick überschreibt das alte).
+func attack(target_node: Node3D) -> void:
+	set_order({"type": "attack", "target": target_node})
+
+
+## Ziel des laufenden gezielten Angriffs (oder null).
+func get_attack_target() -> Node3D:
+	var order := get_current_order()
+	var kind: String = order.get("type", "")
+	if kind != "attack" and kind != "attack_building":
+		return null
+	var node: Variant = order.get("target")
+	return node as Node3D if is_instance_valid(node) else null
+
+
+## Kann diese Einheit `target_node` überhaupt Schaden zufügen (Waffe passt zum Ziel)?
+func can_damage(target_node: Node3D) -> bool:
+	var u := unit as Unit
+	if u == null or u.weapon == null or target_node == null:
+		return false
+	if target_node is Unit:
+		return WeaponComponent.damage_factor(u.weapon.data, target_node as Unit) > 0.0
+	if target_node is Building:
+		return WeaponComponent.building_factor(u.weapon.data, (target_node as Building).data) > 0.0
+	return false
 
 
 func clear_orders() -> void:
@@ -320,10 +353,11 @@ func _begin_order(order: Dictionary) -> void:
 	elif order.get("type", "") == "fire_at":
 		if agent != null:
 			agent.target_position = order["target"]
-	elif order.get("type", "") == "attack_building":
-		var building: Variant = order.get("target")
-		if agent != null and is_instance_valid(building):
-			agent.target_position = (building as Node3D).global_position
+	elif order.get("type", "") in ["attack_building", "attack"]:
+		var node: Variant = order.get("target")
+		if agent != null and is_instance_valid(node):
+			agent.target_position = (node as Node3D).global_position
+			order["goal"] = (node as Node3D).global_position
 	order_started.emit(order)
 
 
@@ -438,6 +472,100 @@ func _process_attack_building(order: Dictionary) -> void:
 	direction = direction.normalized()
 	u.move_direction = direction
 	u.look_direction = direction
+
+
+## Gezielter Angriff: das befohlene Ziel verfolgen und beschießen, bis es zerstört ist.
+func _process_attack_order(delta: float, order: Dictionary) -> void:
+	var u := unit as Unit
+	var node: Variant = order.get("target")
+	if not _is_attackable(node):
+		_continue_with_next_target()
+		return
+	if node is Building:
+		target = null
+		_process_attack_building(order)
+		_set_state(State.ATTACK if u.wants_fire or u.move_direction.length_squared() < 0.01 else State.MOVE)
+		return
+	var enemy := node as Unit
+	var distance := u.global_position.distance_to(enemy.global_position)
+	if distance <= get_engage_range() and _can_engage(enemy):
+		if target != enemy:
+			target = enemy
+			_reaction_left = u.data.reaction_time
+			_roll_aim_offset()
+		_set_state(State.ATTACK)
+		_reset_stuck_check()
+		_process_attack(delta)
+		if u.data != null and u.data.is_aircraft:
+			u.vertical_input = 0.0
+		return
+	# Außer Reichweite oder ohne Sicht: hinterher.
+	target = null
+	u.wants_fire = false
+	_set_state(State.MOVE)
+	if _update_stuck(delta):
+		return
+	var agent := _get_agent()
+	var goal: Vector3 = order.get("goal", enemy.global_position)
+	if agent != null and goal.distance_to(enemy.global_position) > 3.0:
+		agent.target_position = enemy.global_position
+		order["goal"] = enemy.global_position
+	_drive_towards(enemy.global_position)
+
+
+## Lebt das Ziel noch und ist es ein Feind?
+func _is_attackable(node: Variant) -> bool:
+	if not is_instance_valid(node):
+		return false
+	var u := unit as Unit
+	if node is Unit:
+		return (node as Unit).is_alive() and u.is_enemy_of(node as Unit)
+	if node is Building:
+		return (node as Building).is_alive() and u.is_enemy_of_team((node as Building).team)
+	return false
+
+
+## Ziel zerstört: selbstständig das nächste Ziel in Sichtweite angreifen, sonst Befehl beenden.
+func _continue_with_next_target() -> void:
+	target = null
+	var next := pick_next_target()
+	if next == null:
+		_complete_current_order()
+		return
+	_orders[0] = {"type": "attack", "target": next}
+	_begin_order(_orders[0])
+
+
+## Nächstes Ziel nach einem zerstörten: die nächste feindliche Einheit in Sichtweite, gegen die die Waffe
+## wirkt; gibt es keine, das nächste feindliche Gebäude in Sichtweite. null = nichts in Sicht.
+func pick_next_target() -> Node3D:
+	var u := unit as Unit
+	if u == null or u.weapon == null or not u.is_inside_tree():
+		return null
+	var sight := u.data.sight_range
+	var best: Node3D = null
+	var best_distance := INF
+	for node in u.get_tree().get_nodes_in_group("units"):
+		var other := node as Unit
+		if other == null or other == u or not other.is_alive() or not u.is_enemy_of(other) or not can_damage(other):
+			continue
+		var distance := u.global_position.distance_to(other.global_position)
+		if distance <= sight and distance < best_distance:
+			best = other
+			best_distance = distance
+	if best != null:
+		return best
+	for node in u.get_tree().get_nodes_in_group("buildings"):
+		var building := node as Building
+		if building == null or not building.is_alive() or not u.is_enemy_of_team(building.team) \
+				or not can_damage(building):
+			continue
+		var size := building.data.size if building.data != null else Vector3(8, 4, 8)
+		var distance := u.global_position.distance_to(building.global_position) - maxf(size.x, size.z) * 0.5
+		if distance <= sight and distance < best_distance:
+			best = building
+			best_distance = distance
+	return best
 
 
 func _process_fire_at(order: Dictionary) -> void:

@@ -131,10 +131,11 @@ func test_vehicles_cost_metal_infantry_does_not() -> void:
 
 func test_start_resources_allow_a_real_opening() -> void:
 	var tanks := floori(float(EconomyRes.start_metal) / Tank.metal_cost)
-	assert_between(tanks, 2, 3, "zu Beginn reicht Metall für zwei bis drei Panzer")
+	assert_between(tanks, 5, 6, "zu Beginn reicht Metall für fünf bis sechs Panzer (verdoppelter Startvorrat)")
 	# Startgeld: Fabrik plus ein paar Soldaten, ohne erst warten zu müssen.
 	assert_gte(EconomyRes.start_money, Factory.cost + 4 * Soldier.cost)
 	assert_lt(EconomyRes.start_money, EconomyRes.money_cap)
+	assert_lt(EconomyRes.start_metal, EconomyRes.metal_cap)
 
 
 func test_salvage_is_worth_it_but_cannot_snowball() -> void:

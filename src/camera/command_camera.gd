@@ -3,7 +3,8 @@ extends Node3D
 ## Kommandokamera (RTS): Drehpunkt am Boden, Kamera als Kind darüber.
 ##
 ## Schwenken: cam_pan_* oder Bildschirmrand · Zoomen: cam_zoom_in/out (Mausrad) ·
-## Drehen: cam_rotate_left/right oder cam_rotate_drag (mittlere Maustaste ziehen).
+## Drehen: cam_rotate_left/right (Q/E) oder cam_rotate_drag (mittlere Maustaste waagerecht ziehen) ·
+## Kippen: cam_tilt_up/down (Bild auf/ab) oder mittlere Maustaste senkrecht ziehen.
 ## Ist nur in der Kommandoansicht aktiv (reagiert auf ModeManager.mode_changed).
 
 @export_group("Schwenken")
@@ -18,12 +19,24 @@ extends Node3D
 
 @export_group("Zoom")
 @export var min_distance: float = 12.0
-@export var max_distance: float = 110.0
+## Ganz hinausgezoomt passt die ganze Testkarte (200 × 200 m) ins Bild.
+@export var max_distance: float = 210.0
 @export var zoom_step: float = 8.0
 @export var zoom_smoothing: float = 10.0
 ## Neigung nah/fern in Grad (negativ = nach unten).
 @export var near_pitch: float = -38.0
-@export var far_pitch: float = -68.0
+@export var far_pitch: float = -84.0
+## Potenz der Zoom-Kurve für die Neigung (1 = linear).
+@export var pitch_curve: float = 1.6
+
+@export_group("Kippen")
+## Kippgeschwindigkeit mit Tasten (Grad/s).
+@export var tilt_speed: float = 60.0
+## Grad pro Pixel beim Ziehen mit der mittleren Maustaste.
+@export var drag_tilt_sensitivity: float = 0.2
+## Steilster und flachster erlaubter Blickwinkel (Grad, negativ = nach unten).
+@export var steepest_pitch: float = -89.0
+@export var flattest_pitch: float = -15.0
 
 @export_group("Drehen")
 @export var rotate_speed: float = 100.0
@@ -34,6 +47,8 @@ extends Node3D
 var _distance: float
 var _target_distance: float
 var _dragging := false
+## Vom Spieler eingestellter Kippwinkel (Grad) zusätzlich zur Zoom-Neigung.
+var _tilt: float = 0.0
 
 
 func _ready() -> void:
@@ -54,21 +69,43 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("cam_zoom_in"):
-		_target_distance = CommandCameraMath.zoom_distance(_target_distance, 1.0, zoom_step, min_distance, max_distance)
+		_target_distance = CommandCameraMath.zoom_distance(_target_distance, 1.0, _current_zoom_step(), min_distance, max_distance)
 	elif event.is_action_pressed("cam_zoom_out"):
-		_target_distance = CommandCameraMath.zoom_distance(_target_distance, -1.0, zoom_step, min_distance, max_distance)
+		_target_distance = CommandCameraMath.zoom_distance(_target_distance, -1.0, _current_zoom_step(), min_distance, max_distance)
 	elif event.is_action_pressed("cam_rotate_drag"):
 		_dragging = true
 	elif event.is_action_released("cam_rotate_drag"):
 		_dragging = false
 	elif event is InputEventMouseMotion and _dragging:
-		rotate_y(deg_to_rad(-(event as InputEventMouseMotion).relative.x * drag_rotate_sensitivity))
+		var relative := (event as InputEventMouseMotion).relative
+		rotate_y(deg_to_rad(-relative.x * drag_rotate_sensitivity))
+		add_tilt(-relative.y * drag_tilt_sensitivity)
 
 
 ## Setzt den Drehpunkt sofort auf eine Position (z. B. die zuletzt gesteuerte Einheit).
 func focus_on(world_position: Vector3) -> void:
 	global_position = CommandCameraMath.clamp_to_bounds(
 		Vector3(world_position.x, global_position.y, world_position.z), bounds)
+
+
+## Kippt die Kamera um `degrees` (positiv = flacher, Richtung Horizont; negativ = steiler, von oben).
+func add_tilt(degrees: float) -> void:
+	_tilt += degrees
+	# Nur so weit speichern, wie es bei irgendeinem Zoom eine Wirkung hat.
+	_tilt = clampf(_tilt, steepest_pitch - near_pitch, flattest_pitch - far_pitch)
+	_apply_zoom()
+
+
+## Aktueller Blickwinkel der Kamera in Grad (negativ = nach unten).
+func get_pitch() -> float:
+	return rad_to_deg(camera.rotation.x)
+
+
+## Zoomt sofort auf die angegebene Distanz (z. B. für Tests oder einen Übersichts-Knopf).
+func set_distance(distance: float) -> void:
+	_target_distance = clampf(distance, min_distance, max_distance)
+	_distance = _target_distance
+	_apply_zoom()
 
 
 ## Aktuelle Zoomdistanz (für Tests und Debug-Anzeige).
@@ -80,6 +117,13 @@ func _update_rotation(delta: float) -> void:
 	var turn := Input.get_axis("cam_rotate_right", "cam_rotate_left")
 	if turn != 0.0:
 		rotate_y(deg_to_rad(turn * rotate_speed * delta))
+	var tilt := Input.get_axis("cam_tilt_down", "cam_tilt_up")
+	if tilt != 0.0:
+		add_tilt(tilt * tilt_speed * delta)
+
+
+func _current_zoom_step() -> float:
+	return CommandCameraMath.zoom_step_for(_target_distance, zoom_step, reference_distance)
 
 
 func _update_pan(delta: float) -> void:
@@ -106,7 +150,8 @@ func _update_zoom(delta: float) -> void:
 
 func _apply_zoom() -> void:
 	var ratio := CommandCameraMath.zoom_ratio(_distance, min_distance, max_distance)
-	var pitch := CommandCameraMath.pitch_for_zoom(ratio, near_pitch, far_pitch)
+	var base := CommandCameraMath.curved_pitch_for_zoom(ratio, near_pitch, far_pitch, pitch_curve)
+	var pitch := CommandCameraMath.tilted_pitch(base, _tilt, steepest_pitch, flattest_pitch)
 	camera.position = CommandCameraMath.camera_offset(_distance, pitch)
 	camera.rotation = Vector3(deg_to_rad(pitch), 0.0, 0.0)
 

@@ -61,6 +61,9 @@ func _ready() -> void:
 		register_building(node as Building)
 	_result_label.visible = false
 	_update_mode_label(ModeManager.mode)
+	var markers := AttackMarkers.new()
+	markers.name = "AttackMarkers"
+	add_child(markers)
 
 
 ## Alle lebenden Einheiten eines Teams in dieser Partie.

@@ -31,6 +31,29 @@ static func pitch_for_zoom(ratio: float, near_pitch: float, far_pitch: float) ->
 	return lerpf(near_pitch, far_pitch, clampf(ratio, 0.0, 1.0))
 
 
+## Neigung mit Zoom-Kurve: Der Zoomanteil wird mit `curve` potenziert, damit die Kamera bei mittlerem
+## Zoom noch schräg schaut und erst ganz draußen fast senkrecht von oben.
+static func curved_pitch_for_zoom(ratio: float, near_pitch: float, far_pitch: float, curve: float) -> float:
+	return pitch_for_zoom(pow(clampf(ratio, 0.0, 1.0), maxf(curve, 0.01)), near_pitch, far_pitch)
+
+
+## Neigung plus vom Spieler eingestellter Kippwinkel `tilt` (Grad), begrenzt auf [steepest, flattest].
+## Beide Grenzen negativ (nach unten), steepest < flattest.
+static func tilted_pitch(base_pitch: float, tilt: float, steepest: float, flattest: float) -> float:
+	return clampf(base_pitch + tilt, steepest, flattest)
+
+
+## Größere Zoomschritte bei großer Entfernung, damit man schnell ganz hinauszoomt.
+static func zoom_step_for(distance: float, base_step: float, reference_distance: float) -> float:
+	return base_step * maxf(1.0, distance / maxf(reference_distance, 0.01))
+
+
+## Kameraabstand, bei dem ein Quadrat mit halber Kantenlänge `half_extent` (m) bei senkrechtem Blick
+## (Pitch -90°) und vertikalem Sichtfeld `fov_degrees` vollständig im Bild liegt.
+static func distance_to_fit(half_extent: float, fov_degrees: float) -> float:
+	return half_extent / tan(deg_to_rad(clampf(fov_degrees, 1.0, 179.0) * 0.5))
+
+
 ## Lokaler Versatz der Kamera relativ zum Drehpunkt am Boden.
 ## Die Kamera schaut entlang -Z und sitzt dafür hinter (+Z) und über dem Drehpunkt.
 static func camera_offset(distance: float, pitch_degrees: float) -> Vector3:

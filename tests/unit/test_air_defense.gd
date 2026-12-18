@@ -53,7 +53,7 @@ func test_flak_prefers_aircraft_over_closer_ground_target() -> void:
 	add_child_autofree(soldier)
 	var heli: Unit = HeliScene.instantiate()
 	heli.team = Teams.Team.RED
-	heli.position = Vector3(800, 25, -880)
+	heli.position = Vector3(800, 25, -850)
 	add_child_autofree(heli)
 	heli.ai_controller.deactivate()
 	soldier.ai_controller.deactivate()

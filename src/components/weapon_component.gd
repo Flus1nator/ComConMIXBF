@@ -17,6 +17,8 @@ signal reload_finished
 
 const FLASH_TIME := 0.05
 const IMPACT_TIME := 0.25
+const TRACER_TIME := 0.07
+const EXPLOSION_TIME := 0.6
 
 @export var data: WeaponData
 
@@ -230,7 +232,14 @@ static func should_damage(shooter: Unit, target: Unit) -> bool:
 func _show_effects(end_point: Vector3, did_hit: bool) -> void:
 	_flash_left = FLASH_TIME
 	_flash.visible = true
-	if not did_hit or not is_inside_tree():
+	if not is_inside_tree():
+		return
+	if data.projectile_speed <= 0.0:
+		_spawn_tracer(global_position, end_point)
+	if not did_hit:
+		return
+	if data.is_explosive():
+		_spawn_explosion(end_point)
 		return
 	var impact := MeshInstance3D.new()
 	impact.mesh = _impact_mesh
@@ -239,3 +248,72 @@ func _show_effects(end_point: Vector3, did_hit: bool) -> void:
 	add_child(impact)
 	impact.global_position = end_point
 	_impacts.append([impact, IMPACT_TIME])
+
+
+## Größe der sichtbaren Explosion (Radius in m) einer Waffe mit Sprengwirkung.
+static func explosion_radius(weapon_data: WeaponData) -> float:
+	return clampf(weapon_data.splash_radius * 0.6, 0.8, 6.0)
+
+
+## Leuchtspur vom Rohr zum Einschlag (kurz sichtbar), damit jeder Schuss erkennbar ist.
+func _spawn_tracer(from: Vector3, to: Vector3) -> void:
+	var length := from.distance_to(to)
+	if length < 0.5:
+		return
+	var tracer := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	var thick := data.is_explosive()
+	mesh.top_radius = 0.06 if thick else 0.025
+	mesh.bottom_radius = mesh.top_radius
+	mesh.height = length
+	mesh.radial_segments = 6
+	mesh.rings = 1
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = Color(1.0, 0.85, 0.4, 0.9)
+	mesh.material = material
+	tracer.mesh = mesh
+	tracer.top_level = true
+	tracer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(tracer)
+	var middle := (from + to) * 0.5
+	var direction := (to - from).normalized()
+	var up_axis := Vector3.FORWARD if absf(direction.dot(Vector3.UP)) > 0.99 else Vector3.UP
+	var basis_x := direction.cross(up_axis).normalized()
+	var basis_z := basis_x.cross(direction).normalized()
+	tracer.global_transform = Transform3D(Basis(basis_x, direction, basis_z), middle)
+	_impacts.append([tracer, TRACER_TIME])
+
+
+## Feuerball am Einschlag: zeigt sichtbar, dass eine Sprengwaffe getroffen hat.
+func _spawn_explosion(point: Vector3) -> void:
+	var radius := explosion_radius(data)
+	var ball := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius * 2.0
+	mesh.radial_segments = 16
+	mesh.rings = 8
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = Color(1.0, 0.55, 0.1, 0.85)
+	mesh.material = material
+	ball.mesh = mesh
+	ball.top_level = true
+	ball.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(ball)
+	ball.global_position = point
+	ball.scale = Vector3.ONE * 0.3
+	var light := OmniLight3D.new()
+	light.light_color = Color(1.0, 0.6, 0.2)
+	light.light_energy = 6.0
+	light.omni_range = radius * 4.0
+	ball.add_child(light)
+	var tween := ball.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(ball, "scale", Vector3.ONE, EXPLOSION_TIME * 0.4)
+	tween.tween_property(material, "albedo_color:a", 0.0, EXPLOSION_TIME)
+	tween.tween_property(light, "light_energy", 0.0, EXPLOSION_TIME)
+	tween.chain().tween_callback(ball.queue_free)

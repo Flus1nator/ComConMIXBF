@@ -97,7 +97,11 @@ einer Sache liegen nebeneinander.
    und Nachschubpunkten. Metall (`TeamEconomy.metal`) bezahlt Fahrzeuge (`UnitData.metal_cost`) und kommt nur durch
    Bergung zerstörter feindlicher Fahrzeuge (`MatchEconomy`) plus eine kleine Notreserve. Beide haben eine
    Obergrenze. Balancing-Grenzen stehen als Tests in `tests/unit/test_balance.gd` (Rechnungen in `BalanceMath`).
-11. **Keine Netzwerkannahmen jetzt, aber keine Sackgassen.** Spielzustand ändert sich nur in der
+11. **Befehle und Anzeigen.** Ein Rechtsklick auf einen sichtbaren Feind wird zu `AIController.attack(ziel)`. Das
+   ersetzt immer alle Befehle, hat Vorrang vor näheren Feinden, und nach dem Abschuss wählt die KI selbst das nächste
+   Ziel in Sichtweite (`pick_next_target`). Lebensbalken und roter Zielkreis sind reine Darstellung
+   (`StatusMarkers` an Unit/Building). Gesteuert werden sie von Auswahl, `AttackMarkers` und HUD, nie von der Spiellogik.
+12. **Keine Netzwerkannahmen jetzt, aber keine Sackgassen.** Spielzustand ändert sich nur in der
    Spiellogik, nie direkt im Eingabe-Code.
 
 ## Code-Konventionen
