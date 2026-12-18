@@ -34,6 +34,8 @@ signal stuck_detected
 @export var aim_height: float = 1.1
 ## Kommt die Einheit beim Bewegen so lange (s) kaum voran, gilt sie als festgefahren.
 @export var stuck_time: float = 1.5
+## Radius der Warteschleife für Flugzeuge (m).
+@export var loiter_radius: float = 80.0
 
 var state: State = State.IDLE
 ## Aktuelles Ziel (oder null).
@@ -49,6 +51,8 @@ var _stuck_check_position: Vector3 = Vector3.ZERO
 var _stuck_tracking: bool = false
 var _sidestep_left: float = 0.0
 var _sidestep_direction: Vector3 = Vector3.ZERO
+## Flugzeuge kreisen ohne Befehl um diesen Punkt (gesetzt beim Wechsel nach IDLE).
+var _loiter_point: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
@@ -62,6 +66,8 @@ func _physics_process(delta: float) -> void:
 	var u_air := unit as Unit
 	if u_air.data != null and u_air.data.is_aircraft:
 		u_air.vertical_input = HeliMath.hold_altitude_input(u_air.get_altitude(), u_air.data.cruise_altitude)
+		# Außerhalb des Angriffs waagerecht fliegen (der Angriff setzt Neigung und Höhe selbst).
+		u_air.aim_pitch = 0.0
 	_scan_left -= delta
 	if _scan_left <= 0.0:
 		_scan_left = scan_interval
@@ -75,6 +81,8 @@ func _physics_process(delta: float) -> void:
 	if _is_target_valid():
 		_set_state(State.ATTACK)
 		_process_attack(delta)
+		if u_air.data != null and u_air.data.is_aircraft:
+			u_air.vertical_input = 0.0
 		return
 	target = null
 	(unit as Unit).wants_fire = false
@@ -156,6 +164,7 @@ func is_idle() -> bool:
 
 func activate(target_unit: Node3D) -> void:
 	super(target_unit)
+	_loiter_point = target_unit.global_position if target_unit.is_inside_tree() else target_unit.position
 	_scan_left = 0.0
 	target = null
 	# Nach dem Zurückgeben durch den Spieler den laufenden Befehl neu aufnehmen.
@@ -285,6 +294,8 @@ func _set_state(new_state: State) -> void:
 		return
 	state = new_state
 	_reset_stuck_check()
+	if new_state == State.IDLE and unit != null:
+		_loiter_point = unit.global_position
 	if new_state != State.ATTACK and unit != null:
 		(unit as Unit).wants_fire = false
 	state_changed.emit(new_state)
@@ -496,6 +507,10 @@ func _idle() -> void:
 	var u := unit as Unit
 	u.move_direction = Vector3.ZERO
 	u.wants_sprint = false
+	# Flugzeuge können nicht anhalten: Warteschleife fliegen.
+	if u.data != null and u.data.min_speed > 0.0:
+		u.look_direction = JetMath.orbit_direction(u.global_position, _loiter_point, loiter_radius)
+		u.snap_look = false
 	# Kampfpause nutzen: halb leeres Magazin nachladen.
 	if u.weapon != null and u.weapon.state.ammo * 2 < u.weapon.data.magazine_size:
 		u.wants_reload = true

@@ -1,5 +1,5 @@
 class_name Helicopter
-extends Unit
+extends Aircraft
 ## Hubschrauber: schwebt, steigt und sinkt über vertical_input, dreht zur Blickrichtung und fliegt mit
 ## move_direction. Am Boden (gelandet) fliegt er erst los, wenn er abhebt. Wie jede Einheit ohne
 ## Eingabe- und KI-Code; Rechnungen in HeliMath.
@@ -32,19 +32,6 @@ func _physics_process(delta: float) -> void:
 ## Gelandet: am Boden und ohne Steigwunsch.
 func is_landed() -> bool:
 	return get_altitude() < 0.6 and vertical_input <= 0.0
-
-
-## Höhe über Grund (Strahl nach unten, ignoriert sich selbst). Ohne Boden: Weltposition y.
-func get_altitude() -> float:
-	if not is_inside_tree():
-		return global_position.y
-	var from := global_position + Vector3.UP * 0.2
-	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 500.0)
-	query.exclude = [get_rid()]
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	if hit.is_empty():
-		return global_position.y
-	return maxf(global_position.y - (hit["position"] as Vector3).y, 0.0)
 
 
 func _animate(delta: float, altitude: float) -> void:
