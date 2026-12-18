@@ -179,14 +179,77 @@ func add_house(node_name: String, at: Vector3, size: Vector3, yaw_degrees: float
 	return body
 
 
-## Brücke: Fahrbahn und Geländer. `center` liegt auf Fahrbahnhöhe, `length` entlang der Drehung (Z-Achse).
-func add_bridge(node_name: String, center: Vector3, length: float, width: float, yaw_degrees: float = 0.0) -> void:
+## Brücke: Fahrbahn, Geländer und Auffahrten. `center` liegt auf Fahrbahnhöhe, `length` entlang der Drehung
+## (Z-Achse). An beiden Enden führt eine flache Rampe (`ramp_length`) bis auf das Gelände, damit keine Stufe
+## entsteht, an der Fahrzeuge hängen bleiben (die Wegfindung würde die Stufe sonst überbrücken, die Physik nicht).
+func add_bridge(node_name: String, center: Vector3, length: float, width: float, yaw_degrees: float = 0.0,
+		ramp_length: float = 7.0) -> void:
 	add_block(node_name, center + Vector3.DOWN * 0.5, Vector3(width, 0.6, length), &"concrete", yaw_degrees, "Bridges")
 	var basis := Basis(Vector3.UP, deg_to_rad(yaw_degrees))
+	var deck_top := center.y + 0.1
+	for end in [-1.0, 1.0]:
+		var top := center + basis * Vector3(0, 0, end * length * 0.5)
+		top.y = deck_top
+		var foot := center + basis * Vector3(0, 0, end * (length * 0.5 + ramp_length))
+		foot.y = ground_height(foot.x, foot.z) - 0.05
+		add_ramp("%sRamp%s" % [node_name, "N" if end < 0 else "S"], top, foot, width, &"concrete", "Bridges", true)
 	for side in [-1.0, 1.0]:
 		var offset := basis * Vector3(side * (width * 0.5 - 0.25), 0.1, 0)
-		add_block("%sRail%s" % [node_name, "L" if side < 0 else "R"], center + offset, Vector3(0.5, 0.9, length * 0.9),
+		add_block("%sRail%s" % [node_name, "L" if side < 0 else "R"], center + offset, Vector3(0.5, 0.9, length),
 			&"concrete", yaw_degrees, "Bridges")
+
+
+## Schräge Platte von `top` (Oberkante, oben) nach `foot` (Oberkante, unten). Das untere Ende ragt einen Meter
+## in den Boden, damit die Oberfläche ohne Kante ins Gelände übergeht.
+## Mit `rails` bekommt die Rampe seitliche Geländer, damit niemand von der Seite auf die Rampe steigt.
+func add_ramp(node_name: String, top: Vector3, foot: Vector3, width: float, kind: StringName,
+		group: String = "Structures", rails: bool = false) -> StaticBody3D:
+	var run := foot - top
+	var flat := Vector3(run.x, 0.0, run.z)
+	var extended := foot + run.normalized() * 1.0
+	var slope_length := (extended - top).length()
+	var thickness := 0.6
+	var body := StaticBody3D.new()
+	body.name = node_name
+	var mesh_instance := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(width, thickness, slope_length)
+	mesh_instance.mesh = box
+	mesh_instance.material_override = MapMaterials.get_material(kind)
+	body.add_child(mesh_instance)
+	var shape := CollisionShape3D.new()
+	var box_shape := BoxShape3D.new()
+	box_shape.size = box.size
+	shape.shape = box_shape
+	body.add_child(shape)
+	_holder(navigation_region, group).add_child(body, true)
+	# Lokale +Z zeigt den Hang hinunter; die Oberkante liegt eine halbe Dicke über der Mitte.
+	var forward := (extended - top).normalized()
+	var right := Vector3.UP.cross(flat.normalized()).normalized()
+	var up := forward.cross(right).normalized()
+	if up.y < 0.0:
+		right = -right
+		up = -up
+	var basis := Basis(right, up, forward)
+	var middle := (top + extended) * 0.5 - up * thickness * 0.5
+	body.transform = Transform3D(basis, middle)
+	if rails:
+		for side in [-1.0, 1.0]:
+			var rail := MeshInstance3D.new()
+			rail.name = "Rail%s" % ("L" if side < 0 else "R")
+			var rail_box := BoxMesh.new()
+			rail_box.size = Vector3(0.5, 0.9, slope_length)
+			rail.mesh = rail_box
+			rail.material_override = MapMaterials.get_material(kind)
+			rail.position = Vector3(side * (width * 0.5 - 0.25), thickness * 0.5 + 0.45, 0)
+			body.add_child(rail)
+			var rail_shape := CollisionShape3D.new()
+			var rail_box_shape := BoxShape3D.new()
+			rail_box_shape.size = rail_box.size
+			rail_shape.shape = rail_box_shape
+			rail_shape.position = rail.position
+			body.add_child(rail_shape)
+	return body
 
 
 ## Wasserfläche. Tiefes Wasser (blocks_infantry) liegt unter der Navigation und sperrt alle Bodentruppen.

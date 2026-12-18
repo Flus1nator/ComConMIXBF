@@ -42,3 +42,11 @@ static func combine(current: Array, picked: Array, additive: bool, toggle: bool)
 		else:
 			result.append(unit)
 	return result
+
+
+## Einheiten vom selben Typ (gleiche UnitData) wie `reference`, z. B. für den Doppelklick.
+static func same_type(units: Array, reference: Object) -> Array:
+	if reference == null:
+		return []
+	var wanted: Variant = reference.get("data")
+	return units.filter(func(u): return u is Object and is_instance_valid(u) and (u as Object).get("data") == wanted)

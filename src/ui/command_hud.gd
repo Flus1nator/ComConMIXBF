@@ -25,6 +25,10 @@ func _process(_delta: float) -> void:
 	if not visible:
 		return
 	_label.text = summary_text([] if selection == null else selection.get_selected())
+	if selection != null:
+		var line := groups_text(selection.groups)
+		if not line.is_empty():
+			_label.text += "\n" + line
 
 
 ## Zusammenfassung der Auswahl, z. B. "3 Einheiten ausgewählt · Leben 240 / 300".
@@ -43,6 +47,26 @@ static func summary_text(units: Array) -> String:
 		return "Keine Einheit ausgewählt"
 	var noun := "Einheit" if count == 1 else "Einheiten"
 	return "%d %s ausgewählt · Leben %d / %d" % [count, noun, ceili(current), roundi(maximum)]
+
+
+## Kurzübersicht der Gruppen, z. B. "[1] 4 Soldat  [2] 2 Panzer" (leer ohne Gruppen).
+static func groups_text(groups: ControlGroups) -> String:
+	var parts: Array[String] = []
+	for i in ControlGroups.GROUP_COUNT:
+		var members := groups.members(i)
+		if members.is_empty():
+			continue
+		var counts := {}
+		for unit in members:
+			var label := "Einheit"
+			if unit is Unit and (unit as Unit).data != null:
+				label = (unit as Unit).data.display_name
+			counts[label] = int(counts.get(label, 0)) + 1
+		var names: Array[String] = []
+		for label: String in counts:
+			names.append("%d %s" % [counts[label], label])
+		parts.append("[%s] %s" % [ControlGroups.key_label(i), ", ".join(names)])
+	return "  ".join(parts)
 
 
 func _on_mode_changed(new_mode: int, _old_mode: int) -> void:

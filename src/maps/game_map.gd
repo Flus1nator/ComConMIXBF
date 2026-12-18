@@ -12,6 +12,12 @@ signal navigation_ready
 
 ## Abstand der Fahrzeug-Wegfindung zu Hindernissen (m), etwa halbe Panzerbreite plus Luft.
 const VEHICLE_AGENT_RADIUS := 2.0
+## Höchste Stufe, die die Wegfindung verbindet (m). Bewusst eine Zelle (0,25 m): durch die Rundung auf Zellen
+## entspricht das echten Kanten bis etwa 0,5 m, die Einheiten mit `UnitData.step_height` noch übersteigen.
+const NAV_MAX_CLIMB := 0.25
+## Steilster Hang, den die Fahrzeug-Wegfindung nutzt (Grad). Flacher als für Soldaten, weil Fahrzeuge an
+## steilen Hängen hängen bleiben oder abrutschen.
+const VEHICLE_MAX_SLOPE := 30.0
 
 ## Beschreibung der Karte (Name, Grenzen, Licht). Ohne Info gelten 200 × 200 m.
 @export var info: MapInfo
@@ -31,6 +37,7 @@ func _ready() -> void:
 	# Eigene Kopie je Partie: Szenen teilen Unterressourcen, und ein Hintergrund-Backen der vorigen Partie
 	# darf nicht mit dem Start der nächsten kollidieren.
 	navigation_region.navigation_mesh = navigation_region.navigation_mesh.duplicate()
+	navigation_region.navigation_mesh.agent_max_climb = NAV_MAX_CLIMB
 	_build_layout()
 	_create_vehicle_navigation()
 	navigation_region.bake_finished.connect(_on_bake_finished, CONNECT_ONE_SHOT)
@@ -88,6 +95,8 @@ static func make_vehicle_mesh(base: NavigationMesh) -> NavigationMesh:
 	mesh.clear_polygons()
 	mesh.agent_radius = VEHICLE_AGENT_RADIUS
 	mesh.agent_height = 2.5
+	mesh.agent_max_climb = NAV_MAX_CLIMB
+	mesh.agent_max_slope = minf(mesh.agent_max_slope, VEHICLE_MAX_SLOPE)
 	return mesh
 
 

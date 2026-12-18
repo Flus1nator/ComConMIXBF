@@ -15,6 +15,8 @@ extends Resource
 @export_range(0.1, 200.0) var acceleration: float = 40.0
 ## Sprunggeschwindigkeit nach oben in m/s (0 = kann nicht springen).
 @export_range(0.0, 20.0) var jump_velocity: float = 4.5
+## Höchste Kante in Metern, über die die Einheit ohne Sprung steigt (passt zu `agent_max_climb` der Navmeshes).
+@export_range(0.0, 1.0) var step_height: float = 0.6
 ## Drehgeschwindigkeit des Körpers in Grad/s, wenn die KI steuert.
 @export_range(1.0, 1080.0) var turn_speed: float = 540.0
 

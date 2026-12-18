@@ -52,10 +52,21 @@ func test_capture_contested_or_empty_does_not_move() -> void:
 
 
 func test_capture_speed_is_capped() -> void:
-	var three := CaptureLogic.step(0.0, 3, 0, 1.0, 8.0)
+	var five := CaptureLogic.step(0.0, 5, 0, 1.0, 8.0)
 	var ten := CaptureLogic.step(0.0, 10, 0, 1.0, 8.0)
-	assert_almost_eq(ten, three, 0.0001)
+	assert_almost_eq(ten, five, 0.0001)
 	assert_lt(CaptureLogic.step(0.0, 0, 1, 1.0, 8.0), 0.0, "Rot schiebt Richtung -1")
+
+
+func test_more_units_capture_faster() -> void:
+	# Eine Einheit wie bisher (capture_time), jede weitere beschleunigt bis zum Fünffachen.
+	var one := CaptureLogic.step(0.0, 1, 0, 1.0, 8.0)
+	assert_almost_eq(one, 1.0 / 8.0, 0.0001)
+	for count in range(2, CaptureLogic.MAX_SPEED_FACTOR + 1):
+		assert_almost_eq(CaptureLogic.step(0.0, count, 0, 1.0, 8.0), count / 8.0, 0.0001)
+	assert_eq(CaptureLogic.speed_factor(0), 0)
+	assert_eq(CaptureLogic.speed_factor(4), 4)
+	assert_eq(CaptureLogic.speed_factor(20), CaptureLogic.MAX_SPEED_FACTOR)
 
 
 func test_owner_is_neutralised_before_capture() -> void:

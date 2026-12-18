@@ -28,7 +28,7 @@ func _physics_process(delta: float) -> void:
 	_apply_look(delta)
 	_apply_aim(delta)
 	wants_jump = false
-	move_and_slide()
+	move_with_step()
 	_apply_weapon_intents()
 
 
