@@ -152,7 +152,7 @@ Vorabversion im Updater.
 
 ### Block H – Panzer
 
-- [ ] **AP 2.5 – Panzer als Fahrzeug**
+- [x] **AP 2.5 – Panzer als Fahrzeug**
   - `Unit` für Fahrzeuge: Ketten-Fahrverhalten (Gas, Lenken, Drehen auf der Stelle), Turm und Rohr folgen der
     Blickrichtung, Kanone mit Projektil und Flächenschaden, Panzerung (Gewehre machen kaum Schaden)
   - KI-Panzer: fährt Befehle über das Navmesh, greift an
