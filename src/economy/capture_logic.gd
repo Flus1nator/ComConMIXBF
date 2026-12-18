@@ -9,6 +9,8 @@ extends RefCounted
 
 const NO_TEAM := -1
 const MAX_SPEED_FACTOR := 3
+## Rundungstoleranz: aufsummierte Schritte erreichen ±1 sonst evtl. nie ganz.
+const EPSILON := 0.0001
 
 
 ## Neuer control-Wert nach `delta` Sekunden.
@@ -26,7 +28,12 @@ static func step(control: float, blue_count: int, red_count: int, delta: float, 
 	if direction == 0.0:
 		return control
 	var speed := float(mini(count, MAX_SPEED_FACTOR)) / capture_time
-	return clampf(control + direction * speed * delta, -1.0, 1.0)
+	var result := clampf(control + direction * speed * delta, -1.0, 1.0)
+	if absf(result) > 1.0 - EPSILON:
+		result = signf(result)
+	elif absf(result) < EPSILON:
+		result = 0.0
+	return result
 
 
 ## Besitzer nach einer control-Änderung.
