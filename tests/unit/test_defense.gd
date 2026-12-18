@@ -126,3 +126,45 @@ func test_plan_builds_defense_late() -> void:
 	assert_eq(actions[0]["building"], TurretData)
 	state["defenses"] = CommanderPlan.MAX_DEFENSES
 	assert_eq(CommanderPlan.decide(state, catalog).size(), 0, "nicht mehr als MAX_DEFENSES")
+
+
+func test_tank_trap_only_takes_explosive_damage() -> void:
+	var rifle: WeaponData = load("res://src/data/weapons/rifle.tres")
+	var sniper: WeaponData = load("res://src/data/weapons/sniper_rifle.tres")
+	var cannon: WeaponData = load("res://src/data/weapons/cannon.tres")
+	var howitzer: WeaponData = load("res://src/data/weapons/howitzer.tres")
+	assert_true(TankTrapData.explosive_only)
+	assert_eq(WeaponComponent.building_factor(rifle, TankTrapData), 0.0, "Gewehr prallt ab")
+	assert_eq(BalanceMath.time_to_destroy(sniper, TankTrapData), INF)
+	assert_gt(WeaponComponent.building_factor(cannon, TankTrapData), 0.0)
+	assert_gt(WeaponComponent.building_factor(rifle, BarracksData), 0.0, "normale Gebäude unverändert")
+	# Abbau dauert etwa so lange wie Sprengen (±25 %).
+	var blast := minf(BalanceMath.time_to_destroy(cannon, TankTrapData), BalanceMath.time_to_destroy(howitzer, TankTrapData))
+	assert_between(TankTrapData.dismantle_time, blast * 0.75, blast * 1.25)
+
+
+func test_dismantle_damage_math() -> void:
+	assert_almost_eq(Building.dismantle_damage(1500.0, 15.0, 1, 1.0), 100.0, 0.001)
+	assert_almost_eq(Building.dismantle_damage(1500.0, 15.0, 2, 1.0), 200.0, 0.001, "zwei Soldaten doppelt so schnell")
+	assert_almost_eq(Building.dismantle_damage(1500.0, 15.0, 10, 1.0), 100.0 * Building.MAX_DISMANTLERS, 0.001)
+	assert_eq(Building.dismantle_damage(1500.0, 0.0, 3, 1.0), 0.0, "nicht abbaubar")
+	assert_eq(Building.dismantle_damage(1500.0, 15.0, 0, 1.0), 0.0)
+
+
+func test_enemy_soldiers_dismantle_tank_trap() -> void:
+	var trap := _main.place_building(TankTrapData, Teams.Team.BLUE,
+		Transform3D(Basis.IDENTITY, Vector3(-34, 0, 60))) as Building
+	trap.advance_construction(TankTrapData.build_time + 1.0)
+	var friend: Unit = SoldierScene.instantiate()
+	friend.team = Teams.Team.BLUE
+	friend.position = Vector3(-34, 0.1, 58.5)
+	_main.get_node("Units").add_child(friend)
+	assert_eq(trap.count_dismantlers(), 0, "eigene Soldaten bauen nicht ab")
+	var enemy: Unit = SoldierScene.instantiate()
+	enemy.team = Teams.Team.RED
+	enemy.position = Vector3(-34, 0.1, 61.5)
+	_main.get_node("Units").add_child(enemy)
+	assert_eq(trap.count_dismantlers(), 1)
+	var before := trap.health.current_health
+	trap.dismantle(1.0, 1)
+	assert_almost_eq(before - trap.health.current_health, trap.health.max_health / TankTrapData.dismantle_time, 0.01)

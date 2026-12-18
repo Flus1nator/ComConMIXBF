@@ -208,6 +208,9 @@ func _nearest_enemy_building(from: Vector3) -> Building:
 		var building := node as Building
 		if building == null or building.team == team or not building.is_alive():
 			continue
+		# Hindernisse (Panzersperren) sind kein Angriffsziel einer Welle.
+		if building.data != null and building.data.dismantle_time > 0.0:
+			continue
 		var distance := from.distance_squared_to(building.global_position)
 		if distance < best_distance:
 			best_distance = distance

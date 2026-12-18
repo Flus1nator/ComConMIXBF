@@ -91,7 +91,8 @@ einer Sache liegen nebeneinander.
    noch Produktionsgebäude hat (`MatchRules`). Bewaffnete Verteidigung (Schützengraben, Geschützturm) ist eine
    **stationäre Einheit** (`DefenseStructure`, `UnitData.is_structure`): Sie wird über das Baumenü errichtet
    (`BuildingData` mit ihrer Szene), hat AI- und Spieler-Controller wie jede Einheit, nimmt aber keine
-   Marschbefehle an und gehört nicht zu KI-Wellen. Unbewaffnete Hindernisse (Panzersperre) sind Gebäude.
+   Marschbefehle an und gehört nicht zu KI-Wellen. Unbewaffnete Hindernisse (Panzersperre) sind Gebäude; `BuildingData.explosive_only`
+   lässt nur Waffen mit Sprengwirkung wirken, `dismantle_time` erlaubt feindlichen Soldaten den Abbau.
 10. **Zwei Rohstoffe.** Geld (`TeamEconomy.money`) bezahlt Truppen und Gebäude und kommt stetig aus Grundeinkommen
    und Nachschubpunkten. Metall (`TeamEconomy.metal`) bezahlt Fahrzeuge (`UnitData.metal_cost`) und kommt nur durch
    Bergung zerstörter feindlicher Fahrzeuge (`MatchEconomy`) plus eine kleine Notreserve. Beide haben eine

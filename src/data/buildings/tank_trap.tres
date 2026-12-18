@@ -11,3 +11,5 @@ build_time = 6.0
 size = Vector3(6, 1.4, 1.6)
 is_defense = true
 scene_path = "res://src/buildings/tank_trap/tank_trap.tscn"
+explosive_only = true
+dismantle_time = 16.0

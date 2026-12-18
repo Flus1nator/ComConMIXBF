@@ -270,7 +270,8 @@ Ziel: Werte, die zueinander passen, besseres Zielen und eine Wirtschaft mit zwei
 - [x] **AP 3b.2 – Verteidigung, Startrohstoffe, Kontrast**
   - Startbetrag 1500 Geld / 450 Metall, damit man sofort loslegen kann
   - Verteidigung im HQ-Baumenü: Schützengraben (MG) und Geschützturm (Kanone) als stationäre Einheiten, die
-    automatisch verteidigen und übernommen werden können; Panzersperre als Hindernis. Verteidigung darf auch
+    automatisch verteidigen und übernommen werden können; Panzersperre als Hindernis (nur durch Sprengwirkung zerstörbar oder von feindlichen Soldaten
+    abzubauen, ca. 16 s wie beim Sprengen). Verteidigung darf auch
     an gehaltenen Nachschubpunkten stehen. Die KI baut bis zu zwei Geschütztürme
   - Kräftigere Farben und mehr Kontrast (Umgebung, Boden, Teamfarben), Demo zeigt die Verteidigung
   - *Abnahme:* GUT-Tests für Bau, Übernehmen, Stillstand, Bauanker und KI-Plan der Verteidigung

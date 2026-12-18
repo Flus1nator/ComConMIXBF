@@ -142,7 +142,7 @@ func _apply_hit(end_point: Vector3, collider: Object, shooter: Unit) -> void:
 		hit_unit.emit(target, applied)
 	var building := collider as Building
 	if building != null and should_damage_building(shooter, building):
-		var building_damage := building.take_damage(data.damage * data.building_damage_factor, shooter)
+		var building_damage := building.take_damage(data.damage * building_factor(data, building.data), shooter)
 		hit_building.emit(building, building_damage)
 	if data.splash_radius > 0.0 and collider != null and is_inside_tree():
 		apply_splash(end_point, shooter, collider)
@@ -164,7 +164,7 @@ func apply_splash(center: Vector3, shooter: Unit, direct_hit: Object = null) -> 
 			continue
 		var falloff := splash_falloff(building.global_position.distance_to(center), data.splash_radius + 4.0)
 		if falloff > 0.0:
-			building.take_damage(data.splash_damage * falloff * data.building_damage_factor, shooter)
+			building.take_damage(data.splash_damage * falloff * building_factor(data, building.data), shooter)
 
 
 ## Anteil des Flächenschadens bei `distance` (1 im Zentrum, 0 ab `radius`).
@@ -172,6 +172,14 @@ static func splash_falloff(distance: float, radius: float) -> float:
 	if radius <= 0.0:
 		return 0.0
 	return clampf(1.0 - distance / radius, 0.0, 1.0)
+
+
+## Schadensfaktor gegen ein Gebäude: building_damage_factor, aber 0 für Waffen ohne Sprengwirkung gegen
+## Gebäude, die nur durch Explosionen zerstört werden können (BuildingData.explosive_only, z. B. Panzersperre).
+static func building_factor(weapon_data: WeaponData, target: BuildingData) -> float:
+	if target != null and target.explosive_only and not weapon_data.is_explosive():
+		return 0.0
+	return weapon_data.building_damage_factor
 
 
 ## Schaden eines direkten Treffers gegen `target` (Luft-/Bodenfaktor, Panzerung bei Fahrzeugen).

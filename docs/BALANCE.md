@@ -21,7 +21,7 @@ Dauerfeuer ohne Fehlschüsse und ohne Flächenschaden; im Spiel dauert es also l
 | Hauptquartier | 5000 | – | – |
 | Schützengraben (MG, gepanzert) | 900 | 150 | – |
 | Geschützturm (Kanone, gepanzert) | 2000 | 450 | – |
-| Panzersperre | 1500 | 60 | – |
+| Panzersperre (nur Sprengwirkung, Abbau 16 s) | 1500 | 60 | – |
 
 ## Zeit bis zur Zerstörung (eine Waffe, Dauerfeuer)
 
@@ -41,7 +41,9 @@ Rollen: Infanterie gegen Infanterie, Panzer gegen Panzer und Gebäude, Artilleri
 Hubschrauber gegen Bodentruppen, Flugabwehr gegen Luftfahrzeuge. Gewehre richten gegen Fahrzeuge, Luftfahrzeuge
 und Gebäude kaum etwas aus. Verteidigung: Der Geschützturm gewinnt das Duell gegen einen Panzer (25 s gegen
 36 s), der Schützengraben hält Infanterie auf; beide sind gepanzert, gegen Artillerie und Luftangriffe aber
-verwundbar (der Turm trifft keine Luftziele).
+verwundbar (der Turm trifft keine Luftziele). Die Panzersperre nehmen nur Waffen mit Sprengwirkung
+(Flächenschaden) auseinander: Panzerkanone 16 s, Haubitze 15 s. Ein feindlicher Soldat direkt daneben baut sie
+in 16 s ab, zwei in 8 s, höchstens drei zählen.
 
 ## Rohstoffe
 

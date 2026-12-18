@@ -11,8 +11,8 @@ static func hit_damage_vs_unit(weapon: WeaponData, target: UnitData) -> float:
 
 
 ## Schaden eines direkten Treffers gegen ein Gebäude.
-static func hit_damage_vs_building(weapon: WeaponData) -> float:
-	return weapon.damage * weapon.building_damage_factor
+static func hit_damage_vs_building(weapon: WeaponData, target: BuildingData = null) -> float:
+	return weapon.damage * WeaponComponent.building_factor(weapon, target)
 
 
 ## Treffer, bis `health` Lebenspunkte bei `per_hit` Schaden aufgebraucht sind (-1 = unmöglich).
@@ -41,7 +41,7 @@ static func time_to_kill(weapon: WeaponData, target: UnitData) -> float:
 
 ## Sekunden, bis eine Waffe ein Gebäude dieses Typs zerstört (INF = unmöglich).
 static func time_to_destroy(weapon: WeaponData, target: BuildingData) -> float:
-	var hits := hits_to_kill(target.max_health, hit_damage_vs_building(weapon))
+	var hits := hits_to_kill(target.max_health, hit_damage_vs_building(weapon, target))
 	return INF if hits < 0 else time_for_shots(weapon, hits)
 
 

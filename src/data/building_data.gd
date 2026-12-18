@@ -12,6 +12,11 @@ extends Resource
 @export var size: Vector3 = Vector3(8, 4, 8)
 ## Kann das Gebäude Einheiten herstellen? Ein Team mit Produktion ist ohne Einheiten nicht besiegt.
 @export var is_producer: bool = false
+## Nur Waffen mit Sprengwirkung beschädigen das Gebäude (Panzersperre); Gewehre prallen ab.
+@export var explosive_only: bool = false
+## Sekunden, die ein feindlicher Soldat direkt daneben zum Abbauen braucht (0 = nicht abbaubar).
+## Mehrere Soldaten bauen schneller ab (höchstens Building.MAX_DISMANTLERS).
+@export var dismantle_time: float = 0.0
 ## Verteidigungsbauwerk: darf auch nahe gehaltener Nachschubpunkte stehen, nicht nur an der Basis.
 @export var is_defense: bool = false
 ## Szene des Gebäudes (als Pfad, damit Szene und Daten sich nicht gegenseitig laden). Eine Szene mit
