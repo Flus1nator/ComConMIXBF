@@ -42,6 +42,8 @@ func _physics_process(delta: float) -> void:
 	if _log_left <= 0.0:
 		_log_left = 2.0
 		_log_status()
+		if int(round(_time)) % 10 == 0:
+			_log_units()
 	if _ended_at >= 0.0:
 		_release_inputs()
 		if _time - _ended_at > 4.0:
@@ -201,6 +203,26 @@ func _log_status() -> void:
 	print("[Demo] %5.1fs Modus=%s Blau=%d Rot=%d Spieler-LP=%s Munition=%s FPS=%d" % [_time,
 		ModeManager.mode_name(ModeManager.mode), main.get_team_units(Teams.Team.BLUE).size(),
 		main.get_team_units(Teams.Team.RED).size(), hp, ammo, Engine.get_frames_per_second()])
+
+
+## Ausführliche Lage je Einheit (Position, Zustand, Ziel), alle 10 s im Log.
+func _log_units() -> void:
+	for node in get_tree().get_nodes_in_group("units"):
+		var unit := node as Unit
+		if unit == null:
+			continue
+		var ai := unit.ai_controller as AIController
+		var state := "Spieler" if ModeManager.possessed_unit == unit else "?"
+		var target := "-"
+		if ai != null and ai.is_active():
+			state = ["IDLE", "MOVE", "ATTACK"][ai.state]
+			if ai.target != null and is_instance_valid(ai.target):
+				target = "%s (%.0f m, Sicht=%s)" % [ai.target.name,
+					unit.global_position.distance_to(ai.target.global_position), ai.has_line_of_sight(ai.target)]
+		print("[Demo]     %s pos=(%.0f, %.1f, %.0f) LP=%d %s Ziel=%s Munition=%s" % [unit.name,
+			unit.global_position.x, unit.global_position.y, unit.global_position.z,
+			ceili(unit.health.current_health), state, target,
+			"-" if unit.weapon == null else str(unit.weapon.state.ammo)])
 
 
 func _release_inputs() -> void:
