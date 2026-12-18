@@ -14,3 +14,6 @@ turn_speed = 540.0
 sight_range = 60.0
 reaction_time = 0.5
 aim_error_degrees = 2.0
+cost = 100
+build_time = 6.0
+scene_path = "res://src/units/soldier/soldier.tscn"

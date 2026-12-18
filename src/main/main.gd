@@ -22,6 +22,7 @@ const SoldierScene := preload("res://src/units/soldier/soldier.tscn")
 var winner: int = MatchRules.NO_WINNER
 
 var _cycle := UnitCycle.new()
+var _produced_count: Dictionary = {}
 
 
 func _ready() -> void:
@@ -30,11 +31,14 @@ func _ready() -> void:
 	_spawn_team(Teams.Team.RED)
 	_command_hud.selection = selection
 	_supply_hud.economy = economy
+	($Hud/ProductionPanel as ProductionPanel).selection = selection
 	ModeManager.possess_requested.connect(_on_possess_requested)
 	ModeManager.mode_changed.connect(_on_mode_changed)
 	ModeManager.switch_unit_requested.connect(_on_switch_unit_requested)
 	GameEvents.unit_died.connect(_on_unit_died)
 	GameEvents.building_destroyed.connect(_on_building_destroyed)
+	for node in get_tree().get_nodes_in_group("buildings"):
+		register_building(node as Building)
 	_result_label.visible = false
 	_update_mode_label(ModeManager.mode)
 
@@ -120,6 +124,39 @@ func get_team_buildings(team: Teams.Team) -> Array[Building]:
 		if building != null and building.team == team and building.is_alive() and not building.is_queued_for_deletion():
 			result.append(building)
 	return result
+
+
+## Verbindet ein Gebäude mit der Partie (Nachschub-Konto, fertige Einheiten).
+func register_building(building: Building) -> void:
+	if building == null:
+		return
+	var production := building.get_production()
+	if production == null:
+		return
+	production.account = economy.get_team(building.team)
+	if not production.unit_ready.is_connected(_on_unit_ready):
+		production.unit_ready.connect(_on_unit_ready.bind(building.team))
+
+
+## Erzeugt eine fertig gebaute Einheit am Ausgang und schickt sie zum Sammelpunkt.
+func spawn_unit(data: UnitData, team: Teams.Team, spawn: Transform3D, rally: Vector3) -> Unit:
+	if data == null or data.scene_path.is_empty():
+		return null
+	var scene := load(data.scene_path) as PackedScene
+	if scene == null:
+		return null
+	var unit: Unit = scene.instantiate()
+	unit.team = team
+	_produced_count[team] = int(_produced_count.get(team, 0)) + 1
+	unit.name = "%s_%s_N%d" % [Teams.name_of(team), data.display_name, _produced_count[team]]
+	unit.transform = spawn
+	_units.add_child(unit)
+	orders.order_move([unit], rally)
+	return unit
+
+
+func _on_unit_ready(data: UnitData, spawn: Transform3D, rally: Vector3, team: Teams.Team) -> void:
+	spawn_unit(data, team, spawn, rally)
 
 
 func _on_building_destroyed(_building: Node3D) -> void:

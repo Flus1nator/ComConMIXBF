@@ -12,7 +12,7 @@ config_version=5
 
 config/name="ComConMIXBF"
 config/description="RTS-Kommandoansicht trifft Ego-Shooter: Einheiten jederzeit selbst übernehmen."
-config/version="0.2.0-alpha.2"
+config/version="0.2.0-alpha.3"
 run/main_scene="res://src/main/main_menu.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 

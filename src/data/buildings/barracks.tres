@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/building_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Kaserne"
+max_health = 1000.0
+cost = 300
+build_time = 20.0
+size = Vector3(10, 4, 7)
+is_producer = true

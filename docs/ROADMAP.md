@@ -140,7 +140,7 @@ Vorabversion im Updater.
 
 ### Block G – Basisbau
 
-- [ ] **AP 2.3 – Kaserne baut Soldaten**
+- [x] **AP 2.3 – Kaserne baut Soldaten**
   - Kaserne als Gebäude mit Bau-Warteschlange (Kosten, Bauzeit, max. 5 in der Schlange), Sammelpunkt per Rechtsklick
   - Kommando-UI: Gebäude auswählen, Bauknöpfe, Fortschrittsbalken
   - *Abnahme:* GUT-Tests für Warteschlange und Kosten; neue Soldaten laufen zum Sammelpunkt

@@ -10,6 +10,7 @@ signal destroyed(building: Building)
 @export var team: Teams.Team = Teams.Team.BLUE
 
 var health: HealthComponent
+var is_selected: bool = false
 
 
 func _ready() -> void:
@@ -41,6 +42,19 @@ func is_enemy_of(other: Node) -> bool:
 ## Anzeigename aus den Daten.
 func get_display_name() -> String:
 	return data.display_name if data != null else "Gebäude"
+
+
+## Produktion des Gebäudes (oder null).
+func get_production() -> ProductionComponent:
+	return get_node_or_null("Production") as ProductionComponent
+
+
+## Markiert das Gebäude als ausgewählt (Rahmen am Boden).
+func set_selected(value: bool) -> void:
+	is_selected = value
+	var frame := get_node_or_null("SelectionFrame") as Node3D
+	if frame != null:
+		frame.visible = value
 
 
 func is_producer() -> bool:
@@ -79,6 +93,20 @@ func _build_placeholder() -> void:
 		roof_material.albedo_color = Teams.color_of(team)
 		roof.material_override = roof_material
 		add_child(roof)
+	if not has_node("SelectionFrame"):
+		var frame_mesh := BoxMesh.new()
+		frame_mesh.size = Vector3(size.x + 1.2, 0.08, size.z + 1.2)
+		var frame := MeshInstance3D.new()
+		frame.name = "SelectionFrame"
+		frame.mesh = frame_mesh
+		frame.position.y = 0.05
+		var frame_material := StandardMaterial3D.new()
+		frame_material.albedo_color = Color(0.4, 1.0, 0.4, 0.6)
+		frame_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		frame_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		frame.material_override = frame_material
+		frame.visible = false
+		add_child(frame)
 
 
 func _on_died() -> void:
