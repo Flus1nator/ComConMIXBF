@@ -1,0 +1,283 @@
+[gd_resource type="Resource" script_class="SoundLibrary" load_steps=28 format=3]
+
+[ext_resource type="Script" path="res://src/audio/sound_entry.gd" id="1_entry"]
+[ext_resource type="Script" path="res://src/audio/sound_library.gd" id="2_lib"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("1_entry")
+id = &"rifle_shot"
+paths = PackedStringArray("res://assets/audio/weapons/rifle_shot.ogg", "res://assets/audio/weapons/rifle_shot_b.ogg", "res://assets/audio/weapons/rifle_shot_c.ogg")
+bus = &"SFX"
+volume_db = -4.0
+pitch_variance = 0.06
+max_distance = 150.0
+max_voices = 10
+loop = false
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("1_entry")
+id = &"mg_shot"
+paths = PackedStringArray("res://assets/audio/weapons/mg_burst.ogg", "res://assets/audio/weapons/mg_burst_b.ogg")
+bus = &"SFX"
+volume_db = -5.0
+pitch_variance = 0.05
+max_distance = 170.0
+max_voices = 6
+loop = false
+
+[sub_resource type="Resource" id="e2"]
+script = ExtResource("1_entry")
+id = &"sniper_shot"
+paths = PackedStringArray("res://assets/audio/weapons/sniper_shot.ogg")
+bus = &"SFX"
+volume_db = 0.0
+pitch_variance = 0.03
+max_distance = 260.0
+max_voices = 4
+loop = false
+
+[sub_resource type="Resource" id="e3"]
+script = ExtResource("1_entry")
+id = &"cannon_shot"
+paths = PackedStringArray("res://assets/audio/weapons/tank_cannon.ogg")
+bus = &"SFX"
+volume_db = 2.0
+pitch_variance = 0.05
+max_distance = 320.0
+max_voices = 6
+loop = false
+
+[sub_resource type="Resource" id="e4"]
+script = ExtResource("1_entry")
+id = &"flak_shot"
+paths = PackedStringArray("res://assets/audio/explosions/flak_bursts.ogg")
+bus = &"SFX"
+volume_db = -3.0
+pitch_variance = 0.06
+max_distance = 260.0
+max_voices = 4
+loop = false
+
+[sub_resource type="Resource" id="e5"]
+script = ExtResource("1_entry")
+id = &"artillery_shot"
+paths = PackedStringArray("res://assets/audio/weapons/tank_cannon_b.ogg")
+bus = &"SFX"
+volume_db = 3.0
+pitch_variance = 0.05
+max_distance = 400.0
+max_voices = 4
+loop = false
+
+[sub_resource type="Resource" id="e6"]
+script = ExtResource("1_entry")
+id = &"explosion_small"
+paths = PackedStringArray("res://assets/audio/explosions/explosion_small.ogg")
+bus = &"SFX"
+volume_db = 0.0
+pitch_variance = 0.1
+max_distance = 250.0
+max_voices = 8
+loop = false
+
+[sub_resource type="Resource" id="e7"]
+script = ExtResource("1_entry")
+id = &"explosion_large"
+paths = PackedStringArray("res://assets/audio/explosions/explosion_large.ogg", "res://assets/audio/explosions/artillery_impact_distant.ogg")
+bus = &"SFX"
+volume_db = 4.0
+pitch_variance = 0.08
+max_distance = 450.0
+max_voices = 6
+loop = false
+
+[sub_resource type="Resource" id="e8"]
+script = ExtResource("1_entry")
+id = &"bullet_impact"
+paths = PackedStringArray("res://assets/audio/impacts/bullet_impact.ogg")
+bus = &"SFX"
+volume_db = -10.0
+pitch_variance = 0.15
+max_distance = 50.0
+max_voices = 10
+loop = false
+
+[sub_resource type="Resource" id="e9"]
+script = ExtResource("1_entry")
+id = &"bullet_impact_metal"
+paths = PackedStringArray("res://assets/audio/impacts/bullet_impact_metal.ogg")
+bus = &"SFX"
+volume_db = -8.0
+pitch_variance = 0.12
+max_distance = 70.0
+max_voices = 8
+loop = false
+
+[sub_resource type="Resource" id="e10"]
+script = ExtResource("1_entry")
+id = &"footstep"
+paths = PackedStringArray("res://assets/audio/foley/footstep_dirt_l1.ogg", "res://assets/audio/foley/footstep_dirt_l2.ogg", "res://assets/audio/foley/footstep_dirt_r1.ogg", "res://assets/audio/foley/footstep_dirt_r2.ogg")
+bus = &"SFX"
+volume_db = -14.0
+pitch_variance = 0.1
+max_distance = 25.0
+max_voices = 12
+loop = false
+
+[sub_resource type="Resource" id="e11"]
+script = ExtResource("1_entry")
+id = &"engine_tank"
+paths = PackedStringArray("res://assets/audio/vehicles/tank_engine_loop.ogg")
+bus = &"SFX"
+volume_db = -6.0
+pitch_variance = 0.0
+max_distance = 140.0
+max_voices = 12
+loop = true
+
+[sub_resource type="Resource" id="e12"]
+script = ExtResource("1_entry")
+id = &"tank_tracks"
+paths = PackedStringArray("res://assets/audio/vehicles/tank_tracks_loop.ogg")
+bus = &"SFX"
+volume_db = -8.0
+pitch_variance = 0.0
+max_distance = 90.0
+max_voices = 12
+loop = true
+
+[sub_resource type="Resource" id="e13"]
+script = ExtResource("1_entry")
+id = &"rotor_heli"
+paths = PackedStringArray("res://assets/audio/vehicles/helicopter_rotor_loop.ogg")
+bus = &"SFX"
+volume_db = -3.0
+pitch_variance = 0.0
+max_distance = 260.0
+max_voices = 8
+loop = true
+
+[sub_resource type="Resource" id="e14"]
+script = ExtResource("1_entry")
+id = &"engine_jet"
+paths = PackedStringArray("res://assets/audio/vehicles/jet_engine_loop.ogg")
+bus = &"SFX"
+volume_db = -2.0
+pitch_variance = 0.0
+max_distance = 400.0
+max_voices = 6
+loop = true
+
+[sub_resource type="Resource" id="e15"]
+script = ExtResource("1_entry")
+id = &"jet_flyby"
+paths = PackedStringArray("res://assets/audio/vehicles/jet_flyby.ogg")
+bus = &"SFX"
+volume_db = 0.0
+pitch_variance = 0.05
+max_distance = 500.0
+max_voices = 4
+loop = false
+
+[sub_resource type="Resource" id="e16"]
+script = ExtResource("1_entry")
+id = &"ui_click"
+paths = PackedStringArray("res://assets/audio/ui/ui_click.ogg")
+bus = &"SFX"
+volume_db = -6.0
+pitch_variance = 0.0
+max_distance = 120.0
+max_voices = 4
+loop = false
+
+[sub_resource type="Resource" id="e17"]
+script = ExtResource("1_entry")
+id = &"ui_hover"
+paths = PackedStringArray("res://assets/audio/ui/ui_hover.ogg")
+bus = &"SFX"
+volume_db = -12.0
+pitch_variance = 0.0
+max_distance = 120.0
+max_voices = 4
+loop = false
+
+[sub_resource type="Resource" id="e18"]
+script = ExtResource("1_entry")
+id = &"radio_squelch"
+paths = PackedStringArray("res://assets/audio/ui/radio_squelch.ogg")
+bus = &"Voice"
+volume_db = -8.0
+pitch_variance = 0.04
+max_distance = 120.0
+max_voices = 2
+loop = false
+
+[sub_resource type="Resource" id="e19"]
+script = ExtResource("1_entry")
+id = &"ambience_field"
+paths = PackedStringArray("res://assets/audio/ambience/wind_loop.ogg")
+bus = &"Ambience"
+volume_db = -10.0
+pitch_variance = 0.0
+max_distance = 120.0
+max_voices = 1
+loop = true
+
+[sub_resource type="Resource" id="e20"]
+script = ExtResource("1_entry")
+id = &"ambience_birds"
+paths = PackedStringArray("res://assets/audio/ambience/birds_loop.ogg")
+bus = &"Ambience"
+volume_db = -16.0
+pitch_variance = 0.0
+max_distance = 120.0
+max_voices = 1
+loop = true
+
+[sub_resource type="Resource" id="e21"]
+script = ExtResource("1_entry")
+id = &"music_menu"
+paths = PackedStringArray("res://assets/audio/music/menu_ambient.ogg")
+bus = &"Music"
+volume_db = -6.0
+pitch_variance = 0.0
+max_distance = 120.0
+max_voices = 1
+loop = true
+
+[sub_resource type="Resource" id="e22"]
+script = ExtResource("1_entry")
+id = &"music_match"
+paths = PackedStringArray("res://assets/audio/music/battle_theme_a.ogg")
+bus = &"Music"
+volume_db = -12.0
+pitch_variance = 0.0
+max_distance = 120.0
+max_voices = 1
+loop = true
+
+[sub_resource type="Resource" id="e23"]
+script = ExtResource("1_entry")
+id = &"music_victory"
+paths = PackedStringArray("res://assets/audio/music/march.ogg")
+bus = &"Music"
+volume_db = -6.0
+pitch_variance = 0.0
+max_distance = 120.0
+max_voices = 1
+loop = false
+
+[sub_resource type="Resource" id="e24"]
+script = ExtResource("1_entry")
+id = &"music_defeat"
+paths = PackedStringArray("res://assets/audio/music/war_theme.ogg")
+bus = &"Music"
+volume_db = -8.0
+pitch_variance = 0.0
+max_distance = 120.0
+max_voices = 1
+loop = false
+
+[resource]
+script = ExtResource("2_lib")
+entries = Array[ExtResource("1_entry")]([SubResource("e0"), SubResource("e1"), SubResource("e2"), SubResource("e3"), SubResource("e4"), SubResource("e5"), SubResource("e6"), SubResource("e7"), SubResource("e8"), SubResource("e9"), SubResource("e10"), SubResource("e11"), SubResource("e12"), SubResource("e13"), SubResource("e14"), SubResource("e15"), SubResource("e16"), SubResource("e17"), SubResource("e18"), SubResource("e19"), SubResource("e20"), SubResource("e21"), SubResource("e22"), SubResource("e23"), SubResource("e24")])

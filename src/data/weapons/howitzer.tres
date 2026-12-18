@@ -21,3 +21,4 @@ gravity_scale = 1.0
 indirect = true
 min_range = 20.0
 air_damage_factor = 0.0
+fire_sound = &"artillery_shot"

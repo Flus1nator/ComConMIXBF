@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
 [ext_resource type="Script" path="res://src/data/unit_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://assets/models/units/soldier_rigged.glb" id="10_model"]
 
 [resource]
 script = ExtResource("1_data")
@@ -19,3 +20,7 @@ cost = 100
 build_time = 6.0
 scene_path = "res://src/units/soldier/soldier.tscn"
 aim_fov = 50.0
+model_scene = ExtResource("10_model")
+model_length = 1.8
+model_yaw_degrees = 180.0
+model_fit_height = true

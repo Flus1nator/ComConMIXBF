@@ -61,3 +61,20 @@ extends Resource
 @export_range(0.0, 5.0) var reaction_time: float = 0.5
 ## Zielfehler der KI in Grad (zusätzlich zur Waffenstreuung).
 @export_range(0.0, 20.0) var aim_error_degrees: float = 2.0
+## Motor- oder Rotorgeräusch als Schleife (Eintrag in der SoundLibrary, leer = keins).
+@export var engine_sound: StringName = &""
+
+## --- Modell (Phase 4, AP 4.7–4.9) ---
+## Importiertes 3D-Modell; ohne Modell bleibt die Platzhaltergrafik.
+@export var model_scene: PackedScene
+## Zielgröße in Metern: längste waagrechte Seite (bei Soldaten die Höhe, siehe model_fit_height).
+@export var model_length: float = 6.0
+## Drehung des Modells um die Hochachse, damit seine Front nach -Z zeigt.
+@export var model_yaw_degrees: float = 0.0
+## Soldaten werden auf die Höhe statt auf die Länge eingepasst.
+@export var model_fit_height: bool = false
+## Teile oberhalb dieses Anteils der Modellhöhe gehören zum Turm und drehen mit (0 = kein Turm).
+@export_range(0.0, 1.0) var model_turret_split: float = 0.0
+## Rotor als eigenes Modell im selben Koordinatensystem wie model_scene (Hubschrauber).
+@export var rotor_model_scene: PackedScene
+

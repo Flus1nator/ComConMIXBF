@@ -1,0 +1,53 @@
+[gd_resource type="AudioBusLayout" format=3]
+
+[sub_resource type="AudioEffectHardLimiter" id="Limiter_master"]
+resource_name = "HardLimiter"
+
+[sub_resource type="AudioEffectCompressor" id="Compressor_sfx"]
+resource_name = "Compressor"
+threshold = -12.0
+ratio = 3.0
+
+[sub_resource type="AudioEffectBandPassFilter" id="Radio_band"]
+resource_name = "BandPassFilter"
+cutoff_hz = 1800.0
+resonance = 0.7
+
+[sub_resource type="AudioEffectDistortion" id="Radio_crunch"]
+resource_name = "Distortion"
+mode = 1
+drive = 0.25
+
+[resource]
+bus/0/effect/0/effect = SubResource("Limiter_master")
+bus/0/effect/0/enabled = true
+bus/1/name = &"Music"
+bus/1/solo = false
+bus/1/mute = false
+bus/1/bypass_fx = false
+bus/1/volume_db = 0.0
+bus/1/send = &"Master"
+bus/2/name = &"SFX"
+bus/2/solo = false
+bus/2/mute = false
+bus/2/bypass_fx = false
+bus/2/volume_db = 0.0
+bus/2/send = &"Master"
+bus/2/effect/0/effect = SubResource("Compressor_sfx")
+bus/2/effect/0/enabled = true
+bus/3/name = &"Ambience"
+bus/3/solo = false
+bus/3/mute = false
+bus/3/bypass_fx = false
+bus/3/volume_db = 0.0
+bus/3/send = &"Master"
+bus/4/name = &"Voice"
+bus/4/solo = false
+bus/4/mute = false
+bus/4/bypass_fx = false
+bus/4/volume_db = 0.0
+bus/4/send = &"Master"
+bus/4/effect/0/effect = SubResource("Radio_band")
+bus/4/effect/0/enabled = true
+bus/4/effect/1/effect = SubResource("Radio_crunch")
+bus/4/effect/1/enabled = true

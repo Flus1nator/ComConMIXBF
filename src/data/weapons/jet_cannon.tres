@@ -17,3 +17,4 @@ vehicle_damage_factor = 0.35
 splash_radius = 2.5
 splash_damage = 15.0
 air_damage_factor = 0.4
+fire_sound = &"mg_shot"

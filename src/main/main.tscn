@@ -17,6 +17,9 @@
 [ext_resource type="Script" path="res://src/vision/fog_of_war.gd" id="15_fog"]
 [ext_resource type="Script" path="res://src/controllers/commander/commander_ai.gd" id="16_commander"]
 [ext_resource type="Script" path="res://src/world/world_lighting.gd" id="17_lighting"]
+[ext_resource type="Script" path="res://src/camera/camera_shake.gd" id="18_shake"]
+[ext_resource type="Script" path="res://src/audio/radio_callouts.gd" id="19_radio"]
+[ext_resource type="Script" path="res://src/audio/ambience_player.gd" id="20_ambience"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -102,3 +105,12 @@ script = ExtResource("15_fog")
 
 [node name="CommanderAI" type="Node" parent="."]
 script = ExtResource("16_commander")
+
+[node name="CameraShake" type="Node" parent="."]
+script = ExtResource("18_shake")
+
+[node name="RadioCallouts" type="CanvasLayer" parent="."]
+script = ExtResource("19_radio")
+
+[node name="AmbiencePlayer" type="Node" parent="."]
+script = ExtResource("20_ambience")

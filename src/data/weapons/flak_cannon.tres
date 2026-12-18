@@ -18,3 +18,4 @@ air_damage_factor = 1.0
 ground_damage_factor = 0.25
 splash_radius = 4.0
 splash_damage = 15.0
+fire_sound = &"flak_shot"

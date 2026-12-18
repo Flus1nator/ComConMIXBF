@@ -22,3 +22,4 @@ reaction_time = 1.0
 aim_error_degrees = 0.8
 aim_fov = 40.0
 metal_cost = 120
+engine_sound = &"engine_tank"

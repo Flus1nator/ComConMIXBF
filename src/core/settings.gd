@@ -1,16 +1,30 @@
 extends Node
-## Autoload für Spieleinstellungen (Grafik, später Audio). Lädt beim Start aus user://settings.cfg,
+## Autoload für Spieleinstellungen (Grafik und Audio). Lädt beim Start aus user://settings.cfg,
 ## wendet die Viewport-Werte an und meldet Änderungen per Signal (z. B. an WorldLighting).
 
 ## Die Grafikeinstellungen haben sich geändert.
 signal graphics_changed(settings: GraphicsSettings)
 
+## Eine Lautstärke hat sich geändert.
+signal audio_changed(settings: AudioSettings)
+
 var graphics := GraphicsSettings.new()
+var audio := AudioSettings.new()
 
 
 func _ready() -> void:
 	graphics.load_from()
 	apply_viewport()
+	audio.load_from()
+	audio.apply()
+
+
+## Setzt die Lautstärke eines Busses (0–1), wendet sie an und speichert sie.
+func set_volume(bus: StringName, value: float) -> void:
+	audio.set_volume(bus, value)
+	audio.apply()
+	audio.save()
+	audio_changed.emit(audio)
 
 
 ## Setzt Voreinstellung und Auflösungsskalierung, wendet sie an und speichert sie.
