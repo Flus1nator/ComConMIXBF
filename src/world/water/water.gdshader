@@ -1,6 +1,8 @@
 shader_type spatial;
 // Wasser (AP 4.6): animierte Wellen, Fresnel-Spiegelung, Uferschaum und weicher,
-// unregelmäßiger Rand, damit die Fläche nicht rechteckig wirkt.
+// unregelmäßiger Rand, damit die Fläche nicht rechteckig wirkt. Der Schaum entsteht dort, wo der Grund
+// dicht unter der Oberfläche liegt (Tiefenpuffer), also am echten Ufer. Flussabschnitte, die aneinander
+// stoßen, schalten den Rechteckrand ab (soft_edges = false), damit keine Nähte sichtbar sind.
 render_mode blend_mix, cull_back, diffuse_burley, specular_schlick_ggx;
 
 uniform vec2 size = vec2(20.0, 14.0);
@@ -10,6 +12,8 @@ uniform vec3 foam_color : source_color = vec3(0.75, 0.78, 0.74);
 uniform float wave_height = 0.04;
 uniform float wave_speed = 0.8;
 uniform float edge_width = 1.6;
+uniform bool soft_edges = true;
+uniform sampler2D depth_texture : hint_depth_texture, filter_linear_mipmap;
 
 varying vec3 world_pos;
 
@@ -49,8 +53,18 @@ void fragment() {
 	// Abstand zum Rand (in Metern), mit Rauschen ausgefranst.
 	vec2 local = (UV - 0.5) * size;
 	vec2 edge = size * 0.5 - abs(local);
-	float border = min(edge.x, edge.y) - value_noise(p * 0.35) * edge_width;
-	float shore = clamp(border / edge_width, 0.0, 1.0);
+	float border = soft_edges ? min(edge.x, edge.y) - value_noise(p * 0.35) * edge_width : 1000.0;
+	// Wassertiefe entlang des Blickstrahls aus dem Tiefenpuffer.
+	float raw_depth = textureLod(depth_texture, SCREEN_UV, 0.0).r;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	vec3 ndc = vec3(SCREEN_UV, raw_depth) * 2.0 - 1.0;
+#else
+	vec3 ndc = vec3(SCREEN_UV * 2.0 - 1.0, raw_depth);
+#endif
+	vec4 scene_view = INV_PROJECTION_MATRIX * vec4(ndc, 1.0);
+	float below = VERTEX.z - scene_view.z / scene_view.w;
+	float depth_shore = clamp(below / (edge_width * 1.5), 0.0, 1.0);
+	float shore = min(clamp(border / edge_width, 0.0, 1.0), depth_shore);
 
 	float fresnel = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
 	vec3 color = mix(shallow_color, deep_color, shore);
@@ -60,5 +74,6 @@ void fragment() {
 	ROUGHNESS = 0.06;
 	METALLIC = 0.0;
 	SPECULAR = 0.7;
-	ALPHA = clamp(0.55 + shore * 0.4 + fresnel * 0.3, 0.0, 0.96) * smoothstep(-0.2, 0.25, border);
+	ALPHA = clamp(0.55 + shore * 0.4 + fresnel * 0.3, 0.0, 0.96) * smoothstep(-0.2, 0.25, border)
+		* smoothstep(0.0, 0.25, below);
 }

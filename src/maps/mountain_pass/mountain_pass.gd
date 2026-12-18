@@ -15,8 +15,9 @@ func _build_layout() -> void:
 		{"rect": Rect2(-130, -25, 260, 50), "height": SADDLE_HEIGHT, "mode": "add", "blend": 75.0},
 		{"rect": Rect2(-118, -22, 38, 44), "height": PLATEAU_HEIGHT, "blend": 32.0},
 		{"rect": Rect2(80, -22, 38, 44), "height": PLATEAU_HEIGHT, "blend": 32.0},
-		{"rect": Rect2(-GORGE_X - 6, -80, 12, 160), "height": -9.0, "mode": "add", "blend": 10.0},
-		{"rect": Rect2(GORGE_X - 6, -80, 12, 160), "height": -9.0, "mode": "add", "blend": 10.0},
+		# Schluchtwände flach genug für Fahrzeuge (mit dem Sattelhang unter 30°), sonst bleiben sie am Schluchtende hängen.
+		{"rect": Rect2(-GORGE_X - 5, -80, 10, 160), "height": -6.0, "mode": "add", "blend": 26.0},
+		{"rect": Rect2(GORGE_X - 5, -80, 10, 160), "height": -6.0, "mode": "add", "blend": 26.0},
 		{"rect": Rect2(-22, -22, 44, 44), "height": SADDLE_HEIGHT, "blend": 10.0},
 		{"rect": Rect2(-65, 160, 130, 50), "height": 0.0, "blend": 35.0},
 		{"rect": Rect2(-65, -210, 130, 50), "height": 0.0, "blend": 35.0},

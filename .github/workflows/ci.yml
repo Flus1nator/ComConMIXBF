@@ -11,7 +11,7 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -34,3 +34,7 @@ jobs:
 
       - name: Checks (Import, Rauchtest, GUT)
         run: GODOT=~/godot/godot tools/check.sh
+
+      # Panzer, Artillerie und Soldaten fahren auf jeder Karte zu allen Punkten (Kanten, Brücken, Abstürze).
+      - name: Fahrtest aller Karten
+        run: ~/godot/godot --headless --fixed-fps 60 --path . res://tools/nav_audit/nav_audit.tscn

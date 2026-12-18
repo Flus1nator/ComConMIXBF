@@ -83,17 +83,21 @@ func _apply_look(delta: float) -> void:
 	head.rotation.y = TankMath.turret_step(head.rotation.y, rotation.y, world_yaw, speed, delta)
 
 
-## Körper und Waffe in Teamfarbe (kräftig, damit Freund und Feind gut erkennbar sind).
+## Waffe in Metall mit Teamschimmer, Teamfarbe als Streifen, Sockel in Beton (keine bunten Platzhalterklötze).
 func _apply_team_color() -> void:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Teams.color_of(team)
+	var team_color := Teams.color_of(team)
+	var metal := MapMaterials.get_material(&"painted_metal").duplicate() as StandardMaterial3D
+	metal.albedo_color = metal.albedo_color.lerp(team_color, 0.3)
 	for path in ["Head/Gun", "Head/Shield", "Head/Barrel"]:
 		var mesh := get_node_or_null(path) as MeshInstance3D
 		if mesh != null:
-			mesh.material_override = material
+			mesh.material_override = metal
 	var stripe := get_node_or_null("Stripe") as MeshInstance3D
 	if stripe != null:
-		stripe.material_override = material
+		stripe.material_override = BuildingVisuals.team_material(team_color)
+	var body := get_node_or_null("Body") as MeshInstance3D
+	if body != null and body.mesh is CylinderMesh:
+		body.material_override = MapMaterials.get_material(&"concrete")
 
 
 func _update_construction_visual() -> void:

@@ -4,12 +4,19 @@ extends Node
 ##
 ## Linksklick wählt eine Einheit, Shift+Klick schaltet um, Ziehen zieht ein
 ## Auswahlrechteck (Shift ergänzt). Klick ins Leere hebt die Auswahl auf.
+## Doppelklick wählt alle sichtbaren eigenen Einheiten desselben Typs (Shift ergänzt).
+## Strg + Zahl speichert die Auswahl als Gruppe, Shift + Zahl ergänzt sie, Zahl wählt sie,
+## zweimal Zahl springt mit der Kamera zur Gruppe (`group_focus_requested`).
 ## Nur Einheiten des Spielerteams sind auswählbar.
 
 ## Die Auswahl hat sich geändert.
 signal selection_changed(units: Array)
 ## Ausgewähltes eigenes Gebäude hat sich geändert (null = keins).
 signal building_selection_changed(building: Building)
+## Gruppe zweimal schnell abgerufen: Kamera soll zu `world_position` springen.
+signal group_focus_requested(world_position: Vector3)
+## Eine Gruppe wurde gespeichert oder ergänzt.
+signal groups_changed
 
 ## Physik-Ebenen, die ein Klick trifft.
 @export_flags_3d_physics var click_mask: int = 1
@@ -22,6 +29,8 @@ var selected_building: Building
 var _press_position: Vector2
 var _pressing := false
 var _box: Panel
+## Einheitengruppen (Strg + Zahl).
+var groups := ControlGroups.new()
 
 
 func _ready() -> void:
@@ -33,11 +42,17 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if has_node("/root/ModeManager") and not ModeManager.is_command_mode():
 		return
+	if event is InputEventKey and event.is_pressed() and not event.is_echo():
+		var index := _group_index_of(event)
+		if index >= 0:
+			_handle_group_key(index)
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventMouseButton and event.is_action("cmd_select"):
 		var mouse := event as InputEventMouseButton
 		if mouse.pressed and mouse.double_click:
 			_pressing = false
-			_try_possess_at(mouse.position)
+			_select_same_type_at(mouse.position)
 		elif mouse.pressed:
 			_pressing = true
 			_press_position = mouse.position
@@ -130,16 +145,67 @@ func pick_object(screen_position: Vector2, camera: Camera3D) -> Object:
 	return hit["collider"]
 
 
-## Doppelklick auf eine eigene Einheit: auswählen und direkt übernehmen.
-func _try_possess_at(screen_position: Vector2) -> void:
+## Wählt alle eigenen Einheiten vom Typ `reference`, die gerade auf dem Bildschirm sind.
+func select_same_type(reference: Unit, camera: Camera3D, additive: bool = false) -> void:
+	if reference == null or not _is_selectable(reference):
+		return
+	var screen := get_viewport().get_visible_rect()
+	var candidates := get_tree().get_nodes_in_group("units").filter(_is_selectable)
+	var project := func(unit: Unit) -> Variant:
+		var pos := unit.global_position + Vector3.UP * 0.9
+		if camera.is_position_behind(pos):
+			return null
+		return camera.unproject_position(pos)
+	var visible_units := SelectionMath.units_in_rect(candidates, screen, project)
+	var same := SelectionMath.same_type(visible_units, reference)
+	if not same.has(reference):
+		same.append(reference)
+	select_units(same, additive)
+
+
+## Speichert die aktuelle Auswahl als Gruppe `index` (ersetzt sie).
+func assign_group(index: int) -> void:
+	groups.assign(index, get_selected())
+	groups_changed.emit()
+
+
+## Wählt die Gruppe `index`. Gibt die Mitglieder zurück.
+func recall_group(index: int) -> Array:
+	var members := groups.members(index)
+	if not members.is_empty():
+		select_units(members)
+	return members
+
+
+## Doppelklick auf eine eigene Einheit: alle sichtbaren Einheiten desselben Typs auswählen.
+func _select_same_type_at(screen_position: Vector2) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
 		return
 	var unit := pick_unit(screen_position, camera)
 	if unit != null and _is_selectable(unit):
-		select_units([unit])
-		if has_node("/root/ModeManager"):
-			ModeManager.possess(unit)
+		select_same_type(unit, camera, Input.is_action_pressed("cmd_add_to_selection"))
+
+
+func _group_index_of(event: InputEvent) -> int:
+	for i in ControlGroups.GROUP_COUNT:
+		if event.is_action_pressed("group_%d" % (i + 1)):
+			return i
+	return -1
+
+
+func _handle_group_key(index: int) -> void:
+	if Input.is_action_pressed("cmd_group_assign"):
+		assign_group(index)
+	elif Input.is_action_pressed("cmd_add_to_selection"):
+		groups.add(index, get_selected())
+		groups_changed.emit()
+	else:
+		var members := recall_group(index)
+		var now := Time.get_ticks_msec() / 1000.0
+		if groups.register_recall(index, now) and not members.is_empty():
+			var positions: Array = members.map(func(u): return (u as Unit).global_position)
+			group_focus_requested.emit(FormationMath.centroid(positions))
 
 
 func _finish_selection(start: Vector2, end: Vector2) -> void:

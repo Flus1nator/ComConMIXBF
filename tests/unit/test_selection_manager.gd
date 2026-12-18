@@ -69,3 +69,27 @@ func test_removed_unit_leaves_selection() -> void:
 	_manager.select_units(_blue)
 	_blue[0].free()
 	assert_eq(_manager.get_selected().size(), 1)
+
+
+func test_double_click_type_selects_visible_units_of_same_type() -> void:
+	var other_type := _make_unit(Teams.Team.BLUE, Vector3(0, 0, 3))
+	other_type.data = other_type.data.duplicate()
+	other_type.data.display_name = "Anderer Typ"
+	_blue[0].data = _blue[1].data
+	_manager.select_same_type(_blue[0], _camera)
+	var selected := _manager.get_selected()
+	assert_eq(selected.size(), 2, "beide Einheiten gleichen Typs")
+	assert_false(selected.has(other_type))
+	assert_false(selected.has(_red))
+
+
+func test_control_group_assign_and_recall() -> void:
+	_manager.select_units([_blue[0]])
+	_manager.assign_group(0)
+	_manager.select_units([_blue[1]])
+	_manager.assign_group(1)
+	_manager.clear_selection()
+	assert_eq(_manager.recall_group(0), [_blue[0]])
+	assert_eq(_manager.get_selected(), [_blue[0]])
+	_manager.recall_group(1)
+	assert_eq(_manager.get_selected(), [_blue[1]])

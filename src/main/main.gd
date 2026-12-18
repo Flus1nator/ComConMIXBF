@@ -41,6 +41,9 @@ func _ready() -> void:
 	_spawn_team(Teams.Team.BLUE)
 	_spawn_team(Teams.Team.RED)
 	_command_hud.selection = selection
+	var command_camera := get_node_or_null("CommandCamera") as CommandCamera
+	if command_camera != null:
+		selection.group_focus_requested.connect(command_camera.focus_on)
 	_supply_hud.economy = economy
 	var panel := $Hud/ProductionPanel as ProductionPanel
 	panel.selection = selection
@@ -330,5 +333,5 @@ func _on_mode_changed(new_mode: int, _old_mode: int) -> void:
 
 
 func _update_mode_label(mode: int) -> void:
-	var hint := "Linksklick: auswählen · Rechtsklick: bewegen · F: Übernehmen · Doppelklick: direkt übernehmen" if mode == ModeManager.Mode.COMMAND else "Linksklick: schießen · Rechtsklick: zielen · R: nachladen · E: ein-/aussteigen · V/C: nächste/vorige Einheit · Tab: Kommandoansicht"
+	var hint := "LMT: auswählen · Doppelklick: ganzer Typ · Strg+Zahl: Gruppe · RMT: Befehl · F: übernehmen" if mode == ModeManager.Mode.COMMAND else "Linksklick: schießen · Rechtsklick: zielen · R: nachladen · E: ein-/aussteigen · V/C: nächste/vorige Einheit · Tab: Kommandoansicht"
 	_mode_label.text = "Modus: %s   (%s)" % [ModeManager.mode_name(mode), hint]

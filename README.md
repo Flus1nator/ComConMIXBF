@@ -38,7 +38,7 @@ Ab Version 0.1.0-alpha.2 prüft das Spiel beim Start selbst auf neue Versionen u
 Für Releases ist das nicht nötig: Ein Merge einer neuen Version nach `main` baut und veröffentlicht automatisch
 (siehe [CLAUDE.md](CLAUDE.md#versionen-releases-und-updates)). Spieltest-Checkliste: [docs/PLAYTEST.md](docs/PLAYTEST.md).
 
-## Steuerung (Stand Phase 3, frei belegbar unter Projekt → Projekteinstellungen → Eingabe)
+## Steuerung (Stand v0.6, frei belegbar unter Projekt → Projekteinstellungen → Eingabe)
 
 | Kommandoansicht | | Direktmodus | |
 |---|---|---|---|
@@ -49,11 +49,13 @@ Für Releases ist das nicht nötig: Ein Merge einer neuen Version nach `main` ba
 | Gebäude anklicken: bauen, produzieren | LMT | Ein-/Aussteigen (Panzer) | E |
 | Sammelpunkt / Gebäude angreifen | RMT | Panzer fahren | W/S fahren, A/D lenken |
 | Artillerie: Feuer auf Position | Strg + RMT | Artillerie: Reichweite einstellen | Maus hoch/runter (roter Ring = Einschlag) |
+| Alle Einheiten dieses Typs (sichtbar) | Doppelklick LMT | | |
+| Gruppe speichern / ergänzen / wählen | Strg + 1–0 / Shift + 1–0 / 1–0 (zweimal: Kamera hin) | | |
 | | | Hubschrauber: steigen / sinken | Leertaste / Strg |
 | | | Kampfjet: Schub + / − | W / S (Maus lenkt) |
 | **Einheit übernehmen** | **F** | **Zurück zur Kommandoansicht** | **Tab** |
 
-Doppelklick auf eine eigene Einheit übernimmt sie ebenfalls. **F3** zeigt die Debug-Anzeige (FPS, Modus, Controller je Einheit). **Esc** öffnet das Pausenmenü (im Baumodus: abbrechen). Ducken folgt später.
+**F3** zeigt die Debug-Anzeige (FPS, Modus, Controller je Einheit). **Esc** öffnet das Pausenmenü (im Baumodus: abbrechen). Ducken folgt später.
 
 Tests und weitere Befehle: siehe [CLAUDE.md](CLAUDE.md#befehle).
 

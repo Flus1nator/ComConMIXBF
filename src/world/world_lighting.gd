@@ -18,6 +18,10 @@ extends Node3D
 ## Farbe des Dunsts (leicht bläulich wirkt wie Luftperspektive).
 @export var fog_color: Color = Color(0.72, 0.78, 0.86)
 
+## Anteil der Kartendichte für den einfachen (exponentiellen) und den volumetrischen Nebel.
+const FOG_SCALE := 0.25
+const VOLUMETRIC_FOG_SCALE := 0.3
+
 var environment: Environment
 var world_environment: WorldEnvironment
 var sun: DirectionalLight3D
@@ -43,9 +47,18 @@ func apply_map(info: MapInfo) -> void:
 	fog_density = info.fog_density
 	fog_color = info.fog_color
 	if environment != null:
-		environment.fog_density = fog_density
-		environment.fog_light_color = fog_color
+		_apply_fog()
 	apply_time_of_day()
+
+
+## Dunst aus `fog_density`: Aus der Vogelperspektive blickt die Kamera durch 60–120 m Luft, deshalb wirkt
+## der Dunst hier nur schwach (sonst liegt ein milchiger Schleier über dem Schlachtfeld). Die Ferne bleibt dunstig.
+func _apply_fog() -> void:
+	environment.fog_enabled = fog_density > 0.0
+	environment.fog_density = fog_density * FOG_SCALE
+	environment.fog_light_color = fog_color
+	environment.volumetric_fog_density = fog_density * VOLUMETRIC_FOG_SCALE
+	environment.volumetric_fog_albedo = fog_color
 
 
 ## Sonnenhöhe (Grad) zu einer Tageszeit: Aufgang 6 Uhr, höchster Stand 12 Uhr, Untergang 18 Uhr.
@@ -133,18 +146,14 @@ func _build() -> void:
 	environment.glow_intensity = 0.4
 	environment.glow_bloom = 0.05
 	environment.glow_hdr_threshold = 1.2
-	environment.fog_enabled = fog_density > 0.0
 	environment.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-	environment.fog_density = fog_density * 0.4
-	environment.fog_light_color = fog_color
-	environment.fog_sky_affect = 0.25
-	environment.fog_aerial_perspective = 0.6
-	environment.volumetric_fog_density = fog_density
-	environment.volumetric_fog_albedo = fog_color
-	environment.volumetric_fog_length = 160.0
+	environment.fog_sky_affect = 0.2
+	environment.fog_aerial_perspective = 0.5
+	environment.volumetric_fog_length = 120.0
+	_apply_fog()
 	environment.adjustment_enabled = true
-	environment.adjustment_contrast = 1.08
-	environment.adjustment_saturation = 1.05
+	environment.adjustment_contrast = 1.12
+	environment.adjustment_saturation = 1.12
 
 	world_environment = WorldEnvironment.new()
 	world_environment.name = "WorldEnvironment"

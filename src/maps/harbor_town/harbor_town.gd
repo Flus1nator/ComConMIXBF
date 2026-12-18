@@ -8,6 +8,8 @@ const SEA_X := 95.0
 const WATER_Y := -1.6
 const PLAZA := Rect2(-52, -20, 44, 40)
 const MARKET := Rect2(-140, -18, 40, 36)
+## Abstand der Containerterminal-Punkte von der Mittellinie (z).
+const CONTAINER_POINT_Z := 80.0
 
 
 func _build_layout() -> void:
@@ -27,8 +29,8 @@ func _build_layout() -> void:
 	add_supply_point("TownHall", "Rathausplatz", Vector3(PLAZA.get_center().x, 0, 0))
 	add_supply_point("MarketHall", "Markthalle", Vector3(-112, 0, 0))
 	add_supply_point("Lighthouse", "Leuchtturm", Vector3(126, 0, 0))
-	add_supply_point("ContainersNorth", "Containerterminal Nord", Vector3(84, 0, -80))
-	add_supply_point("ContainersSouth", "Containerterminal Süd", Vector3(84, 0, 80))
+	add_supply_point("ContainersNorth", "Containerterminal Nord", Vector3(84, 0, -CONTAINER_POINT_Z))
+	add_supply_point("ContainersSouth", "Containerterminal Süd", Vector3(84, 0, CONTAINER_POINT_Z))
 	add_house("TownHall", Vector3(-30, 0, -28), Vector3(18, 12, 10), 0.0, &"brick")
 	add_block("MarketHallRoof", Vector3(-130, 0, 0), Vector3(14, 8, 30), &"brick")
 	add_block("Lighthouse", Vector3(132, 0, 0), Vector3(4, 16, 4), &"plaster")
@@ -39,12 +41,12 @@ func _build_layout() -> void:
 
 
 func _build_sea() -> void:
-	add_water("HarborNorth", Rect2(SEA_X, -180, 150 - SEA_X, 174), WATER_Y, true, true, 6.0)
-	add_water("HarborSouth", Rect2(SEA_X, 6, 150 - SEA_X, 174), WATER_Y, true, true, 6.0)
-	add_water("HarborMoleEnd", Rect2(SEA_X + 40, -6, 150 - SEA_X - 40, 12), WATER_Y, true, true, 6.0)
-	add_water("SeaOuter", Rect2(150, -700, 600, 1400), WATER_Y, false, false)
-	add_water("SeaOuterNorth", Rect2(SEA_X, -700, 150 - SEA_X, 520), WATER_Y, false, false)
-	add_water("SeaOuterSouth", Rect2(SEA_X, 180, 150 - SEA_X, 520), WATER_Y, false, false)
+	add_water("HarborNorth", Rect2(SEA_X, -180, 150 - SEA_X, 174), WATER_Y, true, true, 6.0, 2.4, false)
+	add_water("HarborSouth", Rect2(SEA_X, 6, 150 - SEA_X, 174), WATER_Y, true, true, 6.0, 2.4, false)
+	add_water("HarborMoleEnd", Rect2(SEA_X + 40, -6, 150 - SEA_X - 40, 12), WATER_Y, true, true, 6.0, 2.4, false)
+	add_water("SeaOuter", Rect2(150, -700, 600, 1400), WATER_Y, false, false, 3.0, 2.4, false)
+	add_water("SeaOuterNorth", Rect2(SEA_X, -700, 150 - SEA_X, 520), WATER_Y, false, false, 3.0, 2.4, false)
+	add_water("SeaOuterSouth", Rect2(SEA_X, 180, 150 - SEA_X, 520), WATER_Y, false, false, 3.0, 2.4, false)
 	add_block("QuayWallNorth", Vector3(SEA_X - 0.6, WATER_Y - 3.0, -93), Vector3(1.2, 3.4, 174), &"concrete")
 	add_block("QuayWallSouth", Vector3(SEA_X - 0.6, WATER_Y - 3.0, 93), Vector3(1.2, 3.4, 174), &"concrete")
 
@@ -89,6 +91,9 @@ func _build_harbor() -> void:
 				var stacked := 1 + int(rng.randf() < 0.5)
 				var kind: StringName = &"container_red" if rng.randf() < 0.5 else &"container_blue"
 				var at := Vector3(78 + row * 5.0, 0, side * (58 + slot * 13.5))
+				# Freier Hof um den Nachschubpunkt, damit auch Fahrzeuge ihn einnehmen können.
+				if absf(at.z - side * CONTAINER_POINT_Z) < 10.0:
+					continue
 				add_block("Container%s%d_%d" % [suffix, row, slot], at, Vector3(2.5, 2.6 * stacked, 12.0), kind)
 		add_block("CraneTower%s" % suffix, Vector3(91, 0, side * 38), Vector3(2.0, 24, 2.0), &"painted_metal")
 		var arm := add_block("CraneArm%s" % suffix, Vector3(97, 22, side * 38), Vector3(16, 1.4, 1.4), &"painted_metal")

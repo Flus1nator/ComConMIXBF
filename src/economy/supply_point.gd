@@ -19,6 +19,7 @@ var owner_team: int = CaptureLogic.NO_TEAM
 var _ring_material: StandardMaterial3D
 var _flag_material: StandardMaterial3D
 var _flag: MeshInstance3D
+var _speed_label: Label3D
 
 
 func _ready() -> void:
@@ -35,6 +36,7 @@ func _physics_process(delta: float) -> void:
 ## Rechnet die Einnahme für `delta` Sekunden mit den gegebenen Anzahlen weiter.
 func advance(delta: float, blue_count: int, red_count: int) -> void:
 	var new_control := CaptureLogic.step(control, blue_count, red_count, delta, data.capture_time)
+	_update_speed_label(new_control, blue_count, red_count)
 	if is_equal_approx(new_control, control):
 		return
 	control = new_control
@@ -67,6 +69,19 @@ func _owner_name() -> String:
 	return "niemandem" if owner_team == CaptureLogic.NO_TEAM else Teams.name_of(owner_team as Teams.Team)
 
 
+## Zeigt während der Einnahme das Tempo („×3“), wenn mehrere Einheiten im Kreis stehen.
+func _update_speed_label(new_control: float, blue_count: int, red_count: int) -> void:
+	if _speed_label == null:
+		return
+	var count := blue_count if red_count == 0 else (red_count if blue_count == 0 else 0)
+	var factor := CaptureLogic.speed_factor(count)
+	var moving := not is_equal_approx(new_control, control)
+	_speed_label.visible = moving and factor > 1
+	if _speed_label.visible:
+		_speed_label.text = "×%d" % factor
+		_speed_label.modulate = Teams.color_of(Teams.Team.BLUE if blue_count > 0 else Teams.Team.RED).lightened(0.3)
+
+
 func _build() -> void:
 	var ring := MeshInstance3D.new()
 	var ring_mesh := CylinderMesh.new()
@@ -97,6 +112,16 @@ func _build() -> void:
 	_flag_material = StandardMaterial3D.new()
 	_flag.material_override = _flag_material
 	add_child(_flag)
+
+	_speed_label = Label3D.new()
+	_speed_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_speed_label.font_size = 96
+	_speed_label.outline_size = 18
+	_speed_label.pixel_size = 0.01
+	_speed_label.no_depth_test = true
+	_speed_label.position.y = 7.2
+	_speed_label.visible = false
+	add_child(_speed_label)
 
 
 func _update_visuals() -> void:

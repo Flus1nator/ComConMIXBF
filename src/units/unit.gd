@@ -83,8 +83,30 @@ func _physics_process(delta: float) -> void:
 	_apply_look(delta)
 	_apply_aim(delta)
 	wants_jump = false
-	move_and_slide()
+	move_with_step()
 	_apply_weapon_intents()
+
+
+## Bewegt den Körper wie `move_and_slide()`, steigt aber über niedrige Kanten (bis `UnitData.step_height`).
+## Die Wegfindung verbindet Stufen bis `agent_max_climb`; ohne diesen Schritt bliebe die Physik dort hängen.
+## Nur Hindernisse mit fast senkrechter Fläche zählen als Kante, Hänge laufen normal über move_and_slide.
+func move_with_step() -> void:
+	var stepped := false
+	var step := data.step_height if data != null else 0.0
+	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
+	if step > 0.0 and is_on_floor() and horizontal.length_squared() > 0.04:
+		var motion := horizontal * get_physics_process_delta_time()
+		var probe := motion.normalized() * maxf(motion.length(), 0.3)
+		var hit := KinematicCollision3D.new()
+		if test_move(global_transform, probe, hit) and StepMath.is_ledge(hit.get_normal()):
+			var up := Vector3.UP * step
+			if not test_move(global_transform, up) and not test_move(global_transform.translated(up), probe):
+				# Hochsetzen und die Prüfstrecke vorrücken, sonst landet der Körper bei geringem Tempo wieder unten.
+				global_position += up + probe
+				stepped = true
+	move_and_slide()
+	if stepped:
+		move_and_collide(Vector3.DOWN * (step + 0.1))
 
 
 ## Kann ein Controller (Spieler oder KI) die Einheit steuern? Leere Fahrzeuge nicht.
