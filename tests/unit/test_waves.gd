@@ -17,7 +17,7 @@ func test_wave_size_grows_and_depends_on_difficulty() -> void:
 func test_nearest_point_and_threat() -> void:
 	var base := Vector3(0, 0, -93)
 	var points: Array[Vector3] = [Vector3(55, 0, -5), Vector3(-6, 4, 6), Vector3(-55, 0, 5)]
-	assert_eq(WavePlan.nearest_point(base, points), Vector3(55, 0, -5))
+	assert_eq(WavePlan.nearest_point(base, points), Vector3(-6, 4, 6), "Hügel liegt dem roten HQ am nächsten")
 	assert_null(WavePlan.nearest_point(base, [] as Array[Vector3]))
 	var bases: Array[Vector3] = [base]
 	assert_null(WavePlan.threat_near_base([Vector3(0, 0, 0)] as Array[Vector3], bases))
