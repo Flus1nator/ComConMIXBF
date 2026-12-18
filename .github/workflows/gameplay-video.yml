@@ -63,9 +63,9 @@ jobs:
         run: |
           cd build/video
           ffmpeg -loglevel error -y -i gameplay.avi -c:v libx264 -preset veryfast -crf 26 -pix_fmt yuv420p \
-            -movflags +faststart ComConMIXBF-v0.2-gameplay.mp4
+            -movflags +faststart ComConMIXBF-gameplay.mp4
           mkdir -p frames
-          ffmpeg -loglevel error -y -i ComConMIXBF-v0.2-gameplay.mp4 -vf "fps=1/4,scale=960:-1" frames/frame_%02d.jpg
+          ffmpeg -loglevel error -y -i ComConMIXBF-gameplay.mp4 -vf "fps=1/4,scale=960:-1" frames/frame_%02d.jpg
           rm gameplay.avi
           ls -la . frames
 

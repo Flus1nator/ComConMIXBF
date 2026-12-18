@@ -3,13 +3,29 @@ extends Node
 ## Nutzt nur dieselben Wege wie ein Spieler: Auswahl, Befehle, Bauleiste, ModeManager und
 ## Input-Aktionen. Gehört nicht zum Spiel (tools/ wird nicht exportiert).
 ##
-## Ablauf (Phase 2): Basis im Nebel → Fabrik platzieren → Soldaten in der Kaserne bestellen →
-## Nachschubpunkte einnehmen → Panzer übernehmen und fahren → aus- und wieder einsteigen →
-## Panzer aus der Fabrik → Kommandoansicht, Angriff auf das rote HQ → Sieg.
+## Ablauf (Phase 3): Basis im Nebel → Fabrik platzieren → Soldaten und Scharfschütze bestellen →
+## Nachschubpunkt einnehmen → Panzer übernehmen, aus- und wieder einsteigen → Flugfeld bauen →
+## Artillerie beschießt das rote HQ → Scharfschütze mit Zielfernrohr → Hubschrauber fliegen →
+## Kommandoansicht, Angriff aller Einheiten auf das rote HQ → Sieg.
 
 const END_TIME := 240.0
 const FactoryData := preload("res://src/data/buildings/factory.tres")
+const AirfieldData := preload("res://src/data/buildings/airfield.tres")
+const SoldierData := preload("res://src/data/units/soldier.tres")
+const SniperData := preload("res://src/data/units/sniper.tres")
+const TankData := preload("res://src/data/units/tank.tres")
+const ArtilleryData := preload("res://src/data/units/artillery.tres")
+const HeliData := preload("res://src/data/units/helicopter.tres")
+const JetData := preload("res://src/data/units/jet.tres")
 const FACTORY_SITE := Vector3(34, 0, 84)
+## Bevorzugte Flugfeld-Plätze: seitlich der Basis, damit der Ausgang frei bleibt.
+const AIRFIELD_SITES := [Vector3(-44, 0, 84), Vector3(58, 0, 84), Vector3(-44, 0, 60)]
+## Produktionsfolge je Gebäude (wiederholt sich).
+const BARRACKS_CYCLE := [SoldierData, SoldierData, SniperData]
+const FACTORY_CYCLE := [ArtilleryData, TankData, TankData]
+const AIRFIELD_CYCLE := [HeliData, JetData]
+## Ab hier greifen alle Einheiten das rote HQ an.
+const ATTACK_TIME := 118.0
 
 var main: Node3D
 var _time: float = 0.0
@@ -26,6 +42,8 @@ var _reorder_left: float = 0.0
 var _stuck_time: float = 0.0
 var _reverse_left: float = 0.0
 var _last_tank_pos := Vector3.ZERO
+## Wie viele Aufträge je Gebäude schon bestellt wurden (für die Produktionsfolge).
+var _ordered: Dictionary = {}
 
 
 func _enter_tree() -> void:
@@ -50,7 +68,7 @@ func _ready() -> void:
 	GameEvents.match_ended.connect(_on_match_ended)
 	# Mehr Startnachschub für Blau und kein Vorrat für Rot, damit Fabrik, Nachschub an Soldaten
 	# und Panzern und ein Sieg in die Aufnahme passen.
-	main.economy.get_team(Teams.Team.BLUE).supply += 3000.0
+	main.economy.get_team(Teams.Team.BLUE).supply += 4000.0
 	main.economy.get_team(Teams.Team.RED).supply = 0.0
 	print("[Demo] Start, Version %s" % ProjectSettings.get_setting("application/config/version"))
 
@@ -61,7 +79,7 @@ func _physics_process(delta: float) -> void:
 	if _log_left <= 0.0:
 		_log_left = 2.0
 		_log_status()
-		if int(round(_time)) % 10 == 0:
+		if int(_time / 10.0) != int((_time - 2.0) / 10.0):
 			_log_units()
 	if _ended_at >= 0.0:
 		_release_inputs()
@@ -95,8 +113,8 @@ func _physics_process(delta: float) -> void:
 			if barracks != null:
 				main.selection.select_building(barracks)
 				for _i in 3:
-					barracks.get_production().order_unit(barracks.get_production().options[0])
-			_set_phase("Kaserne: drei Soldaten bestellt"))
+					_order_next(barracks, BARRACKS_CYCLE)
+			_set_phase("Kaserne: zwei Soldaten und ein Scharfschütze bestellt"))
 		_camera().focus_on(Vector3(-15, 0, 86))
 	elif _time < 16.0:
 		_once("capture", func() -> void:
@@ -106,8 +124,14 @@ func _physics_process(delta: float) -> void:
 			main.orders.order_move(soldiers, points[0].global_position)
 			_set_phase("Soldaten nehmen gemeinsam den Nachschubpunkt West ein"))
 		_camera().focus_on(_centroid(Teams.Team.BLUE))
-	elif _time < 62.0:
+	elif _time < 50.0:
 		_tank_phase()
+	elif _time < 64.0:
+		_sniper_phase()
+	elif _time < 80.0:
+		_artillery_phase()
+	elif _time < ATTACK_TIME:
+		_air_phase()
 	else:
 		_once("release", func() -> void:
 			_release_inputs()
@@ -119,6 +143,8 @@ func _physics_process(delta: float) -> void:
 			_reorder_left = 3.0
 			_order_new_attackers()
 		_camera().focus_on(_battle_focus())
+	if _time >= 40.0:
+		_place_airfield()
 
 
 func _tank_phase() -> void:
@@ -200,19 +226,149 @@ func _drive_tank() -> void:
 		_fire_pressed = false
 
 
-## Hält Kaserne (2 in der Schlange) und fertige Fabrik (1) beschäftigt; Sammelpunkt West.
+## Hält Kaserne (2 in der Schlange), Fabrik und Flugfeld (je 1) beschäftigt; Sammelpunkt West.
 func _keep_producing() -> void:
 	var rally: Vector3 = _map().get_supply_points()[0].global_position
-	for building: Building in [_blue_barracks(), _blue_factory()]:
+	var plan := [[_blue_barracks(), BARRACKS_CYCLE, 2], [_blue_factory(), FACTORY_CYCLE, 1],
+		[_blue_building(AirfieldData), AIRFIELD_CYCLE, 1]]
+	for entry: Array in plan:
+		var building := entry[0] as Building
 		if building == null or not building.is_complete():
 			continue
 		var production := building.get_production()
 		if not _done.has("rally_%s" % building.name):
 			_done["rally_%s" % building.name] = true
 			production.set_rally_point(rally)
-		var wanted := 2 if building == _blue_barracks() else 1
-		if production.queue.items.size() < wanted:
-			production.order_unit(production.options[0])
+		if production.queue.items.size() < int(entry[2]):
+			_order_next(building, entry[1])
+
+
+## Bestellt die nächste Einheit aus `cycle` in `building`.
+func _order_next(building: Building, cycle: Array) -> void:
+	var count := int(_ordered.get(building.name, 0))
+	if building.get_production().order_unit(cycle[count % cycle.size()]):
+		_ordered[building.name] = count + 1
+
+
+## Setzt das Flugfeld auf den ersten freien Bauplatz vor dem HQ, sobald die Fabrik steht.
+func _place_airfield() -> void:
+	if _done.has("airfield") or _blue_factory() == null or not _blue_factory().is_complete():
+		return
+	var hq := _map().get_headquarters(Teams.Team.BLUE)
+	if hq == null:
+		return
+	var forward := _map().get_start_zone_center(Teams.Team.RED) - hq.global_position
+	var sites: Array = AIRFIELD_SITES.duplicate()
+	sites.append_array(CommanderPlan.candidate_sites(hq.global_position, forward))
+	for site: Vector3 in sites:
+		if main.placement_problem(AirfieldData, Teams.Team.BLUE, site).is_empty():
+			var where := Transform3D(BuildingPlacer.facing_basis(Teams.Team.BLUE), site)
+			if main.place_building(AirfieldData, Teams.Team.BLUE, where) != null:
+				_done["airfield"] = true
+				print("[Demo] %5.1fs Flugfeld bei %s" % [_time, site])
+				return
+
+
+## Artillerie aus der Fabrik beschießt das rote HQ (indirektes Feuer), die Kamera schaut zu.
+func _artillery_phase() -> void:
+	_once("artillery_release", func() -> void:
+		_release_inputs()
+		ModeManager.release()
+		_set_phase("Kommandoansicht: Fabrik baut Artillerie"))
+	var artillery := _blue_unit_of(ArtilleryData)
+	var red_hq := _map().get_headquarters(Teams.Team.RED)
+	if artillery != null and red_hq != null and not _done.has("artillery"):
+		_done["artillery"] = true
+		main.selection.select_units([artillery])
+		main.orders.order_attack_building([artillery], red_hq)
+		_attackers[artillery.get_instance_id()] = true
+		_set_phase("Artillerie: Steilfeuer auf das rote HQ")
+	_camera().focus_on(artillery.global_position if artillery != null else Vector3(34, 0, 70))
+
+
+## Scharfschütze übernehmen, Zielfernrohr (Rechtsklick) und auf Feinde in Reichweite schießen.
+func _sniper_phase() -> void:
+	var sniper := _blue_unit_of(SniperData)
+	if sniper == null:
+		_camera().focus_on(_centroid(Teams.Team.BLUE))
+		return
+	if ModeManager.possessed_unit != sniper:
+		_once("possess_sniper", func() -> void:
+			_release_inputs()
+			ModeManager.possess(sniper)
+			_set_phase("Scharfschütze übernommen: Rechtsklick öffnet das Zielfernrohr"))
+		return
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	Input.action_press("aim")
+	var enemy := _visible_enemy(sniper, 220.0)
+	if not _done.has("sniper_view"):
+		_done["sniper_view"] = _open_view_point(sniper)
+	var point: Vector3 = _done["sniper_view"]
+	if enemy != null:
+		point = enemy.global_position + Vector3.UP * 1.4
+		point += Vector3.UP * Ballistics.drop_at(sniper.global_position.distance_to(point),
+			sniper.weapon.data.projectile_speed, sniper.weapon.projectile_gravity())
+	_tap_fire(_aim_at(sniper, point) and enemy != null and sniper.weapon.state.ammo > 0)
+
+
+## Blickpunkt mit freier Sicht (mind. 80 m) möglichst in Richtung rote Basis, damit das Zielfernrohr
+## nicht auf eine Wand zeigt.
+func _open_view_point(unit: Unit) -> Vector3:
+	var eye := unit.get_eye_position()
+	var to_red := _map().get_start_zone_center(Teams.Team.RED) - eye
+	var base_yaw := atan2(-to_red.x, -to_red.z)
+	for offset_deg: float in [0.0, 15.0, -15.0, 30.0, -30.0, 45.0, -45.0, 60.0, -60.0, 90.0, -90.0]:
+		var yaw := base_yaw + deg_to_rad(offset_deg)
+		var direction := Vector3(-sin(yaw), 0.02, -cos(yaw)).normalized()
+		var query := PhysicsRayQueryParameters3D.create(eye, eye + direction * 100.0)
+		query.exclude = [unit.get_rid()]
+		if unit.get_world_3d().direct_space_state.intersect_ray(query).is_empty():
+			return eye + direction * 100.0
+	return eye + Vector3(-sin(base_yaw), 0.0, -cos(base_yaw)) * 100.0
+
+
+## Hubschrauber übernehmen, steigen und Richtung rote Basis fliegen, Feinde unter Beschuss nehmen.
+func _air_phase() -> void:
+	var heli := _blue_unit_of(HeliData) as Aircraft
+	if heli == null:
+		_once("air_wait", func() -> void:
+			_release_inputs()
+			Input.action_release("aim")
+			ModeManager.release()
+			_set_phase("Kommandoansicht: Flugfeld baut einen Hubschrauber"))
+		var airfield := _blue_building(AirfieldData)
+		_camera().focus_on(airfield.global_position if airfield != null else Vector3(5, 0, 70))
+		return
+	if ModeManager.possessed_unit != heli:
+		_once("possess_heli", func() -> void:
+			_release_inputs()
+			Input.action_release("aim")
+			ModeManager.possess(heli)
+			_set_phase("Hubschrauber übernommen: Leertaste steigt, W fliegt vorwärts"))
+		return
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	var altitude := heli.get_altitude()
+	_set_action("jump", altitude < 18.0)
+	var target := _map().get_start_zone_center(Teams.Team.RED)
+	var enemy := _visible_enemy(heli, 90.0)
+	var point := Vector3(target.x, heli.global_position.y - 4.0, target.z)
+	if enemy != null:
+		point = enemy.global_position + Vector3.UP
+		_set_phase("Hubschrauber: Feind in Sicht, Feuer!")
+	var aligned := _aim_at(heli, point)
+	var flat := Vector2(target.x - heli.global_position.x, target.z - heli.global_position.z).length()
+	_set_action("move_forward", altitude > 8.0 and flat > 40.0 and enemy == null)
+	_set_action("fire", enemy != null and aligned)
+
+
+## Halbautomatische Waffen: Taste kurz drücken und wieder loslassen.
+func _tap_fire(want: bool) -> void:
+	if want and not _fire_pressed:
+		Input.action_press("fire")
+		_fire_pressed = true
+	elif _fire_pressed:
+		Input.action_release("fire")
+		_fire_pressed = false
 
 
 ## Schickt alle blauen Einheiten, die noch keinen Angriffsbefehl haben, gegen das rote HQ.
@@ -282,6 +438,20 @@ func _blue_factory() -> Building:
 	return null
 
 
+func _blue_unit_of(data: UnitData) -> Unit:
+	for unit: Unit in main.get_team_units(Teams.Team.BLUE):
+		if unit.data == data and unit.is_alive():
+			return unit
+	return null
+
+
+func _blue_building(data: BuildingData) -> Building:
+	for building in main.get_team_buildings(Teams.Team.BLUE):
+		if building.data == data:
+			return building
+	return null
+
+
 func _aim_at(unit: Unit, point: Vector3) -> bool:
 	var pc := ModeManager.player_controller
 	var to := point - unit.get_eye_position()
@@ -297,9 +467,9 @@ func _aim_at(unit: Unit, point: Vector3) -> bool:
 	return absf(wrapf(desired_yaw - pc.get_yaw(), -PI, PI)) < deg_to_rad(2.0)
 
 
-func _visible_enemy(unit: Unit) -> Unit:
+func _visible_enemy(unit: Unit, max_distance: float = 70.0) -> Unit:
 	var best: Unit = null
-	var best_distance := 70.0
+	var best_distance := max_distance
 	for node in get_tree().get_nodes_in_group("units"):
 		var other := node as Unit
 		if other == null or not other.is_alive() or not unit.is_enemy_of(other):
@@ -354,9 +524,13 @@ func _log_status() -> void:
 	var ammo := "-"
 	if possessed != null and is_instance_valid(possessed) and possessed.weapon != null:
 		ammo = str(possessed.weapon.state.ammo)
-	print("[Demo] %5.1fs Modus=%s Blau=%d Rot=%d Spieler-LP=%s Munition=%s FPS=%d" % [_time,
+	var where := "-"
+	if possessed != null and is_instance_valid(possessed):
+		where = "(%.0f, %.1f, %.0f)" % [possessed.global_position.x, possessed.global_position.y,
+			possessed.global_position.z]
+	print("[Demo] %5.1fs Modus=%s Blau=%d Rot=%d Spieler-LP=%s Munition=%s Pos=%s FPS=%d" % [_time,
 		ModeManager.mode_name(ModeManager.mode), main.get_team_units(Teams.Team.BLUE).size(),
-		main.get_team_units(Teams.Team.RED).size(), hp, ammo, Engine.get_frames_per_second()])
+		main.get_team_units(Teams.Team.RED).size(), hp, ammo, where, Engine.get_frames_per_second()])
 
 
 ## Ausführliche Lage je Einheit (Position, Zustand, Ziel), alle 10 s im Log.
@@ -381,7 +555,7 @@ func _log_units() -> void:
 
 func _release_inputs() -> void:
 	_fire_pressed = false
-	for action: String in ["fire", "move_forward", "move_left", "move_right", "move_back"]:
+	for action: String in ["fire", "move_forward", "move_left", "move_right", "move_back", "jump", "aim"]:
 		Input.action_release(action)
 
 
