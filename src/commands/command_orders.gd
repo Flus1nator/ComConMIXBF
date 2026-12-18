@@ -3,6 +3,7 @@ extends Node
 ## Befehle aus der Kommandoansicht an die ausgewählten Einheiten.
 ## Rechtsklick (cmd_order) auf den Boden = Bewegungsbefehl in Formation.
 ## Shift (cmd_add_to_selection) hängt den Befehl an statt ihn zu ersetzen.
+## Strg + Rechtsklick (cmd_force_fire) = Artillerie feuert auf die Position.
 
 ## Ein Bewegungsbefehl wurde erteilt.
 signal move_ordered(units: Array, target: Vector3)
@@ -28,6 +29,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				and not selection.get_selected().is_empty():
 			order_attack_building(selection.get_selected(), enemy_building, Input.is_action_pressed("cmd_add_to_selection"))
 			_spawn_marker(enemy_building.global_position)
+			get_viewport().set_input_as_handled()
+			return
+		if point != null and Input.is_action_pressed("cmd_force_fire") \
+				and order_fire_at(selection.get_selected(), point, Input.is_action_pressed("cmd_add_to_selection")) > 0:
+			_spawn_marker(point, Color(1.0, 0.3, 0.2, 0.9))
 			get_viewport().set_input_as_handled()
 			return
 		var building := selection.get_selected_building()
@@ -68,6 +74,20 @@ func order_attack_building(units: Array, building: Building, queue: bool = false
 	return count
 
 
+## Befiehlt allen Einheiten mit indirekter Waffe, auf `point` zu feuern. Gibt die Anzahl der Empfänger zurück.
+func order_fire_at(units: Array, point: Vector3, queue: bool = false, shots: int = 0) -> int:
+	var count := 0
+	for u: Variant in units:
+		if not (u is Unit) or not is_instance_valid(u):
+			continue
+		var ai := (u as Unit).ai_controller as AIController
+		if ai == null or not ai.has_indirect_weapon():
+			continue
+		ai.fire_at(point, shots, queue)
+		count += 1
+	return count
+
+
 ## Setzt den Sammelpunkt eines Produktionsgebäudes. false = Gebäude produziert nichts.
 func set_rally_point(building: Building, point: Vector3) -> bool:
 	var production := building.get_production() if building != null else null
@@ -86,7 +106,7 @@ func ground_point(camera: Camera3D, screen_position: Vector2) -> Variant:
 	return null if hit.is_empty() else hit["position"]
 
 
-func _spawn_marker(point: Vector3) -> void:
+func _spawn_marker(point: Vector3, color: Color = Color(0, 0, 0, 0)) -> void:
 	var marker := MeshInstance3D.new()
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = 0.6
@@ -95,7 +115,7 @@ func _spawn_marker(point: Vector3) -> void:
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = marker_color
+	material.albedo_color = marker_color if color.a <= 0.0 else color
 	mesh.material = material
 	marker.mesh = mesh
 	marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

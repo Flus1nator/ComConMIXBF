@@ -215,7 +215,7 @@ Vorabversion im Updater.
   - KI nutzt die Reichweite (greift auf Distanz an)
   - *Abnahme:* GUT-Tests für Ballistik und Schaden
 
-- [ ] **AP 3.3 – Artillerie**
+- [x] **AP 3.3 – Artillerie**
   - Fahrzeug aus der Fabrik mit indirektem Feuer: Granate im Bogen (Mindest-/Höchstreichweite), Flächenschaden
   - Kommandoansicht: Befehl „Feuer auf Position“ mit Zielmarkierung; Direktmodus: Bogenvorschau beim Zielen
   - *Abnahme:* GUT-Tests für Bogenberechnung und Reichweite

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://src/data/weapon_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Haubitze"
+damage = 140.0
+fire_rate = 0.5
+max_range = 160.0
+magazine_size = 1
+reload_time = 5.0
+spread_degrees = 0.6
+automatic = false
+building_damage_factor = 2.5
+vehicle_damage_factor = 0.8
+splash_radius = 9.0
+splash_damage = 120.0
+projectile_speed = 40.0
+gravity_scale = 1.0
+indirect = true
+min_range = 35.0

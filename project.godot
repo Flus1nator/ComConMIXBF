@@ -12,7 +12,7 @@ config_version=5
 
 config/name="ComConMIXBF"
 config/description="RTS-Kommandoansicht trifft Ego-Shooter: Einheiten jederzeit selbst übernehmen."
-config/version="0.3.0-alpha.2"
+config/version="0.3.0-alpha.3"
 run/main_scene="res://src/main/main_menu.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 
@@ -91,6 +91,11 @@ cmd_order={
 cmd_add_to_selection={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":4194325,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+cmd_force_fire={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":4194326,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
 ]
 }
 possess={

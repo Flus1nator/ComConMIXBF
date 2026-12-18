@@ -29,3 +29,7 @@ extends Resource
 @export_range(0.0, 2000.0) var projectile_speed: float = 0.0
 ## Faktor auf die Schwerkraft für den Geschossabfall (nur bei Projektilen).
 @export_range(0.0, 5.0) var gravity_scale: float = 1.0
+## Indirektes Feuer (Artillerie): Bogenschuss ohne Sichtlinie, KI zielt mit Abschusswinkel statt direkt.
+@export var indirect: bool = false
+## Mindestreichweite in Metern (näher kann die Waffe nicht wirken).
+@export_range(0.0, 1000.0) var min_range: float = 0.0
