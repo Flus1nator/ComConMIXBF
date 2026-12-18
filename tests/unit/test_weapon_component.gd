@@ -26,8 +26,9 @@ func _make_unit(team: Teams.Team, pos: Vector3, with_weapon: bool = false) -> Un
 		weapon.name = "Weapon"
 		weapon.data = _weapon_data()
 		unit.get_node("Head").add_child(weapon)
+	# Position vor dem Einfügen setzen, sonst überlappen die Körper kurz im Ursprung.
+	unit.position = pos
 	add_child_autofree(unit)
-	unit.global_position = pos
 	return unit
 
 
@@ -47,8 +48,6 @@ func test_hit_enemy_takes_damage() -> void:
 	await wait_physics_frames(2)
 	watch_signals(shooter.weapon)
 	assert_true(_fire(shooter))
-	var params: Variant = get_signal_parameters(shooter.weapon, "fired")
-	gut.p("DEBUG fired=%s shooter=%s enemy=%s" % [params, shooter.global_position, enemy.global_position])
 	assert_eq(enemy.health.current_health, 70.0)
 	assert_signal_emitted(shooter.weapon, "hit_unit")
 
