@@ -5,6 +5,8 @@ extends RefCounted
 var data: EconomyData
 ## Aktuelles Guthaben (mit Nachkommastellen, angezeigt wird abgerundet).
 var supply: float = 0.0
+## Faktor auf das Einkommen (Schwierigkeitsgrad der KI).
+var income_multiplier: float = 1.0
 
 
 func _init(economy_data: EconomyData) -> void:
@@ -14,7 +16,7 @@ func _init(economy_data: EconomyData) -> void:
 
 ## Einkommen pro Sekunde bei `points_held` gehaltenen Nachschubpunkten.
 func income_per_second(points_held: int) -> float:
-	return data.base_income + data.point_income * maxi(points_held, 0)
+	return (data.base_income + data.point_income * maxi(points_held, 0)) * income_multiplier
 
 
 ## Schreibt das Einkommen für `delta` Sekunden gut.

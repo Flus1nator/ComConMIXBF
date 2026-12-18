@@ -183,7 +183,7 @@ Vorabversion im Updater.
     nimmt Nachschubpunkte ein
   - *Abnahme:* GUT-Tests für Bauentscheidungen; Rot wächst ohne Zutun
 
-- [ ] **AP 2.10 – Gegner-KI: Angriffswellen und Verteidigung**
+- [x] **AP 2.10 – Gegner-KI: Angriffswellen und Verteidigung**
   - Sammelt Einheiten zu Wellen (Größe wächst mit der Zeit), greift Nachschubpunkte und dann die Basis an,
     zieht bei Angriff auf die eigene Basis Verteidiger ab; drei Schwierigkeitsstufen im Menü
   - *Abnahme:* GUT-Tests für Wellenbildung und Zielwahl

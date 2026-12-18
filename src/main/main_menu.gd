@@ -50,6 +50,21 @@ func _build() -> void:
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(subtitle)
 
+	var difficulty_row := HBoxContainer.new()
+	var difficulty_label := Label.new()
+	difficulty_label.text = "Gegner:"
+	difficulty_row.add_child(difficulty_label)
+	var difficulty := OptionButton.new()
+	difficulty.name = "Difficulty"
+	for entry: String in MatchSettings.DIFFICULTY_NAMES:
+		difficulty.add_item(entry)
+	difficulty.select(MatchSettings.difficulty)
+	difficulty.item_selected.connect(func(index: int) -> void:
+		MatchSettings.difficulty = index as MatchSettings.Difficulty)
+	difficulty.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	difficulty_row.add_child(difficulty)
+	column.add_child(difficulty_row)
+
 	_start_button = _add_button(column, "Gefecht starten")
 	_start_button.pressed.connect(start_battle)
 	_quit_button = _add_button(column, "Beenden")
