@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_data")
 display_name = "Flugfeld"
-max_health = 1300.0
+max_health = 3000.0
 cost = 600
 build_time = 30.0
 size = Vector3(16, 2, 16)

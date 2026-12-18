@@ -5,15 +5,15 @@
 [resource]
 script = ExtResource("1_data")
 display_name = "Scharfschützengewehr"
-damage = 90.0
+damage = 120.0
 fire_rate = 0.6
 max_range = 250.0
 magazine_size = 5
 reload_time = 3.5
 spread_degrees = 0.05
 automatic = false
-building_damage_factor = 0.2
-vehicle_damage_factor = 0.15
+building_damage_factor = 0.05
+vehicle_damage_factor = 0.1
 projectile_speed = 350.0
 gravity_scale = 1.0
-air_damage_factor = 0.15
+air_damage_factor = 0.1

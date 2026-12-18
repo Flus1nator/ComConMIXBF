@@ -32,17 +32,17 @@ func test_hq_offers_factory() -> void:
 
 func test_start_barracks_fulfils_requirement() -> void:
 	assert_true(_main.completed_building_types(Teams.Team.BLUE).has(BarracksData))
-	_main.economy.get_team(Teams.Team.BLUE).supply = 2000.0
+	_main.economy.get_team(Teams.Team.BLUE).money = 2000.0
 	assert_eq(_main.placer.check_placement(FactoryData, Vector3(34, 0, 84)), "")
 
 
 func test_factory_builds_crewed_tank() -> void:
 	var account: TeamEconomy = _main.economy.get_team(Teams.Team.BLUE)
-	account.supply = 2000.0
+	account.money = 2000.0
 	var factory: Building = _main.place_building(FactoryData, Teams.Team.BLUE,
 		Transform3D(Basis.IDENTITY, Vector3(34, 0, 84)))
 	assert_not_null(factory)
-	assert_almost_eq(account.supply, 2000.0 - FactoryData.cost, 1.0)
+	assert_almost_eq(account.money, 2000.0 - FactoryData.cost, 1.0)
 	factory.advance_construction(FactoryData.build_time + 1.0)
 	assert_true(factory.is_complete())
 	var production := factory.get_production()

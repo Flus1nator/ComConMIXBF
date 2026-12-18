@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_data")
 display_name = "Kaserne"
-max_health = 1000.0
+max_health = 2500.0
 cost = 300
 build_time = 20.0
 size = Vector3(10, 4, 7)

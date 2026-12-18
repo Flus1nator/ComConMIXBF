@@ -5,15 +5,15 @@
 [resource]
 script = ExtResource("1_data")
 display_name = "Bordkanone (Jet)"
-damage = 30.0
-fire_rate = 12.0
+damage = 25.0
+fire_rate = 10.0
 max_range = 200.0
-magazine_size = 120
+magazine_size = 80
 reload_time = 6.0
 spread_degrees = 1.0
 automatic = true
-building_damage_factor = 1.0
-vehicle_damage_factor = 0.6
+building_damage_factor = 0.4
+vehicle_damage_factor = 0.35
 splash_radius = 2.5
 splash_damage = 15.0
-air_damage_factor = 0.6
+air_damage_factor = 0.4

@@ -3,6 +3,7 @@ extends GutTest
 
 const EconomyRes := preload("res://src/data/economy/default_economy.tres")
 const SoldierData := preload("res://src/data/units/soldier.tres")
+const TankData := preload("res://src/data/units/tank.tres")
 
 var _account: TeamEconomy
 var _queue: ProductionQueue
@@ -15,11 +16,11 @@ func before_each() -> void:
 
 func test_enqueue_pays_cost() -> void:
 	assert_true(_queue.enqueue(SoldierData, _account))
-	assert_almost_eq(_account.supply, EconomyRes.start_supply - float(SoldierData.cost), 0.001)
+	assert_almost_eq(_account.money, EconomyRes.start_money - float(SoldierData.cost), 0.001)
 
 
 func test_queue_is_limited() -> void:
-	_account.supply = 100000.0
+	_account.money = 100000.0
 	for _i in ProductionQueue.MAX_SIZE:
 		assert_true(_queue.enqueue(SoldierData, _account))
 	assert_true(_queue.is_full())
@@ -28,7 +29,7 @@ func test_queue_is_limited() -> void:
 
 
 func test_too_expensive_is_refused() -> void:
-	_account.supply = float(SoldierData.cost) - 1.0
+	_account.money = float(SoldierData.cost) - 1.0
 	assert_false(_queue.enqueue(SoldierData, _account))
 	assert_true(_queue.items.is_empty())
 
@@ -50,9 +51,26 @@ func test_cancel_refunds() -> void:
 	_queue.enqueue(SoldierData, _account)
 	_queue.tick(1.0)
 	assert_eq(_queue.cancel_last(_account), SoldierData)
-	assert_almost_eq(_account.supply, float(EconomyRes.start_supply), 0.001)
+	assert_almost_eq(_account.money, float(EconomyRes.start_money), 0.001)
 	assert_eq(_queue.current_ratio(), 0.0)
 	assert_null(_queue.cancel_last(_account))
+
+
+func test_vehicle_needs_metal_and_cancel_refunds_it() -> void:
+	_account.money = 5000.0
+	_account.metal = float(TankData.metal_cost) - 1.0
+	assert_false(_queue.enqueue(TankData, _account), "zu wenig Metall")
+	_account.metal = float(TankData.metal_cost)
+	assert_true(_queue.enqueue(TankData, _account))
+	assert_almost_eq(_account.metal, 0.0, 0.001)
+	_queue.cancel_last(_account)
+	assert_almost_eq(_account.metal, float(TankData.metal_cost), 0.001)
+	assert_almost_eq(_account.money, 5000.0, 0.001)
+
+
+func test_cost_text() -> void:
+	assert_eq(ProductionPanel.cost_text(100), "100 G")
+	assert_eq(ProductionPanel.cost_text(300, 150), "300 G · 150 M")
 
 
 func test_component_only_builds_its_options() -> void:
@@ -82,7 +100,7 @@ func test_component_reports_finished_unit() -> void:
 
 func test_queue_text() -> void:
 	assert_eq(ProductionPanel.queue_text(_queue), "Warteschlange leer")
-	_account.supply = 1000.0
+	_account.money = 1000.0
 	_queue.enqueue(SoldierData, _account)
 	_queue.enqueue(SoldierData, _account)
 	_queue.enqueue(SoldierData, _account)

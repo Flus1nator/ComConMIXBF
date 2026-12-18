@@ -2,7 +2,7 @@ extends Control
 ## HUD für den Direktmodus: Fadenkreuz, Leben und Munition der übernommenen Einheit.
 ## Reagiert auf mode_changed (Architekturregel 5). Hinweise stehen im Moduslabel.
 
-var _crosshair: Label
+var _crosshair: Crosshair
 var _ammo: Label
 var _health: Label
 var _health_bar: ProgressBar
@@ -11,13 +11,8 @@ var _health_bar: ProgressBar
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_crosshair = Label.new()
-	_crosshair.text = "+"
-	_crosshair.add_theme_font_size_override("font_size", 28)
-	_crosshair.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_crosshair.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_crosshair.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_crosshair = Crosshair.new()
+	_crosshair.name = "Crosshair"
 	add_child(_crosshair)
 	var scope := ScopeOverlay.new()
 	scope.name = "ScopeOverlay"

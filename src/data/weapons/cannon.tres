@@ -5,15 +5,15 @@
 [resource]
 script = ExtResource("1_data")
 display_name = "Panzerkanone"
-damage = 150.0
+damage = 200.0
 fire_rate = 1.0
 max_range = 150.0
 magazine_size = 1
-reload_time = 3.5
+reload_time = 4.0
 spread_degrees = 0.3
 automatic = false
-building_damage_factor = 2.0
+building_damage_factor = 1.5
 vehicle_damage_factor = 1.0
 splash_radius = 5.0
-splash_damage = 80.0
+splash_damage = 60.0
 air_damage_factor = 0.0

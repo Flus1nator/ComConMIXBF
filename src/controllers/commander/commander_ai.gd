@@ -71,8 +71,8 @@ func think() -> void:
 	var buildings: Array = _get_buildings.call(team)
 	var units: Array = _get_units.call(team)
 	var producers: Array[ProductionComponent] = []
-	var state := {"supply": account.supply, "army": units.size(), "barracks": 0, "barracks_complete": 0,
-		"factories": 0, "factories_complete": 0, "airfields": 0, "producers": [],
+	var state := {"money": account.money, "metal": account.metal, "army": units.size(), "barracks": 0,
+		"barracks_complete": 0, "factories": 0, "factories_complete": 0, "airfields": 0, "producers": [],
 		"own_roles": count_roles(units), "enemy_roles": count_roles(_enemy_units())}
 	for building: Building in buildings:
 		if building.data == BarracksData:

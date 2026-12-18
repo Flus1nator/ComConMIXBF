@@ -34,15 +34,16 @@ func test_map_has_three_neutral_supply_points() -> void:
 
 func test_economy_pays_income() -> void:
 	var account: TeamEconomy = _main.economy.get_team(Teams.Team.BLUE)
-	var before := account.supply
+	var before := account.money
 	await wait_physics_frames(10)
-	assert_gt(account.supply, before)
+	assert_gt(account.money, before)
 
 
-func test_supply_hud_shows_supply() -> void:
+func test_supply_hud_shows_resources() -> void:
 	await wait_frames(2)
 	var label: Label = _main.get_node("Hud/SupplyHud")
-	assert_string_contains(label.text, "Nachschub")
+	assert_string_contains(label.text, "Geld")
+	assert_string_contains(label.text, "Metall")
 
 
 # Muss der letzte Test sein: zerstört das rote HQ.

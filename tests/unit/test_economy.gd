@@ -10,8 +10,8 @@ func before_each() -> void:
 	_economy = TeamEconomy.new(EconomyRes)
 
 
-func test_starts_with_start_supply() -> void:
-	assert_eq(_economy.supply, float(EconomyRes.start_supply))
+func test_starts_with_start_money() -> void:
+	assert_eq(_economy.money, float(EconomyRes.start_money))
 
 
 func test_income_grows_with_points() -> void:
@@ -21,17 +21,17 @@ func test_income_grows_with_points() -> void:
 
 func test_tick_adds_income() -> void:
 	_economy.tick(10.0, 1)
-	var expected := EconomyRes.start_supply + 10.0 * (EconomyRes.base_income + EconomyRes.point_income)
-	assert_almost_eq(_economy.supply, expected, 0.001)
+	var expected := EconomyRes.start_money + 10.0 * (EconomyRes.base_income + EconomyRes.point_income)
+	assert_almost_eq(_economy.money, expected, 0.001)
 
 
 func test_spend_and_refuse_overspend() -> void:
 	assert_true(_economy.try_spend(100))
-	assert_almost_eq(_economy.supply, EconomyRes.start_supply - 100.0, 0.001)
+	assert_almost_eq(_economy.money, EconomyRes.start_money - 100.0, 0.001)
 	assert_false(_economy.try_spend(100000))
-	assert_almost_eq(_economy.supply, EconomyRes.start_supply - 100.0, 0.001, "Fehlkauf darf nichts abziehen")
+	assert_almost_eq(_economy.money, EconomyRes.start_money - 100.0, 0.001, "Fehlkauf darf nichts abziehen")
 	_economy.refund(100)
-	assert_almost_eq(_economy.supply, float(EconomyRes.start_supply), 0.001)
+	assert_almost_eq(_economy.money, float(EconomyRes.start_money), 0.001)
 
 
 func test_negative_cost_is_rejected() -> void:
@@ -77,8 +77,76 @@ func test_supply_point_node_changes_owner() -> void:
 
 
 func test_supply_hud_text() -> void:
-	assert_eq(SupplyHud.format_supply(412.7, 5.0, 1), "Nachschub 412  (+5/s · 1 Punkt)")
-	assert_eq(SupplyHud.format_supply(0.0, 2.5, 0), "Nachschub 0  (+2.5/s · 0 Punkte)")
+	assert_eq(SupplyHud.format_resources(412.7, 5.0, 1, 300.4, 1200), "Geld 412  (+5/s · 1 Punkt)   Metall 300 / 1200")
+	assert_eq(SupplyHud.format_resources(0.0, 2.5, 0, 0.0, 1200), "Geld 0  (+2.5/s · 0 Punkte)   Metall 0 / 1200")
+
+
+func test_starts_with_metal() -> void:
+	assert_eq(_economy.metal, float(EconomyRes.start_metal))
+
+
+func test_spend_needs_money_and_metal() -> void:
+	_economy.money = 1000.0
+	_economy.metal = 100.0
+	assert_false(_economy.try_spend(300, 150), "zu wenig Metall")
+	assert_almost_eq(_economy.money, 1000.0, 0.001, "Fehlkauf darf kein Geld abziehen")
+	assert_true(_economy.try_spend(300, 100))
+	assert_almost_eq(_economy.money, 700.0, 0.001)
+	assert_almost_eq(_economy.metal, 0.0, 0.001)
+	_economy.refund(300, 100)
+	assert_almost_eq(_economy.metal, 100.0, 0.001)
+	assert_false(_economy.try_spend(0, -5))
+
+
+func test_money_is_capped() -> void:
+	_economy.money = float(EconomyRes.money_cap) - 10.0
+	_economy.tick(100.0, 3)
+	assert_almost_eq(_economy.money, float(EconomyRes.money_cap), 0.001)
+	# Über der Grenze (z. B. Erstattung) wird nichts abgezogen.
+	_economy.money = float(EconomyRes.money_cap) + 50.0
+	_economy.tick(1.0, 0)
+	assert_almost_eq(_economy.money, float(EconomyRes.money_cap) + 50.0, 0.001)
+
+
+func test_metal_has_no_regular_income() -> void:
+	_economy.metal = 500.0
+	_economy.tick(600.0, 5)
+	assert_almost_eq(_economy.metal, 500.0, 0.001, "Nachschubpunkte bringen kein Metall")
+
+
+func test_metal_reserve_refills_slowly_up_to_reserve() -> void:
+	_economy.metal = 0.0
+	_economy.tick(10.0, 0)
+	assert_almost_eq(_economy.metal, 10.0 * EconomyRes.metal_reserve_rate, 0.001)
+	_economy.tick(10000.0, 0)
+	assert_almost_eq(_economy.metal, float(EconomyRes.metal_reserve), 0.001, "nie über die Notreserve")
+
+
+func test_salvage_only_from_vehicles_and_capped() -> void:
+	var tank: UnitData = load("res://src/data/units/tank.tres")
+	var soldier: UnitData = load("res://src/data/units/soldier.tres")
+	assert_eq(TeamEconomy.salvage_for(soldier, 0.6), 0)
+	assert_eq(TeamEconomy.salvage_for(tank, 0.6), floori(tank.metal_cost * 0.6))
+	_economy.metal = float(EconomyRes.metal_cap) - 10.0
+	assert_eq(_economy.add_metal(100), 10, "nur bis zur Obergrenze")
+	assert_almost_eq(_economy.metal, float(EconomyRes.metal_cap), 0.001)
+
+
+func test_match_economy_salvages_destroyed_enemy_vehicle() -> void:
+	var economy := MatchEconomy.new()
+	add_child_autofree(economy)
+	var tank: Unit = load("res://src/units/tank/tank.tscn").instantiate()
+	tank.team = Teams.Team.RED
+	tank.position = Vector3(900, 0.2, 900)
+	add_child_autofree(tank)
+	var blue := economy.get_team(Teams.Team.BLUE)
+	var red := economy.get_team(Teams.Team.RED)
+	blue.metal = 0.0
+	red.metal = 0.0
+	economy.on_unit_destroyed(tank)
+	assert_almost_eq(blue.metal, float(TeamEconomy.salvage_for(tank.data, EconomyRes.salvage_share)), 0.001,
+		"Blau birgt Metall aus dem roten Panzer")
+	assert_almost_eq(red.metal, 0.0, 0.001, "eigene Verluste bringen nichts")
 
 
 func test_defeated_without_hq() -> void:

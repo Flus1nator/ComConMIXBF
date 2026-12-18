@@ -252,6 +252,23 @@ Vorabversion im Updater.
 
 ---
 
+## Phase 3b – Spielmechanik und Wirtschaft
+
+Ziel: Werte, die zueinander passen, besseres Zielen und eine Wirtschaft mit zwei Rohstoffen. Versionen
+`0.4.0-alpha.N`.
+
+- [x] **AP 3b.1 – Balancing, Zielhilfen und Rohstoffe (Geld + Metall)**
+  - Leben und Waffenschaden neu abgestimmt: Gebäude > Panzer > Flugabwehr > Hubschrauber > Artillerie > Jet >
+    Soldat > Scharfschütze; jede Waffe hat eine klare Rolle (Kontertabelle in `docs/BALANCE.md`)
+  - Fadenkreuz zeigt Streuung, sitzt auf dem Trefferpunkt, Trefferanzeige; Zielen mit Zoom halbiert die Streuung
+    und senkt die Mausempfindlichkeit
+  - Artillerie zeigt im Direktmodus die Schadensfläche (Flächenschaden-Radius und Halbschaden-Ring)
+  - Zwei Rohstoffe: Geld (Truppen, Gebäude; Einkommen aus Nachschubpunkten, Obergrenze) und Metall (Fahrzeuge;
+    nur durch Bergung zerstörter feindlicher Fahrzeuge, kleine Notreserve, Obergrenze). KI berücksichtigt Metall
+  - *Abnahme:* GUT-Tests für Balancing-Rechnungen (`BalanceMath`), Rohstoffe, Fadenkreuz und Zielfläche
+
+---
+
 ## Phase 4 (grob, wird vor Start detailliert)
 
 **Phase 4 – Politur & Skalierung:** echte Modelle und Animationen, Sound, Effekte · größere Karten, LOD,

@@ -66,14 +66,16 @@ func test_projectile_hits_after_flight_time() -> void:
 	var shooter := _make_unit(Teams.Team.BLUE, Vector3.ZERO, true)
 	var enemy := _make_unit(Teams.Team.RED, Vector3(0, 0, -60))
 	await wait_physics_frames(2)
+	# Viel Leben, damit der Treffer nicht tötet und messbar bleibt.
+	enemy.health.setup(500.0)
 	# Ohne Schwerkraft, damit der Test nur die Flugzeit prüft.
 	shooter.weapon.data.gravity_scale = 0.0
 	var origin := shooter.get_eye_position()
 	var aim := enemy.global_position + Vector3.UP * 1.0
 	assert_true(shooter.weapon.try_fire(origin, (aim - origin).normalized(), shooter))
-	assert_eq(enemy.health.current_health, 100.0, "Treffer erst nach der Flugzeit")
+	assert_eq(enemy.health.current_health, 500.0, "Treffer erst nach der Flugzeit")
 	await wait_seconds(0.5)
-	assert_eq(enemy.health.current_health, 10.0, "Projektil hat getroffen")
+	assert_almost_eq(enemy.health.current_health, 500.0 - SniperRifle.damage, 0.01, "Projektil hat getroffen")
 
 
 func test_projectile_drops_under_gravity() -> void:

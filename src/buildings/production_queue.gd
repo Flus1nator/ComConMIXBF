@@ -1,7 +1,7 @@
 class_name ProductionQueue
 extends RefCounted
 ## Bau-Warteschlange eines Produktionsgebäudes (reine Logik, testbar).
-## Kosten werden beim Einreihen bezahlt und beim Abbrechen erstattet.
+## Kosten (Geld und Metall) werden beim Einreihen bezahlt und beim Abbrechen erstattet.
 ## Gebaut wird immer nur der erste Eintrag.
 
 const MAX_SIZE := 5
@@ -19,7 +19,7 @@ func is_full() -> bool:
 func enqueue(data: UnitData, account: TeamEconomy) -> bool:
 	if data == null or account == null or is_full():
 		return false
-	if not account.try_spend(data.cost):
+	if not account.try_spend(data.cost, data.metal_cost):
 		return false
 	items.append(data)
 	return true
@@ -33,7 +33,7 @@ func cancel_last(account: TeamEconomy) -> UnitData:
 	if items.is_empty():
 		progress = 0.0
 	if account != null:
-		account.refund(data.cost)
+		account.refund(data.cost, data.metal_cost)
 	return data
 
 

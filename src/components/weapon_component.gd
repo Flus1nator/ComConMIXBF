@@ -70,13 +70,14 @@ func _process(delta: float) -> void:
 
 ## Schießt, wenn die Waffe bereit ist. Leeres Magazin startet das Nachladen.
 ## Gibt true zurück, wenn ein Schuss abgegeben wurde.
-func try_fire(origin: Vector3, direction: Vector3, shooter: Unit = null) -> bool:
+## `spread_factor` verkleinert die Streuung (z. B. data.aim_spread_factor beim Zielen mit Zoom).
+func try_fire(origin: Vector3, direction: Vector3, shooter: Unit = null, spread_factor: float = 1.0) -> bool:
 	if state.ammo <= 0 and not state.is_reloading():
 		reload()
 		return false
 	if not state.try_fire():
 		return false
-	var dir := WeaponState.apply_spread(direction, data.spread_degrees, rng)
+	var dir := WeaponState.apply_spread(direction, data.spread_degrees * maxf(spread_factor, 0.0), rng)
 	if data.projectile_speed > 0.0 and is_inside_tree():
 		_launch_projectile(origin, dir, shooter)
 		fired.emit(origin, origin + dir * data.max_range, null)
@@ -183,10 +184,17 @@ static func damage_against(weapon_data: WeaponData, target: Unit) -> float:
 static func damage_factor(weapon_data: WeaponData, target: Unit) -> float:
 	if target == null or target.data == null:
 		return weapon_data.ground_damage_factor
-	if target.data.is_aircraft:
+	return damage_factor_for(weapon_data, target.data)
+
+
+## Schadensfaktor gegen einen Einheitentyp (ohne Szene, z. B. für BalanceMath).
+static func damage_factor_for(weapon_data: WeaponData, unit_data: UnitData) -> float:
+	if unit_data == null:
+		return weapon_data.ground_damage_factor
+	if unit_data.is_aircraft:
 		return weapon_data.air_damage_factor
 	var factor := weapon_data.ground_damage_factor
-	if target.data.is_vehicle:
+	if unit_data.is_vehicle:
 		factor *= weapon_data.vehicle_damage_factor
 	return factor
 

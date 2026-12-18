@@ -5,13 +5,13 @@
 [resource]
 script = ExtResource("1_data")
 display_name = "Sturmgewehr"
-damage = 25.0
+damage = 20.0
 fire_rate = 8.0
 max_range = 120.0
 magazine_size = 30
-reload_time = 2.0
+reload_time = 2.2
 spread_degrees = 0.8
 automatic = true
-building_damage_factor = 0.4
-vehicle_damage_factor = 0.08
-air_damage_factor = 0.08
+building_damage_factor = 0.1
+vehicle_damage_factor = 0.05
+air_damage_factor = 0.05

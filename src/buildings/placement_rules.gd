@@ -32,7 +32,7 @@ static func near_own_base(center: Vector3, own_building_positions: Array[Vector3
 static func problem(center: Vector3, size: Vector3, own_building_positions: Array[Vector3], radius: float,
 		blocked: bool, can_afford: bool) -> String:
 	if not can_afford:
-		return "Nicht genug Nachschub"
+		return "Nicht genug Geld"
 	if center.y > MAX_GROUND_HEIGHT:
 		return "Nur auf ebenem Boden"
 	if not in_bounds(center, size):

@@ -39,8 +39,10 @@ extends Resource
 ## Mindestgeschwindigkeit in m/s (0 = kann schweben, z. B. Hubschrauber; > 0 = Flugzeug).
 @export_range(0.0, 200.0) var min_speed: float = 0.0
 @export_group("Produktion")
-## Kosten in Nachschub.
+## Kosten in Geld.
 @export var cost: int = 100
+## Kosten in Metall (Fahrzeuge; Metall gibt es nur durch zerstörte feindliche Fahrzeuge).
+@export var metal_cost: int = 0
 ## Bauzeit in Sekunden.
 @export_range(0.1, 300.0) var build_time: float = 6.0
 ## Szene der Einheit (als Pfad, damit Szene und Daten sich nicht gegenseitig laden).
