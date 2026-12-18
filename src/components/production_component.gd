@@ -11,6 +11,8 @@ signal queue_changed
 
 ## Einheiten, die hier gebaut werden können.
 @export var options: Array[UnitData] = []
+## Abstand des Ausgangs vor der Gebäudefront (m); für Fahrzeuge größer.
+@export var exit_distance: float = 2.5
 
 var queue := ProductionQueue.new()
 ## Nachschub-Konto des Besitzers (von der Partie-Szene gesetzt).
@@ -74,5 +76,5 @@ func get_spawn_transform() -> Transform3D:
 	if data is BuildingData:
 		depth = (data as BuildingData).size.z
 	var forward := -building.global_basis.z.normalized()
-	var origin := building.global_position + forward * (depth * 0.5 + 2.5) + Vector3.UP * 0.1
+	var origin := building.global_position + forward * (depth * 0.5 + exit_distance) + Vector3.UP * 0.1
 	return Transform3D(Basis.looking_at(forward, Vector3.UP), origin)

@@ -15,6 +15,8 @@ signal build_requested(data: BuildingData)
 
 ## Nachschubkonto des Spielers für die Gebäudeknöpfe (von der Hauptszene gesetzt).
 var account: TeamEconomy
+## Prüft Bauvoraussetzungen: func(data: BuildingData) -> String ("" = erfüllt).
+var requirements_check: Callable
 
 var _building: Building
 var _title: Label
@@ -54,7 +56,10 @@ func _process(_delta: float) -> void:
 	_title.text = "%s · Leben %d / %d" % [_building.get_display_name(), ceili(_building.health.current_health),
 		roundi(_building.health.max_health)]
 	for data: BuildingData in _build_buttons:
-		(_build_buttons[data] as Button).disabled = account == null or not account.can_afford(data.cost)
+		var button := _build_buttons[data] as Button
+		var lacking: String = requirements_check.call(data) if requirements_check.is_valid() else ""
+		button.disabled = account == null or not account.can_afford(data.cost) or not lacking.is_empty()
+		button.tooltip_text = lacking
 	if not _building.is_complete():
 		_queue_label.text = "Im Bau: %d %%" % roundi(_building.construction_ratio() * 100.0)
 		_cancel_button.visible = false

@@ -16,3 +16,5 @@ extends Resource
 @export_file("*.tscn") var scene_path: String = ""
 ## Gebäude, die von hier aus errichtet werden können (z. B. vom Hauptquartier).
 @export var build_options: Array[BuildingData] = []
+## Voraussetzungen: Gebäudetypen, die das Team fertig gebaut haben muss.
+@export var requires: Array[BuildingData] = []

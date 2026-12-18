@@ -40,6 +40,9 @@ func _ready() -> void:
 	panel.account = economy.get_team(Teams.PLAYER_TEAM)
 	panel.build_requested.connect(placer.start)
 	placer.account = economy.get_team(Teams.PLAYER_TEAM)
+	placer.requirements_check = func(data: BuildingData) -> String:
+		return BuildRequirements.problem_text(data, completed_building_types(Teams.PLAYER_TEAM))
+	panel.requirements_check = placer.requirements_check
 	placer.placement_confirmed.connect(_on_placement_confirmed)
 	ModeManager.possess_requested.connect(_on_possess_requested)
 	ModeManager.mode_changed.connect(_on_mode_changed)
@@ -133,6 +136,15 @@ func team_state(team: Teams.Team) -> Dictionary:
 	return {"units": alive, "hq": _map.get_headquarters(team) != null, "producers": producers}
 
 
+## Daten aller fertig gebauten Gebäude eines Teams (für Bauvoraussetzungen).
+func completed_building_types(team: Teams.Team) -> Array:
+	var types: Array = []
+	for building in get_team_buildings(team):
+		if building.is_complete() and building.data != null and not types.has(building.data):
+			types.append(building.data)
+	return types
+
+
 ## Alle stehenden Gebäude eines Teams.
 func get_team_buildings(team: Teams.Team) -> Array[Building]:
 	var result: Array[Building] = []
@@ -158,6 +170,8 @@ func register_building(building: Building) -> void:
 ## Errichtet ein Gebäude (bezahlt, Bau startet, Navmesh wird neu gebacken). null = zu teuer/ungültig.
 func place_building(data: BuildingData, team: Teams.Team, where: Transform3D) -> Building:
 	if data == null or data.scene_path.is_empty():
+		return null
+	if BuildRequirements.missing(data, completed_building_types(team)) != null:
 		return null
 	if not economy.get_team(team).try_spend(data.cost):
 		return null
