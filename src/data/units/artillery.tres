@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_data")
+role = &"artillery"
 display_name = "Artillerie"
 max_health = 450.0
 move_speed = 7.0

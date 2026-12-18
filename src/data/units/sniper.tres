@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_data")
+role = &"sniper"
 display_name = "Scharfschütze"
 max_health = 80.0
 move_speed = 4.5

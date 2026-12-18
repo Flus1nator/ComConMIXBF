@@ -6,19 +6,30 @@ extends RefCounted
 ##   {"type": "build", "building": BuildingData}
 ##   {"type": "train", "producer": int (Index in state.producers), "unit": UnitData}
 ##
-## Bauliste: Kaserne → Fabrik → zweite Kaserne. Solange für die Fabrik gespart wird, baut er nur
+## Bauliste: Kaserne → Fabrik → zweite Kaserne → Flugfeld. Solange für die Fabrik gespart wird, baut er nur
 ## Soldaten, wenn die Armee klein ist. Jede Produktion hält höchstens QUEUE_TARGET Aufträge.
+## Welche Einheit ein Gebäude baut, entscheidet choose_unit: Konter gegen Luftfahrzeuge zuerst, sonst eine
+## gemischte Truppe nach ROLE_RATIOS.
 
 const QUEUE_TARGET := 2
 ## Unter dieser Armeegröße wird auch beim Sparen produziert.
 const MIN_ARMY := 4
 ## Zusätzlicher Nachschub, der vor der zweiten Kaserne übrig bleiben soll.
 const SECOND_BARRACKS_RESERVE := 400
+## Zusätzlicher Nachschub, der vor dem Flugfeld übrig bleiben soll.
+const AIRFIELD_RESERVE := 300
+## Gewünschtes Mischungsverhältnis je Rolle (0 = nur als Konter).
+const ROLE_RATIOS := {&"infantry": 4.0, &"sniper": 1.0, &"tank": 3.0, &"artillery": 1.0, &"air_defense": 0.0,
+	&"helicopter": 2.0, &"jet": 1.0}
+## Flugabwehr je feindlichem Luftfahrzeug.
+const AIR_DEFENSE_PER_AIRCRAFT := 1.0
 
 
 ## state: supply (float), army (int), barracks (int, inkl. Baustellen), barracks_complete (int),
-##        factories (int, inkl. Baustellen), producers (Array von {"unit": UnitData, "queue": int, "ready": bool}).
-## catalog: barracks (BuildingData), factory (BuildingData).
+##        factories (int, inkl. Baustellen), factories_complete (int), airfields (int),
+##        producers (Array von {"options": Array[UnitData] oder "unit": UnitData, "queue": int, "ready": bool}),
+##        own_roles / enemy_roles (Dictionary Rolle → Anzahl, optional).
+## catalog: barracks, factory, optional airfield (BuildingData).
 static func decide(state: Dictionary, catalog: Dictionary) -> Array[Dictionary]:
 	var actions: Array[Dictionary] = []
 	var budget := float(state.get("supply", 0.0))
@@ -42,21 +53,56 @@ static func decide(state: Dictionary, catalog: Dictionary) -> Array[Dictionary]:
 			and budget >= barracks.cost + SECOND_BARRACKS_RESERVE:
 		actions.append({"type": "build", "building": barracks})
 		budget -= barracks.cost
+	elif catalog.has("airfield") and int(state.get("airfields", 0)) == 0 \
+			and int(state.get("factories_complete", 0)) > 0 \
+			and budget >= (catalog["airfield"] as BuildingData).cost + AIRFIELD_RESERVE:
+		actions.append({"type": "build", "building": catalog["airfield"]})
+		budget -= (catalog["airfield"] as BuildingData).cost
 
 	var army := int(state.get("army", 0))
 	var producers: Array = state.get("producers", [])
+	# Eigene Rollen mitzählen, damit mehrere Aufträge in einer Runde die Mischung fortschreiben.
+	var own_roles: Dictionary = (state.get("own_roles", {}) as Dictionary).duplicate()
 	for i in producers.size():
 		var producer: Dictionary = producers[i]
 		if not bool(producer.get("ready", false)) or int(producer.get("queue", 0)) >= QUEUE_TARGET:
 			continue
-		var unit: UnitData = producer["unit"]
+		var unit: UnitData = producer.get("unit")
+		if producer.has("options"):
+			unit = choose_unit(producer["options"], own_roles, state.get("enemy_roles", {}))
+		if unit == null:
+			continue
 		var saving := reserve > 0.0 and army >= MIN_ARMY
 		var available := budget - (reserve if saving else 0.0)
 		if available >= unit.cost:
 			actions.append({"type": "train", "producer": i, "unit": unit})
 			budget -= unit.cost
 			army += 1
+			own_roles[unit.role] = int(own_roles.get(unit.role, 0)) + 1
 	return actions
+
+
+## Wählt aus `options` die nächste Einheit: Flugabwehr, solange der Gegner mehr Luftfahrzeuge hat, als
+## eigene Flugabwehr dagegensteht; sonst die Rolle, die im Verhältnis zu ROLE_RATIOS am meisten fehlt.
+static func choose_unit(options: Array, own_roles: Dictionary, enemy_roles: Dictionary) -> UnitData:
+	if options.is_empty():
+		return null
+	var enemy_air := int(enemy_roles.get(&"helicopter", 0)) + int(enemy_roles.get(&"jet", 0))
+	for option: UnitData in options:
+		if option.role == &"air_defense" \
+				and int(own_roles.get(&"air_defense", 0)) < ceili(enemy_air * AIR_DEFENSE_PER_AIRCRAFT):
+			return option
+	var best: UnitData = null
+	var best_score := INF
+	for option: UnitData in options:
+		var ratio: float = ROLE_RATIOS.get(option.role, 1.0)
+		if ratio <= 0.0:
+			continue
+		var score := float(own_roles.get(option.role, 0)) / ratio
+		if score < best_score:
+			best_score = score
+			best = option
+	return best if best != null else options[0]
 
 
 ## Mögliche Bauplätze vor und neben dem HQ (Front = `forward`), nach Abstand sortiert.

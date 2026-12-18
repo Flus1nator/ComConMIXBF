@@ -19,6 +19,7 @@ extends Node
 
 const BarracksData := preload("res://src/data/buildings/barracks.tres")
 const FactoryData := preload("res://src/data/buildings/factory.tres")
+const AirfieldData := preload("res://src/data/buildings/airfield.tres")
 
 ## Von der Partie gesetzt (siehe setup).
 var account: TeamEconomy
@@ -71,7 +72,8 @@ func think() -> void:
 	var units: Array = _get_units.call(team)
 	var producers: Array[ProductionComponent] = []
 	var state := {"supply": account.supply, "army": units.size(), "barracks": 0, "barracks_complete": 0,
-		"factories": 0, "producers": []}
+		"factories": 0, "factories_complete": 0, "airfields": 0, "producers": [],
+		"own_roles": count_roles(units), "enemy_roles": count_roles(_enemy_units())}
 	for building: Building in buildings:
 		if building.data == BarracksData:
 			state["barracks"] += 1
@@ -79,12 +81,17 @@ func think() -> void:
 				state["barracks_complete"] += 1
 		elif building.data == FactoryData:
 			state["factories"] += 1
+			if building.is_complete():
+				state["factories_complete"] += 1
+		elif building.data == AirfieldData:
+			state["airfields"] += 1
 		var production := building.get_production()
 		if production != null and not production.options.is_empty():
 			producers.append(production)
-			state["producers"].append({"unit": production.options[0], "queue": production.queue.items.size(),
+			state["producers"].append({"options": production.options, "queue": production.queue.items.size(),
 				"ready": production.is_ready()})
-	for action in CommanderPlan.decide(state, {"barracks": BarracksData, "factory": FactoryData}):
+	for action in CommanderPlan.decide(state, {"barracks": BarracksData, "factory": FactoryData,
+			"airfield": AirfieldData}):
 		if action["type"] == "build":
 			_build(action["building"])
 		elif action["type"] == "train":
@@ -94,6 +101,26 @@ func think() -> void:
 		return
 	_send_to_supply_points(units)
 	_manage_wave(units)
+
+
+## Anzahl Einheiten je Rolle (für die Truppenmischung).
+static func count_roles(units: Array) -> Dictionary:
+	var counts := {}
+	for node: Variant in units:
+		var unit := node as Unit
+		if unit == null or not is_instance_valid(unit) or unit.data == null:
+			continue
+		counts[unit.data.role] = int(counts.get(unit.data.role, 0)) + 1
+	return counts
+
+
+func _enemy_units() -> Array:
+	var result: Array = []
+	for node in get_tree().get_nodes_in_group("units"):
+		var other := node as Unit
+		if other != null and other.is_alive() and other.team != team:
+			result.append(other)
+	return result
 
 
 ## Feinde an der Basis: alle Einheiten außer der Welle greifen dort an. true = Verteidigung läuft.

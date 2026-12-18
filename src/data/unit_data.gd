@@ -4,6 +4,8 @@ extends Resource
 ## Instanzen liegen als .tres unter src/data/units/.
 
 @export var display_name: String = "Einheit"
+## Rolle für die Truppenplanung der KI (infantry, sniper, tank, artillery, air_defense, helicopter, jet).
+@export var role: StringName = &"infantry"
 @export_range(1.0, 10000.0) var max_health: float = 100.0
 ## Gehtempo in m/s.
 @export_range(0.0, 100.0) var move_speed: float = 5.0
