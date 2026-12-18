@@ -57,3 +57,11 @@ func test_construction_blocks_production_until_done() -> void:
 	assert_signal_emitted(barracks, "construction_finished")
 	assert_almost_eq(barracks.health.current_health, barracks.health.max_health, 0.5)
 	assert_true(production.order_unit(production.options[0]))
+
+
+func test_building_may_not_block_an_exit() -> void:
+	var exits: Array[Vector3] = [Vector3(-20, 0, 84), Vector3(-20, 0, 78)]
+	assert_true(PlacementRules.blocks_exit(Vector3(-20, 0, 74), Vector3(10, 4, 7), exits), "direkt vor dem Tor")
+	assert_true(PlacementRules.blocks_exit(Vector3(-14, 0, 80), Vector3(12, 2, 4), exits), "Rand reicht ans Tor")
+	assert_false(PlacementRules.blocks_exit(Vector3(10, 0, 80), Vector3(10, 4, 7), exits), "daneben ist frei")
+	assert_false(PlacementRules.blocks_exit(Vector3(-20, 0, 74), Vector3(10, 4, 7), [] as Array[Vector3]))

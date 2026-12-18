@@ -4,11 +4,14 @@ extends Node3D
 
 const SoldierScene := preload("res://src/units/soldier/soldier.tscn")
 const TankScene := preload("res://src/units/tank/tank.tscn")
+const TurretScene := preload("res://src/units/defense/turret.tscn")
 
 ## Soldaten pro Team zu Spielbeginn.
 @export var soldiers_per_team: int = 6
 ## Panzer pro Team zu Spielbeginn.
 @export var tanks_per_team: int = 1
+## Fertige Geschütztürme an den vorderen Ecken jeder Basis zu Spielbeginn.
+@export var start_turrets: bool = true
 
 @onready var _map: TestMap = $TestMap
 @onready var _units: Node3D = $Units
@@ -95,6 +98,16 @@ func _spawn_team(team: Teams.Team) -> void:
 		var spawn := _map.get_vehicle_spawn(team) + Vector3(i * 6.0, 0.2, 0)
 		tank.transform = Transform3D(Basis.looking_at(facing, Vector3.UP), spawn)
 		_units.add_child(tank)
+	if not start_turrets:
+		return
+	var sides := ["L", "R"]
+	var positions := _map.get_start_defense_positions(team)
+	for i in positions.size():
+		var turret: Unit = TurretScene.instantiate()
+		turret.team = team
+		turret.name = "%s_Turm%s" % [Teams.name_of(team), sides[i] if i < sides.size() else str(i + 1)]
+		turret.transform = Transform3D(Basis.looking_at(facing, Vector3.UP), positions[i])
+		_units.add_child(turret)
 
 
 ## F in der Kommandoansicht: übernimmt die erste ausgewählte Einheit.
@@ -135,10 +148,11 @@ func check_match_end() -> void:
 
 
 ## Stand eines Teams für die Siegbedingung: lebende Einheiten, HQ, Produktionsgebäude.
+## Stationäre Verteidigung zählt nicht: Ein Team mit nur noch Türmen ist besiegt.
 func team_state(team: Teams.Team) -> Dictionary:
 	var alive := 0
 	for unit in get_team_units(team):
-		if unit.is_alive():
+		if unit.is_alive() and not unit.is_structure():
 			alive += 1
 	var producers := 0
 	for building in get_team_buildings(team):
@@ -216,8 +230,12 @@ func placement_problem(data: BuildingData, team: Teams.Team, center: Vector3) ->
 	if not lacking.is_empty():
 		return lacking
 	var positions := BuildingPlacer.anchor_positions(get_tree(), team, data)
-	return PlacementRules.problem(center, data.size, positions, economy.data.build_radius,
+	var problem := PlacementRules.problem(center, data.size, positions, economy.data.build_radius,
 		placer.is_blocked(data, center), economy.get_team(team).can_afford(data.cost))
+	if problem.is_empty() and PlacementRules.blocks_exit(center, data.size, BuildingPlacer.exit_points(get_tree())):
+		return "Versperrt einen Gebäudeausgang"
+	return problem
+
 
 
 func _on_placement_confirmed(data: BuildingData, where: Transform3D) -> void:

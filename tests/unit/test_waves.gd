@@ -67,7 +67,8 @@ func test_commander_launches_wave() -> void:
 	main.economy.get_team(Teams.Team.RED).money = 0.0
 	commander.think()
 	assert_eq(commander.waves_launched, 1)
-	assert_eq(commander.wave.size(), main.get_team_units(Teams.Team.RED).size(), "alle freien Einheiten in der Welle")
+	var mobile := main.get_team_units(Teams.Team.RED).filter(func(u: Unit) -> bool: return not u.is_structure())
+	assert_eq(commander.wave.size(), mobile.size(), "alle freien Einheiten in der Welle, Türme bleiben stehen")
 	for unit in commander.wave:
 		assert_false((unit.ai_controller as AIController).is_idle(), "Welle hat ein Ziel")
 	main.free()
@@ -93,7 +94,7 @@ func test_command_orders_attack_enemy_building() -> void:
 	main.commander.enabled = false
 	await wait_physics_frames(2)
 	var red_hq: Building = main.get_node("TestMap").get_headquarters(Teams.Team.RED)
-	var blue: Array = main.get_team_units(Teams.Team.BLUE)
+	var blue: Array = main.get_team_units(Teams.Team.BLUE).filter(func(u: Unit) -> bool: return not u.is_structure())
 	assert_eq(main.orders.order_attack_building(blue, red_hq), blue.size())
 	var order: Dictionary = (blue[0].ai_controller as AIController).get_current_order()
 	assert_eq(order.get("type"), "attack_building")

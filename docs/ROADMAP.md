@@ -288,9 +288,78 @@ Ziel: Werte, die zueinander passen, besseres Zielen und eine Wirtschaft mit zwei
   - Waffenreichweiten auf die Kartengröße abgestimmt (Tabelle in docs/BALANCE.md)
   - *Abnahme:* GUT-Tests für Angriffsbefehle, Folgeziel, Lebensbalken, Zielkreis, Kamera-Kippen und Kartenübersicht
 
+- [x] **AP 3b.4 – Start-Türme und Prüfrunde vor Phase 4**
+  - Jede Basis startet mit zwei fertigen Geschütztürmen an den vorderen Ecken (Marker `StartDefenses` der Karte)
+  - Bauregel: Kein Gebäude darf den Ausgang einer Kaserne, Fabrik oder eines Flugfelds zustellen (alter offener Punkt)
+  - Siegbedingung: Ein Team, das nur noch Türme und Gräben hat, ist besiegt
+  - KI-Kommandant darf bis zu vier Türme haben (zwei Start-Türme plus zwei eigene)
+  - *Abnahme:* GUT-Tests für Start-Türme, Ausgangsregel und angepasste Wellen
+
 ---
 
-## Phase 4 (grob, wird vor Start detailliert)
+## Phase 4 – Realistische Optik, Sound und Karten (Detailplan)
 
-**Phase 4 – Politur & Skalierung:** echte Modelle und Animationen, Sound, Effekte · größere Karten, LOD,
-Performance für viele Einheiten · Einstellungen, Speichern · Kampagne/Szenarien · Mehrspieler-Machbarkeit.
+**Ziel:** Das Spiel soll möglichst realistisch aussehen und klingen. Es spielt auf drei echten Karten statt auf
+der Testkarte. Die Mechanik aus Phase 1–3 bleibt, nur Darstellung, Klang und Kartenumfang wachsen.
+Versionen 0.5.0-alpha.N, Abschluss v0.5.0 mit Gameplay-Video.
+
+**Leitlinien**
+- Renderer bleibt *Forward+*. Realismus kommt von PBR-Materialien, Licht, Atmosphäre und Effekten, nicht von
+  Shader-Tricks. Ziel sind 60 FPS bei 1080p auf einer Mittelklasse-Grafikkarte.
+- Assets nur mit klarer Lizenz (CC0 bevorzugt: Poly Haven, ambientCG; Animationen z. B. Mixamo). Jede Datei
+  kommt mit Herkunft und Lizenz in `assets/CREDITS.md`, große Dateien über Git LFS.
+- Grafik- und Tonqualität ist einstellbar (Optionsmenü). Die Headless-Tests bleiben ohne Grafikkarte grün.
+- Platzhalter werden Stück für Stück ersetzt. Jede Einheit bleibt jederzeit spielbar.
+
+### Block O – Grundlagen der Optik
+- [ ] **AP 4.1 – Asset-Pipeline:** Git LFS, Ordnerstruktur `assets/` (models, textures, audio), Importvorgaben
+  (Kompression, LOD, Kollision), `assets/CREDITS.md`-Pflicht mit Prüftest (jede Datei hat einen Eintrag)
+- [ ] **AP 4.2 – Licht und Atmosphäre:** physikalischer Himmel mit Tageszeit, Sonnenschatten mit Kaskaden,
+  SDFGI bzw. VoxelGI, volumetrischer Nebel, Tonemapping (Filmic/AgX), Belichtung, SSAO/SSR, TAA bzw. FSR
+- [ ] **AP 4.3 – Grafikoptionen:** Voreinstellungen Niedrig/Mittel/Hoch/Ultra, Auflösungsskalierung,
+  Schatten- und GI-Qualität, gespeichert in `user://settings.cfg`
+
+### Block P – Gelände und Umgebung
+- [ ] **AP 4.4 – Höhenfeld-Gelände:** Terrain-Plugin (z. B. Terrain3D) oder eigenes Heightmap-Mesh mit
+  Texturmischung (Gras, Erde, Fels, Sand nach Neigung und Höhe), Navmesh weiterhin beim Start gebacken
+- [ ] **AP 4.5 – Vegetation und Streuobjekte:** Bäume, Büsche, Gras als MultiMesh mit Wind und LOD;
+  Felsen, Zäune, Ruinen als Deckung (Kollision und Sichtlinie wie bisher)
+- [ ] **AP 4.6 – Wasser:** Fluss/Küste mit Wellen, Uferschaum und Furten; Wasser blockiert Fahrzeuge,
+  Soldaten waten langsamer
+
+### Block Q – Einheiten und Gebäude
+- [ ] **AP 4.7 – Soldaten:** realistisches Modell mit Uniform in Teamfarbe (Abzeichen, Helmband statt
+  Vollfarbe), Animationen (Laufen, Sprinten, Ducken, Zielen, Nachladen, Sterben) über AnimationTree,
+  Waffe in der Hand, Ego-Arme mit Waffe im Direktmodus
+- [ ] **AP 4.8 – Fahrzeuge:** Panzer, Artillerie, Flak mit Ketten-/Radanimation, Turmbewegung, Schadensstufen
+  (Rauch, Brand), Wrack nach der Zerstörung (passt zur Metall-Bergung)
+- [ ] **AP 4.9 – Luftfahrzeuge:** Hubschrauber mit drehendem Rotor und Abwind-Staub, Jet mit Nachbrenner
+- [ ] **AP 4.10 – Gebäude:** HQ, Kaserne, Fabrik, Flugfeld, Graben, Turm, Panzersperre als Modelle; Baustellen-
+  Darstellung (Gerüst wächst), Schadensstufen und Trümmer
+
+### Block R – Effekte und Sound
+- [ ] **AP 4.11 – Waffeneffekte:** Mündungsfeuer, Leuchtspur, Einschläge je Material (Staub, Funken, Erde),
+  Explosionen mit Partikeln, Rauch, Druckwelle, Kameraschütteln, Einschlagkrater als Decals
+- [ ] **AP 4.12 – Sound-Grundlage:** Audio-Busse (Effekte, Stimmen, Musik, Umgebung), 3D-Klang mit
+  Dämpfung und Hall, Lautstärke im Optionsmenü
+- [ ] **AP 4.13 – Waffen- und Fahrzeugklänge:** Schüsse mit Nah-/Fernklang, Nachladen, Einschläge,
+  Explosionen, Motoren nach Drehzahl, Ketten, Rotor, Jet
+- [ ] **AP 4.14 – Umgebung, Rückmeldungen und Musik:** Wind, Vögel, Wasser; Funksprüche der Einheiten
+  („Verstanden“, „Feind gesichtet“), Warnungen („Basis wird angegriffen“), Menü- und Kampfmusik
+
+### Block S – Karten
+- [ ] **AP 4.15 – Kartenformat:** Karte als eigene Szene mit `MapInfo`-Ressource (Name, Größe, Start-
+  zonen, Start-Türme, Nachschubpunkte, Tageszeit, Wetter), Kartenauswahl im Hauptmenü, Kamera-Grenzen
+  und Zoom aus der Karte statt fest
+- [ ] **AP 4.16 – Karte 1** (siehe docs/MAPS.md, Vorschlag „Flusstal“)
+- [ ] **AP 4.17 – Karte 2** (Vorschlag „Hafenstadt“)
+- [ ] **AP 4.18 – Karte 3** (Vorschlag „Gebirgspass“)
+- [ ] **AP 4.19 – Minikarte:** Übersicht unten links mit Nebel des Krieges, Einheiten, Nachschubpunkten;
+  Klick verschiebt die Kamera, Rechtsklick gibt Befehle
+
+### Block T – Abschluss
+- [ ] **AP 4.20 – Performance:** Profiling mit 100+ Einheiten auf der größten Karte, LOD, Sichtweiten-
+  Culling, Physik-Ticks der KI staffeln
+- [ ] **AP 4.21 – Release v0.5.0:** Gameplay-Video auf jeder Karte, Release-Notizen, Prüfliste
+
+*Später (Phase 5+):* Speichern/Laden, Kampagne/Szenarien, Mehrspieler-Machbarkeit.

@@ -86,6 +86,18 @@ func get_vehicle_spawn(team: Teams.Team) -> Vector3:
 	return (zone.get_node("VehicleSpawn") as Node3D).global_position
 
 
+## Plätze der Start-Geschütztürme eines Teams (vordere Ecken der Basis).
+func get_start_defense_positions(team: Teams.Team) -> Array[Vector3]:
+	var zone: Node3D = $BlueStartZone if team == Teams.Team.BLUE else $RedStartZone
+	var result: Array[Vector3] = []
+	var holder := zone.get_node_or_null("StartDefenses")
+	if holder == null:
+		return result
+	for marker in holder.get_children():
+		result.append((marker as Node3D).global_position)
+	return result
+
+
 ## Mittelpunkt der Startzone eines Teams.
 func get_start_zone_center(team: Teams.Team) -> Vector3:
 	var zone: Node3D = $BlueStartZone if team == Teams.Team.BLUE else $RedStartZone

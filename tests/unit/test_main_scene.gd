@@ -18,10 +18,25 @@ func after_all() -> void:
 
 func test_six_soldiers_and_one_tank_per_team() -> void:
 	for team: Teams.Team in [Teams.Team.BLUE, Teams.Team.RED]:
-		var units: Array = _main.get_team_units(team)
+		var units: Array = _main.get_team_units(team).filter(func(u: Unit) -> bool: return not u.is_structure())
 		var tanks := units.filter(func(u: Unit) -> bool: return u is Tank)
 		assert_eq(units.size() - tanks.size(), 6, "Soldaten")
 		assert_eq(tanks.size(), 1, "Panzer")
+
+
+func test_each_base_starts_with_two_turrets_at_front_corners() -> void:
+	for team: Teams.Team in [Teams.Team.BLUE, Teams.Team.RED]:
+		var turrets: Array = _main.get_team_units(team).filter(func(u: Unit) -> bool: return u.is_structure())
+		assert_eq(turrets.size(), 2, "zwei Start-Türme")
+		var hq_z := 93.0 if team == Teams.Team.BLUE else -93.0
+		var xs: Array[float] = []
+		for turret: DefenseStructure in turrets:
+			assert_true(turret.is_complete(), "fertig gebaut")
+			assert_true(turret.ai_controller.is_active(), "verteidigt selbst")
+			assert_lt(absf(turret.global_position.z), absf(hq_z) - 25.0, "vor dem HQ")
+			xs.append(turret.global_position.x)
+		assert_lt(minf(xs[0], xs[1]), -15.0, "linke Ecke")
+		assert_gt(maxf(xs[0], xs[1]), 15.0, "rechte Ecke")
 
 
 func test_tanks_use_vehicle_navigation_map() -> void:
@@ -34,9 +49,9 @@ func test_tanks_use_vehicle_navigation_map() -> void:
 
 func test_teams_start_in_their_zones() -> void:
 	for unit in _main.get_team_units(Teams.Team.BLUE):
-		assert_gt(unit.global_position.z, 60.0, "Blauer Soldat nicht in der südlichen Startzone")
+		assert_gte(unit.global_position.z, 60.0, "Blaue Einheit nicht in der südlichen Startzone")
 	for unit in _main.get_team_units(Teams.Team.RED):
-		assert_lt(unit.global_position.z, -60.0, "Roter Soldat nicht in der nördlichen Startzone")
+		assert_lte(unit.global_position.z, -60.0, "Rote Einheit nicht in der nördlichen Startzone")
 
 
 func test_possess_without_selection_does_nothing() -> void:
