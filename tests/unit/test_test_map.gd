@@ -75,6 +75,17 @@ func test_spawn_points_are_on_navmesh() -> void:
 			assert_lt(absf(closest.y - point.y), 1.0, "Spawnpunkt zu weit über/unter dem Navmesh: %s" % point)
 
 
+func test_ramps_are_solid_underneath() -> void:
+	# Früher waren die Rampen dünne Platten mit Hohlraum darunter, in dem Soldaten hängen blieben.
+	await wait_physics_frames(2)
+	var space := _map.get_world_3d().direct_space_state
+	for point in [Vector3(18, 1.0, 1), Vector3(-18, 1.0, -1), Vector3(1, 1.0, 18), Vector3(-1, 1.0, -18)]:
+		var query := PhysicsPointQueryParameters3D.new()
+		query.position = point
+		var hits := space.intersect_point(query)
+		assert_gt(hits.size(), 0, "Unter der Rampe ist ein Hohlraum bei %s" % point)
+
+
 func _get_path(from: Vector3, to: Vector3) -> PackedVector3Array:
 	var nav_map := _map.navigation_region.get_navigation_map()
 	return NavigationServer3D.map_get_path(nav_map, from, to, true)

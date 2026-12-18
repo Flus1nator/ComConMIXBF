@@ -6,7 +6,7 @@ extends Node
 ## Ablauf: Kommandoansicht → Angriffsbefehl → Soldat übernehmen und kämpfen →
 ## mit V in den nächsten Soldaten wechseln → zurück in die Kommandoansicht → Sieg.
 
-const END_TIME := 95.0
+const END_TIME := 120.0
 
 var main: Node3D
 var _time: float = 0.0
@@ -97,7 +97,7 @@ func _direct_control() -> void:
 				or _phase.begins_with("Direktmodus: mit V"):
 			_set_phase("Direktmodus: Feind in Sicht, Feuer!")
 	else:
-		aim_point = main.get_node("TestMap").get_start_zone_center(Teams.Team.RED) + Vector3.UP * 1.6
+		aim_point = _next_path_point(unit) + Vector3.UP * 1.6
 		if not _phase.begins_with("Direktmodus: mit V") or _time > 33.0:
 			_set_phase("Direktmodus: vorrücken")
 	var aligned := _aim_at(unit, aim_point)
@@ -110,6 +110,19 @@ func _direct_control() -> void:
 	else:
 		Input.action_release("fire")
 		Input.action_press("move_forward")
+
+
+## Nächster Wegpunkt vom übernommenen Soldaten Richtung rote Zone (über das Navmesh,
+## damit der Soldat nicht in den Hügel läuft).
+func _next_path_point(unit: Unit) -> Vector3:
+	var map: TestMap = main.get_node("TestMap")
+	var target := map.get_start_zone_center(Teams.Team.RED)
+	var nav_map := map.navigation_region.get_navigation_map()
+	var path := NavigationServer3D.map_get_path(nav_map, unit.global_position, target, true)
+	for point in path:
+		if Vector2(point.x - unit.global_position.x, point.z - unit.global_position.z).length() > 2.0:
+			return point
+	return target
 
 
 ## Dreht die Spielersteuerung wie mit der Maus Richtung Ziel. true = Ziel liegt im Fadenkreuz.
