@@ -32,6 +32,7 @@ func test_hq_offers_factory() -> void:
 
 func test_start_barracks_fulfils_requirement() -> void:
 	assert_true(_main.completed_building_types(Teams.Team.BLUE).has(BarracksData))
+	_main.economy.get_team(Teams.Team.BLUE).supply = 2000.0
 	assert_eq(_main.placer.check_placement(FactoryData, Vector3(34, 0, 84)), "")
 
 
