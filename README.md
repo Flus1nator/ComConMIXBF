@@ -27,6 +27,17 @@ Unter [Releases](https://github.com/Flus1nator/ComConMIXBF/releases) liegt für 
 
 Ab Version 0.1.0-alpha.2 prüft das Spiel beim Start selbst auf neue Versionen und kann sich mit einem Klick aktualisieren.
 
+### Selbst bauen (Windows-Export)
+
+1. Godot 4.8 und die passenden **Export-Vorlagen** installieren (Editor → *Editor* → *Export-Vorlagen verwalten* → *Herunterladen*).
+2. Projekt öffnen, *Projekt* → *Exportieren* → Vorlage **Windows Desktop** wählen → *Projekt exportieren*.
+   Ergebnis: eine einzelne `ComConMIXBF.exe` (die Spieldaten sind eingebettet).
+3. Per Kommandozeile geht es auch:
+   `godot --headless --path . --export-release "Windows Desktop" build/windows/ComConMIXBF.exe`
+
+Für Releases ist das nicht nötig: Ein Merge einer neuen Version nach `main` baut und veröffentlicht automatisch
+(siehe [CLAUDE.md](CLAUDE.md#versionen-releases-und-updates)). Spieltest-Checkliste: [docs/PLAYTEST.md](docs/PLAYTEST.md).
+
 ## Steuerung (Stand Phase 1, frei belegbar unter Projekt → Projekteinstellungen → Eingabe)
 
 | Kommandoansicht | | Direktmodus | |
@@ -37,7 +48,7 @@ Ab Version 0.1.0-alpha.2 prüft das Spiel beim Start selbst auf neue Versionen u
 | Auswählen / Befehl | LMT / RMT (Shift ergänzt) | Nächste / vorige Einheit | V / C |
 | **Einheit übernehmen** | **F** | **Zurück zur Kommandoansicht** | **Tab** |
 
-Doppelklick auf eine eigene Einheit übernimmt sie ebenfalls. F3 Debug-Anzeige, Esc Pause (folgen später).
+Doppelklick auf eine eigene Einheit übernimmt sie ebenfalls. **F3** zeigt die Debug-Anzeige (FPS, Modus, Controller je Einheit). Ducken, Zielen und Esc-Pause folgen später.
 
 Tests und weitere Befehle: siehe [CLAUDE.md](CLAUDE.md#befehle).
 
@@ -46,7 +57,7 @@ Tests und weitere Befehle: siehe [CLAUDE.md](CLAUDE.md#befehle).
 | Phase | Inhalt |
 |---|---|
 | 0 Grundgerüst ✅ | Projektstruktur, Arbeitsregeln, Plan |
-| 1 Fundament | RTS-Kamera, Auswahl & Bewegung, Soldat mit Waffe, **Übernehmen/Zurückwechseln** → Testversion v0.1 |
+| 1 Fundament ✅ | RTS-Kamera, Auswahl & Bewegung, Soldat mit Waffe, **Übernehmen/Zurückwechseln** → Testversion v0.1 |
 | 2 Spielbarer Kern | Gegner-KI, Panzer, Sichtbereich, Ressource & Basisbau, Sieg/Niederlage |
 | 3 Vielfalt | Sniper, Artillerie, Hubschrauber, Kampfjet |
 | 4 Politur & Skalierung | Grafik, Sound, größere Karten, Performance; danach Mehrspieler prüfen |

@@ -109,7 +109,7 @@ Reihenfolge = empfohlene Bearbeitungsreihenfolge. **Definition of Done** für je
   - Direktmodus: Fadenkreuz, Leben, Munition, Hinweis „Tab: Kommandoansicht“
   - Kommandomodus: Anzahl/Leben der ausgewählten Einheiten, Hinweis „F: Übernehmen“
 
-- [ ] **AP 1.15 – Testszenario, Debug-Overlay, Windows-Build** 🎯 *Meilenstein v0.1*
+- [x] **AP 1.15 – Testszenario, Debug-Overlay, Windows-Build** 🎯 *Meilenstein v0.1*
   - Debug-Overlay (F3): FPS, Modus, Controller je Einheit
   - Testszenario: 6 blaue gegen 6 rote Soldaten, einfache Siegmeldung, wenn eine Seite ausgelöscht ist
   - Export-Vorlage Windows, Build-Anleitung in README; kurze Spieltest-Checkliste in `docs/PLAYTEST.md`
