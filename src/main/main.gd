@@ -21,6 +21,7 @@ const TankScene := preload("res://src/units/tank/tank.tscn")
 @onready var economy: MatchEconomy = $Economy
 @onready var _supply_hud: SupplyHud = $Hud/SupplyHud
 @onready var placer: BuildingPlacer = $BuildingPlacer
+@onready var commander: CommanderAI = $CommanderAI
 
 ## Siegerteam, sobald die Partie entschieden ist (sonst MatchRules.NO_WINNER).
 var winner: int = MatchRules.NO_WINNER
@@ -44,6 +45,8 @@ func _ready() -> void:
 		return BuildRequirements.problem_text(data, completed_building_types(Teams.PLAYER_TEAM))
 	panel.requirements_check = placer.requirements_check
 	placer.placement_confirmed.connect(_on_placement_confirmed)
+	commander.setup(economy.get_team(commander.team), _map, orders, place_building, placement_problem,
+		get_team_buildings, get_team_units)
 	ModeManager.possess_requested.connect(_on_possess_requested)
 	ModeManager.mode_changed.connect(_on_mode_changed)
 	ModeManager.switch_unit_requested.connect(_on_switch_unit_requested)
@@ -185,6 +188,18 @@ func place_building(data: BuildingData, team: Teams.Team, where: Transform3D) ->
 	_map.navigation_region.bake_navigation_mesh(false)
 	print("[Main] %s baut %s bei %s" % [Teams.name_of(team), data.display_name, where.origin])
 	return building
+
+
+## Grund, warum `team` bei `center` kein `data` bauen kann ("" = möglich). Für Spieler und KI gleich.
+func placement_problem(data: BuildingData, team: Teams.Team, center: Vector3) -> String:
+	var lacking := BuildRequirements.problem_text(data, completed_building_types(team))
+	if not lacking.is_empty():
+		return lacking
+	var positions: Array[Vector3] = []
+	for building in get_team_buildings(team):
+		positions.append(building.global_position)
+	return PlacementRules.problem(center, data.size, positions, economy.data.build_radius,
+		placer.is_blocked(data, center), economy.get_team(team).can_afford(data.cost))
 
 
 func _on_placement_confirmed(data: BuildingData, where: Transform3D) -> void:
