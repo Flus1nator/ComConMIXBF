@@ -294,6 +294,7 @@ func _sniper_phase() -> void:
 		return
 	if ModeManager.possessed_unit != sniper:
 		_once("possess_sniper", func() -> void:
+			_release_inputs()
 			ModeManager.possess(sniper)
 			_set_phase("Scharfschütze übernommen: Rechtsklick öffnet das Zielfernrohr"))
 		return
