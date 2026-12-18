@@ -110,6 +110,7 @@ einer Sache liegen nebeneinander.
    `MapCatalog`). Grenzen, Zoom, Licht, Nebel und Minikarte kommen aus der Karte, nie aus festen Zahlen.
    `MatchSetup` tauscht den Knoten „Map“ in main.tscn vor dem Start gegen die gewählte Karte. Neue Karten bauen
    ihren Inhalt in `_build_layout()` mit den Helfern von `ProceduralMap`; alles Blockierende liegt unter „Navigation“.
+   Navmeshes werden nur beim Kartenstart synchron gebacken; im Spiel `GameMap.rebake_navigation()` (Hintergrund).
 13. **Keine Netzwerkannahmen jetzt, aber keine Sackgassen.** Spielzustand ändert sich nur in der
    Spiellogik, nie direkt im Eingabe-Code.
 

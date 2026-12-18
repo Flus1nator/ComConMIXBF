@@ -60,6 +60,8 @@ var _loiter_point: Vector3 = Vector3.ZERO
 func _ready() -> void:
 	super()
 	_rng.randomize()
+	# Zielsuche der vielen Einheiten über die Frames verteilen statt alle im selben Frame (AP 4.20).
+	_scan_left = _rng.randf() * scan_interval
 
 
 func _physics_process(delta: float) -> void:
