@@ -22,6 +22,10 @@ var _fire_pressed := false
 ## Einheiten, die schon den Angriffsbefehl aufs rote HQ haben (Instanz-IDs).
 var _attackers: Dictionary = {}
 var _reorder_left: float = 0.0
+## Festfahren erkennen: wie ein Spieler kurz zurücksetzen und einlenken.
+var _stuck_time: float = 0.0
+var _reverse_left: float = 0.0
+var _last_tank_pos := Vector3.ZERO
 
 
 func _enter_tree() -> void:
@@ -165,7 +169,28 @@ func _drive_tank() -> void:
 	_set_action("move_left", angle < -deg_to_rad(12.0))
 	_set_action("move_right", angle > deg_to_rad(12.0))
 	var close := enemy != null and tank.global_position.distance_to(enemy.global_position) < 30.0
-	_set_action("move_forward", not close and absf(angle) < deg_to_rad(50.0))
+	var forward := not close and absf(angle) < deg_to_rad(50.0)
+	var delta := get_physics_process_delta_time()
+	var moved := tank.global_position.distance_to(_last_tank_pos)
+	_last_tank_pos = tank.global_position
+	if forward and moved < 1.0 * delta:
+		_stuck_time += delta
+	else:
+		_stuck_time = 0.0
+	if _stuck_time > 1.5:
+		_stuck_time = 0.0
+		_reverse_left = 1.8
+		print("[Demo] %5.1fs Panzer festgefahren bei (%.0f, %.0f): zurücksetzen" % [_time,
+			tank.global_position.x, tank.global_position.z])
+	if _reverse_left > 0.0:
+		_reverse_left -= delta
+		_set_action("move_forward", false)
+		_set_action("move_back", true)
+		_set_action("move_left", false)
+		_set_action("move_right", true)
+	else:
+		_set_action("move_back", false)
+		_set_action("move_forward", forward)
 	# Kanone ist halbautomatisch: Taste kurz drücken und wieder loslassen.
 	if enemy != null and aligned and tank.weapon.state.ammo > 0 and not _fire_pressed:
 		Input.action_press("fire")
