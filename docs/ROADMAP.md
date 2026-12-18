@@ -170,7 +170,7 @@ Vorabversion im Updater.
 
 ### Block I – Sicht
 
-- [ ] **AP 2.8 – Sichtbereich und Nebel des Krieges**
+- [x] **AP 2.8 – Sichtbereich und Nebel des Krieges**
   - Sichtraster als testbare Logik: Einheiten und Gebäude decken Felder auf; erkundet vs. aktuell sichtbar
   - Feindliche Einheiten außerhalb der Sicht sind in der Kommandoansicht unsichtbar; Nebel-Overlay über der Karte
   - Im Direktmodus gilt die eigene Sicht (Hindernisse blockieren wie bisher)
