@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://src/components/production_component.gd" id="3_production"]
 [ext_resource type="Resource" path="res://src/data/units/soldier.tres" id="4_soldier"]
 [ext_resource type="Script" path="res://src/data/unit_data.gd" id="5_unit_data"]
+[ext_resource type="Resource" path="res://src/data/units/sniper.tres" id="6_sniper"]
 
 [node name="Barracks" type="StaticBody3D"]
 script = ExtResource("1_building")
@@ -12,4 +13,4 @@ data = ExtResource("2_data")
 
 [node name="Production" type="Node" parent="."]
 script = ExtResource("3_production")
-options = Array[ExtResource("5_unit_data")]([ExtResource("4_soldier")])
+options = Array[ExtResource("5_unit_data")]([ExtResource("4_soldier"), ExtResource("6_sniper")])

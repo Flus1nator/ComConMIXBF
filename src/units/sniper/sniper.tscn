@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/units/soldier/soldier.tscn" id="1_soldier"]
+[ext_resource type="Resource" path="res://src/data/units/sniper.tres" id="2_data"]
+[ext_resource type="Resource" path="res://src/data/weapons/sniper_rifle.tres" id="3_weapon"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_barrel"]
+size = Vector3(0.05, 0.05, 1.3)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_scope"]
+top_radius = 0.04
+bottom_radius = 0.04
+height = 0.35
+
+[node name="Sniper" instance=ExtResource("1_soldier")]
+data = ExtResource("2_data")
+
+[node name="Weapon" parent="Head"]
+data = ExtResource("3_weapon")
+
+[node name="LongBarrel" type="MeshInstance3D" parent="Head/Weapon"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.3)
+mesh = SubResource("BoxMesh_barrel")
+
+[node name="Scope" type="MeshInstance3D" parent="Head/Weapon"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.08, -0.15)
+mesh = SubResource("CylinderMesh_scope")

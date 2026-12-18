@@ -1,6 +1,6 @@
 class_name WeaponComponent
 extends Node3D
-## Hitscan-Waffe einer Einheit. Die Einheit ruft try_fire() mit Augenposition und
+## Waffe einer Einheit: Hitscan oder, mit data.projectile_speed > 0, Projektil mit Flugzeit. Die Einheit ruft try_fire() mit Augenposition und
 ## Blickrichtung auf (Aufrufe nach unten); Treffer und Munition melden Signale.
 ## Schaden nur an feindlichen Einheiten (kein Eigenbeschuss).
 
@@ -77,6 +77,13 @@ func try_fire(origin: Vector3, direction: Vector3, shooter: Unit = null) -> bool
 	if not state.try_fire():
 		return false
 	var dir := WeaponState.apply_spread(direction, data.spread_degrees, rng)
+	if data.projectile_speed > 0.0 and is_inside_tree():
+		_launch_projectile(origin, dir, shooter)
+		fired.emit(origin, origin + dir * data.max_range, null)
+		ammo_changed.emit(state.ammo, data.magazine_size)
+		if state.ammo <= 0:
+			reload()
+		return true
 	var end_point := origin + dir * data.max_range
 	var collider: Object = null
 	if is_inside_tree():
@@ -90,6 +97,44 @@ func try_fire(origin: Vector3, direction: Vector3, shooter: Unit = null) -> bool
 	_show_effects(end_point, collider != null)
 	fired.emit(origin, end_point, collider)
 	ammo_changed.emit(state.ammo, data.magazine_size)
+	_apply_hit(end_point, collider, shooter)
+	if state.ammo <= 0:
+		reload()
+	return true
+
+
+## Schwerkraft für Geschosse dieser Waffe (m/s²).
+func projectile_gravity() -> float:
+	return Ballistics.GRAVITY * data.gravity_scale
+
+
+func _launch_projectile(origin: Vector3, direction: Vector3, shooter: Unit) -> void:
+	var projectile := Projectile.new()
+	projectile.gravity = projectile_gravity()
+	if shooter != null:
+		projectile.exclude = [shooter.get_rid()]
+	# Unter die Szene hängen, nicht unter die Waffe: das Geschoss fliegt weiter, auch wenn der Schütze fällt.
+	var shooter_ref: WeakRef = weakref(shooter) if shooter != null else null
+	projectile.impacted.connect(func(point: Vector3, collider: Object) -> void:
+		var who: Unit = shooter_ref.get_ref() as Unit if shooter_ref != null else null
+		_on_projectile_impacted(point, collider, who, shooter != null))
+	var holder: Node = get_tree().current_scene if get_tree().current_scene != null else get_tree().root
+	holder.add_child(projectile)
+	projectile.launch(origin, direction, data.projectile_speed, data.max_range)
+
+
+func _on_projectile_impacted(point: Vector3, collider: Object, shooter: Unit, had_shooter: bool) -> void:
+	if not is_inside_tree():
+		return
+	# Ist der Schütze inzwischen gefallen, verfällt der Treffer (Freund/Feind ist nicht mehr prüfbar).
+	if had_shooter and shooter == null:
+		return
+	_show_effects(point, collider != null)
+	_apply_hit(point, collider, shooter)
+
+
+## Verrechnet einen Treffer (direkt und Fläche) an `collider` bei `end_point`.
+func _apply_hit(end_point: Vector3, collider: Object, shooter: Unit) -> void:
 	var target := collider as Unit
 	if target != null and should_damage(shooter, target):
 		var applied := target.take_damage(damage_against(data, target), shooter)
@@ -100,9 +145,6 @@ func try_fire(origin: Vector3, direction: Vector3, shooter: Unit = null) -> bool
 		hit_building.emit(building, building_damage)
 	if data.splash_radius > 0.0 and collider != null and is_inside_tree():
 		apply_splash(end_point, shooter, collider)
-	if state.ammo <= 0:
-		reload()
-	return true
 
 
 ## Flächenschaden um `center` an feindlichen Einheiten und Gebäuden (das direkt getroffene Ziel ausgenommen).
