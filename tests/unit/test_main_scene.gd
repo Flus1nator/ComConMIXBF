@@ -168,14 +168,14 @@ func test_placement_checks() -> void:
 func test_place_building_pays_and_starts_construction() -> void:
 	var data: BuildingData = load("res://src/data/buildings/barracks.tres")
 	var account: TeamEconomy = _main.economy.get_team(Teams.Team.BLUE)
-	account.supply = 1000.0
+	account.money = 1000.0
 	var building: Building = _main.place_building(data, Teams.Team.BLUE, Transform3D(Basis.IDENTITY, Vector3(34, 0, 90)))
 	assert_not_null(building)
-	assert_almost_eq(account.supply, 1000.0 - data.cost, 1.0)
+	assert_almost_eq(account.money, 1000.0 - data.cost, 1.0)
 	assert_false(building.is_complete())
 	assert_true(_main.get_team_buildings(Teams.Team.BLUE).has(building))
 	assert_not_null(building.get_production().account, "Neue Kaserne ist mit dem Konto verbunden")
-	account.supply = 0.0
+	account.money = 0.0
 	assert_null(_main.place_building(data, Teams.Team.BLUE, Transform3D(Basis.IDENTITY, Vector3(34, 0, 76))),
 		"Ohne Nachschub darf nichts gebaut werden")
 	building.take_damage(100000.0)

@@ -15,6 +15,8 @@ extends Resource
 @export_range(0.0, 20.0) var reload_time: float = 2.0
 ## Streuung als halber Öffnungswinkel in Grad (0 = exakt).
 @export_range(0.0, 45.0) var spread_degrees: float = 0.8
+## Faktor auf die Streuung beim Zielen mit Zoom (Taste `aim`), z. B. 0,5 = halbe Streuung.
+@export_range(0.0, 1.0) var aim_spread_factor: float = 0.5
 ## true = Dauerfeuer bei gehaltener Taste, false = ein Schuss pro Druck.
 @export var automatic: bool = true
 ## Faktor für Schaden an Gebäuden (Gewehre richten wenig aus, Kanonen viel).

@@ -123,7 +123,7 @@ func _process(_delta: float) -> void:
 	var ok := current_problem.is_empty()
 	_ghost_material.albedo_color = Color(0.3, 1.0, 0.3, 0.45) if ok else Color(1.0, 0.25, 0.2, 0.45)
 	_label.visible = true
-	_label.text = "%s (%d)" % [data.display_name, data.cost] if ok else current_problem
+	_label.text = "%s (%s)" % [data.display_name, ProductionPanel.cost_text(data.cost)] if ok else current_problem
 	_label.global_position = center + Vector3.UP * (data.size.y + 2.0)
 
 

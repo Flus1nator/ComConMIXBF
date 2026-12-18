@@ -89,7 +89,11 @@ einer Sache liegen nebeneinander.
    keinen Eingabe-/KI-Code. Die Wirtschaft (`MatchEconomy`) gehört zur Partie-Szene, nicht zu einem Autoload,
    damit „Nochmal“ alles sauber zurücksetzt. Ein Team ist besiegt, wenn sein HQ fällt oder es weder Einheiten
    noch Produktionsgebäude hat (`MatchRules`).
-10. **Keine Netzwerkannahmen jetzt, aber keine Sackgassen.** Spielzustand ändert sich nur in der
+10. **Zwei Rohstoffe.** Geld (`TeamEconomy.money`) bezahlt Truppen und Gebäude und kommt stetig aus Grundeinkommen
+   und Nachschubpunkten. Metall (`TeamEconomy.metal`) bezahlt Fahrzeuge (`UnitData.metal_cost`) und kommt nur durch
+   Bergung zerstörter feindlicher Fahrzeuge (`MatchEconomy`) plus eine kleine Notreserve. Beide haben eine
+   Obergrenze. Balancing-Grenzen stehen als Tests in `tests/unit/test_balance.gd` (Rechnungen in `BalanceMath`).
+11. **Keine Netzwerkannahmen jetzt, aber keine Sackgassen.** Spielzustand ändert sich nur in der
    Spiellogik, nie direkt im Eingabe-Code.
 
 ## Code-Konventionen

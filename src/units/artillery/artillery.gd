@@ -1,32 +1,42 @@
 class_name Artillery
 extends Tank
 ## Artillerie: Fahrwerk und Besatzung wie der Panzer, aber Rohr für Steilfeuer und Kamera, die nur
-## mit dem Turm dreht (nicht mit dem Rohr kippt). Im Direktmodus zeigt ein Ring den Einschlagpunkt.
+## mit dem Turm dreht (nicht mit dem Rohr kippt). Im Direktmodus zeigt eine Zielfläche am Einschlagpunkt,
+## wo die Granate Schaden macht: Fläche und äußerer Ring = Flächenschaden-Radius, innerer Ring = Bereich
+## mit mindestens halbem Schaden. Rot = in Reichweite, grau = zu nah oder zu weit.
 
 ## Wie weit (s) die Bahn für die Einschlagvorschau vorausberechnet wird.
 const PREVIEW_TIME := 15.0
 const PREVIEW_STEP := 0.1
 
-var _impact_marker: MeshInstance3D
+## Farben der Zielfläche: in Reichweite / außerhalb.
+const ZONE_COLOR := Color(1.0, 0.25, 0.2)
+const ZONE_OUT_OF_RANGE_COLOR := Color(0.6, 0.6, 0.6)
+## Breite der Ringe (m).
+const RING_WIDTH := 0.35
+
+var _impact_marker: Node3D
+var _zone_materials: Array[StandardMaterial3D] = []
 
 @onready var _camera_yaw: Node3D = $CameraYaw
 
 
 func _ready() -> void:
 	super()
-	_impact_marker = MeshInstance3D.new()
-	var ring := TorusMesh.new()
-	ring.inner_radius = 2.2
-	ring.outer_radius = 2.6
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = Color(1.0, 0.25, 0.2)
-	ring.material = material
-	_impact_marker.mesh = ring
-	_impact_marker.top_level = true
-	_impact_marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_impact_marker.visible = false
-	add_child(_impact_marker)
+	_build_impact_marker()
+
+
+## Radien der Zielfläche: x = Flächenschaden-Radius, y = Radius mit mindestens halbem Schaden.
+static func damage_zone_radii(weapon_data: WeaponData) -> Vector2:
+	if weapon_data == null or weapon_data.splash_radius <= 0.0:
+		return Vector2(1.0, 0.5)
+	return Vector2(weapon_data.splash_radius, weapon_data.splash_radius * 0.5)
+
+
+## Liegt `impact` (waagerecht gemessen von `origin`) zwischen Mindest- und Höchstreichweite?
+static func is_in_range(origin: Vector3, impact: Vector3, weapon_data: WeaponData) -> bool:
+	var distance := Vector2(impact.x - origin.x, impact.z - origin.z).length()
+	return distance >= weapon_data.min_range and distance <= weapon_data.max_range
 
 
 func _physics_process(delta: float) -> void:
@@ -43,6 +53,10 @@ func _process(_delta: float) -> void:
 	_impact_marker.visible = impact != null
 	if impact != null:
 		_impact_marker.global_position = (impact as Vector3) + Vector3.UP * 0.1
+		var in_range := is_in_range(global_position, impact as Vector3, weapon.data)
+		var color := ZONE_COLOR if in_range else ZONE_OUT_OF_RANGE_COLOR
+		for material in _zone_materials:
+			material.albedo_color = Color(color, material.albedo_color.a)
 
 
 ## Die Kamera hängt nicht am kippenden Rohr, sondern dreht nur mit dem Turm.
@@ -70,3 +84,36 @@ func predict_impact() -> Variant:
 		point = next
 		time += PREVIEW_STEP
 	return null
+
+
+func _build_impact_marker() -> void:
+	_impact_marker = Node3D.new()
+	_impact_marker.name = "ImpactZone"
+	_impact_marker.top_level = true
+	_impact_marker.visible = false
+	add_child(_impact_marker)
+	var radii := damage_zone_radii(weapon.data if weapon != null else null)
+	var disc := CylinderMesh.new()
+	disc.top_radius = radii.x
+	disc.bottom_radius = radii.x
+	disc.height = 0.04
+	_add_zone_part(disc, 0.22)
+	for radius: float in [radii.x, radii.y]:
+		var ring := TorusMesh.new()
+		ring.inner_radius = maxf(radius - RING_WIDTH * 0.5, 0.05)
+		ring.outer_radius = radius + RING_WIDTH * 0.5
+		_add_zone_part(ring, 0.9)
+
+
+func _add_zone_part(mesh: PrimitiveMesh, alpha: float) -> void:
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = Color(ZONE_COLOR, alpha)
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mesh.material = material
+	_zone_materials.append(material)
+	var part := MeshInstance3D.new()
+	part.mesh = mesh
+	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_impact_marker.add_child(part)

@@ -10,8 +10,9 @@ const TankData := preload("res://src/data/units/tank.tres")
 var _catalog := {"barracks": BarracksData, "factory": FactoryData}
 
 
-func _state(supply: float, army: int, barracks: int, complete: int, factories: int, producers: Array) -> Dictionary:
-	return {"supply": supply, "army": army, "barracks": barracks, "barracks_complete": complete,
+func _state(money: float, army: int, barracks: int, complete: int, factories: int, producers: Array,
+		metal: float = 1000.0) -> Dictionary:
+	return {"money": money, "metal": metal, "army": army, "barracks": barracks, "barracks_complete": complete,
 		"factories": factories, "producers": producers}
 
 
@@ -52,6 +53,16 @@ func test_second_barracks_and_tank() -> void:
 	assert_eq(_types(actions), ["build:Kaserne", "train:Panzer"])
 
 
+func test_no_vehicles_without_metal() -> void:
+	var producers := [{"unit": TankData, "queue": 0, "ready": true}, {"unit": SoldierData, "queue": 0, "ready": true}]
+	var actions := CommanderPlan.decide(_state(5000, 10, 2, 2, 1, producers, TankData.metal_cost - 1.0), _catalog)
+	assert_eq(_types(actions), ["train:Soldat"], "ohne Metall nur Infanterie")
+	# Metall für genau einen Panzer: zwei Fabriken bekommen nur einen Auftrag.
+	producers = [{"unit": TankData, "queue": 0, "ready": true}, {"unit": TankData, "queue": 0, "ready": true}]
+	actions = CommanderPlan.decide(_state(5000, 10, 2, 2, 1, producers, float(TankData.metal_cost)), _catalog)
+	assert_eq(_types(actions), ["train:Panzer"])
+
+
 func test_candidate_sites_lie_in_front_of_hq() -> void:
 	var sites := CommanderPlan.candidate_sites(Vector3(0, 0, -93), Vector3.BACK)
 	assert_gt(sites.size(), 10)
@@ -66,11 +77,11 @@ func test_commander_builds_trains_and_captures() -> void:
 	commander.enabled = false
 	await wait_physics_frames(2)
 	var account: TeamEconomy = main.economy.get_team(Teams.Team.RED)
-	account.supply = 2000.0
+	account.money = 2000.0
 	var buildings_before: int = main.get_team_buildings(Teams.Team.RED).size()
 	commander.think()
 	assert_eq(main.get_team_buildings(Teams.Team.RED).size(), buildings_before + 1, "Fabrik gebaut")
-	assert_lt(account.supply, 2000.0 - FactoryData.cost + 1.0)
+	assert_lt(account.money, 2000.0 - FactoryData.cost + 1.0)
 	var barracks: Building = main.get_team_buildings(Teams.Team.RED).filter(
 		func(b: Building) -> bool: return b.data == BarracksData)[0]
 	assert_gt(barracks.get_production().queue.items.size(), 0, "Kaserne produziert")

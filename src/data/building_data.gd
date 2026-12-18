@@ -4,7 +4,7 @@ extends Resource
 
 @export var display_name: String = "Gebäude"
 @export_range(1.0, 100000.0) var max_health: float = 1000.0
-## Baukosten in Nachschub.
+## Baukosten in Geld.
 @export var cost: int = 0
 ## Bauzeit in Sekunden.
 @export var build_time: float = 0.0

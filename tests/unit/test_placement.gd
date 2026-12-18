@@ -27,7 +27,7 @@ func test_problem_text_order() -> void:
 	var own: Array[Vector3] = [Vector3(0, 0, 90)]
 	var size := Vector3(10, 4, 8)
 	assert_eq(PlacementRules.problem(Vector3(20, 0, 80), size, own, 40.0, false, true), "")
-	assert_eq(PlacementRules.problem(Vector3(20, 0, 80), size, own, 40.0, false, false), "Nicht genug Nachschub")
+	assert_eq(PlacementRules.problem(Vector3(20, 0, 80), size, own, 40.0, false, false), "Nicht genug Geld")
 	assert_eq(PlacementRules.problem(Vector3(0, 4, 0), size, own, 40.0, false, true), "Nur auf ebenem Boden")
 	assert_eq(PlacementRules.problem(Vector3(0, 0, 0), size, own, 40.0, false, true), "Zu weit von der eigenen Basis")
 	assert_eq(PlacementRules.problem(Vector3(20, 0, 80), size, own, 40.0, true, true), "Platz ist belegt")

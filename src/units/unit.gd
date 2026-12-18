@@ -172,9 +172,31 @@ func _apply_weapon_intents() -> void:
 		weapon.reload()
 		wants_reload = false
 	if wants_fire:
-		weapon.try_fire(get_eye_position(), get_aim_direction(), self)
+		weapon.try_fire(get_eye_position(), get_aim_direction(), self, spread_factor())
 		if not weapon.data.automatic:
 			wants_fire = false
+
+
+## Faktor auf die Waffenstreuung: Zielen mit Zoom (wants_aim) macht die Waffe genauer.
+func spread_factor() -> float:
+	if weapon == null or weapon.data == null or not wants_aim or data.aim_fov <= 0.0:
+		return 1.0
+	return weapon.data.aim_spread_factor
+
+
+## Aktuelle Streuung der Waffe in Grad (für das Fadenkreuz).
+func current_spread_degrees() -> float:
+	if weapon == null or weapon.data == null:
+		return 0.0
+	return weapon.data.spread_degrees * spread_factor()
+
+
+## Verhältnis aktuelles / normales Sichtfeld der Ego-Kamera (1 = kein Zoom). Für die Mausempfindlichkeit.
+func get_zoom_ratio() -> float:
+	var camera := get_first_person_camera()
+	if camera == null or _default_fov <= 0.0:
+		return 1.0
+	return clampf(camera.fov / _default_fov, 0.05, 1.0)
 
 
 ## Zoomt die Kamera beim Zielen auf data.aim_fov.

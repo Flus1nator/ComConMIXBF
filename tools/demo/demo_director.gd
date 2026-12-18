@@ -68,8 +68,9 @@ func _ready() -> void:
 	GameEvents.match_ended.connect(_on_match_ended)
 	# Mehr Startnachschub für Blau und kein Vorrat für Rot, damit Fabrik, Nachschub an Soldaten
 	# und Panzern und ein Sieg in die Aufnahme passen.
-	main.economy.get_team(Teams.Team.BLUE).supply += 4000.0
-	main.economy.get_team(Teams.Team.RED).supply = 0.0
+	main.economy.get_team(Teams.Team.BLUE).money += 4000.0
+	main.economy.get_team(Teams.Team.BLUE).metal += 1500.0
+	main.economy.get_team(Teams.Team.RED).money = 0.0
 	print("[Demo] Start, Version %s" % ProjectSettings.get_setting("application/config/version"))
 
 

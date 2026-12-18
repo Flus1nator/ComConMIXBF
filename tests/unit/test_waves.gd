@@ -64,7 +64,7 @@ func test_commander_launches_wave() -> void:
 	commander.enabled = false
 	commander.units_per_point = 0
 	await wait_physics_frames(2)
-	main.economy.get_team(Teams.Team.RED).supply = 0.0
+	main.economy.get_team(Teams.Team.RED).money = 0.0
 	commander.think()
 	assert_eq(commander.waves_launched, 1)
 	assert_eq(commander.wave.size(), main.get_team_units(Teams.Team.RED).size(), "alle freien Einheiten in der Welle")
@@ -79,7 +79,7 @@ func test_commander_defends_base() -> void:
 	var commander: CommanderAI = main.commander
 	commander.enabled = false
 	await wait_physics_frames(2)
-	main.economy.get_team(Teams.Team.RED).supply = 0.0
+	main.economy.get_team(Teams.Team.RED).money = 0.0
 	var intruder: Unit = main.get_team_units(Teams.Team.BLUE)[0]
 	intruder.global_position = Vector3(30, 0.1, -75)
 	commander.think()

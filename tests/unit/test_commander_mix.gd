@@ -53,7 +53,7 @@ func test_round_updates_mix_between_producers() -> void:
 		{"options": [SoldierData, SniperData], "queue": 0, "ready": true},
 		{"options": [SoldierData, SniperData], "queue": 0, "ready": true},
 	]
-	var state := {"supply": 5000.0, "army": 10, "barracks": 2, "barracks_complete": 2, "factories": 1,
+	var state := {"money": 5000.0, "metal": 1000.0, "army": 10, "barracks": 2, "barracks_complete": 2, "factories": 1,
 		"factories_complete": 1, "airfields": 1, "producers": producers, "own_roles": {&"infantry": 4}}
 	var units := CommanderPlan.decide(state, _catalog).map(func(a: Dictionary) -> UnitData: return a["unit"])
 	# Erst fehlt ein Scharfschütze, danach ist das Verhältnis 4:1 erfüllt und es folgen Soldaten.
@@ -61,7 +61,7 @@ func test_round_updates_mix_between_producers() -> void:
 
 
 func test_builds_airfield_after_factory() -> void:
-	var state := {"supply": AirfieldData.cost + CommanderPlan.AIRFIELD_RESERVE, "army": 8, "barracks": 2,
+	var state := {"money": AirfieldData.cost + CommanderPlan.AIRFIELD_RESERVE, "army": 8, "barracks": 2,
 		"barracks_complete": 2, "factories": 1, "factories_complete": 1, "airfields": 0, "producers": []}
 	var actions := CommanderPlan.decide(state, _catalog)
 	assert_eq(actions.size(), 1)
@@ -72,6 +72,18 @@ func test_builds_airfield_after_factory() -> void:
 	state["factories_complete"] = 1
 	state["airfields"] = 1
 	assert_eq(CommanderPlan.decide(state, _catalog).size(), 0)
+
+
+func test_factory_picks_only_payable_vehicles() -> void:
+	# Flugabwehr wäre der Konter, aber das Metall reicht nur für die billigste Einheit ohne Metall – also nichts.
+	var producers := [{"options": _factory_options, "queue": 0, "ready": true}]
+	var state := {"money": 5000.0, "metal": 50.0, "army": 10, "barracks": 2, "barracks_complete": 2,
+		"factories": 1, "factories_complete": 1, "airfields": 1, "producers": producers,
+		"enemy_roles": {&"helicopter": 3}}
+	assert_eq(CommanderPlan.decide(state, _catalog).size(), 0, "Fabrik ruht ohne Metall")
+	state["metal"] = float(FlakData.metal_cost)
+	var units := CommanderPlan.decide(state, _catalog).map(func(a: Dictionary) -> UnitData: return a["unit"])
+	assert_eq(units, [FlakData])
 
 
 func test_count_roles() -> void:

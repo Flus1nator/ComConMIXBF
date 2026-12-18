@@ -34,9 +34,9 @@ func test_map_has_three_neutral_supply_points() -> void:
 
 func test_economy_pays_income() -> void:
 	var account: TeamEconomy = _main.economy.get_team(Teams.Team.BLUE)
-	var before := account.supply
+	var before := account.money
 	await wait_physics_frames(10)
-	assert_gt(account.supply, before)
+	assert_gt(account.money, before)
 
 
 func test_supply_hud_shows_supply() -> void:

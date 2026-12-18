@@ -117,9 +117,13 @@ func wants_fire_now(u: Unit) -> bool:
 
 
 ## Dreht die Blickrichtung um eine Mausbewegung (Pixel).
+## Beim Zielen mit Zoom sinkt die Empfindlichkeit mit dem Sichtfeld, damit feines Zielen möglich ist.
 func apply_look_delta(relative: Vector2) -> void:
-	_yaw -= deg_to_rad(relative.x * mouse_sensitivity)
-	_pitch = clampf(_pitch - deg_to_rad(relative.y * mouse_sensitivity),
+	var sensitivity := mouse_sensitivity
+	if is_instance_valid(unit) and unit is Unit:
+		sensitivity *= (unit as Unit).get_zoom_ratio()
+	_yaw -= deg_to_rad(relative.x * sensitivity)
+	_pitch = clampf(_pitch - deg_to_rad(relative.y * sensitivity),
 		deg_to_rad(-max_pitch), deg_to_rad(max_pitch))
 	_apply_look_intents()
 

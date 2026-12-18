@@ -9,7 +9,8 @@ extends RefCounted
 ## Bauliste: Kaserne → Fabrik → zweite Kaserne → Flugfeld. Solange für die Fabrik gespart wird, baut er nur
 ## Soldaten, wenn die Armee klein ist. Jede Produktion hält höchstens QUEUE_TARGET Aufträge.
 ## Welche Einheit ein Gebäude baut, entscheidet choose_unit: Konter gegen Luftfahrzeuge zuerst, sonst eine
-## gemischte Truppe nach ROLE_RATIOS.
+## gemischte Truppe nach ROLE_RATIOS. Fahrzeuge kosten zusätzlich Metall: Ohne genug Metall wählt er nur
+## Einheiten, die er bezahlen kann (Fabrik und Flugfeld ruhen dann, die Kasernen bauen weiter).
 
 const QUEUE_TARGET := 2
 ## Unter dieser Armeegröße wird auch beim Sparen produziert.
@@ -25,14 +26,15 @@ const ROLE_RATIOS := {&"infantry": 4.0, &"sniper": 1.0, &"tank": 3.0, &"artiller
 const AIR_DEFENSE_PER_AIRCRAFT := 1.0
 
 
-## state: supply (float), army (int), barracks (int, inkl. Baustellen), barracks_complete (int),
+## state: money (float), metal (float, optional), army (int), barracks (int, inkl. Baustellen), barracks_complete (int),
 ##        factories (int, inkl. Baustellen), factories_complete (int), airfields (int),
 ##        producers (Array von {"options": Array[UnitData] oder "unit": UnitData, "queue": int, "ready": bool}),
 ##        own_roles / enemy_roles (Dictionary Rolle → Anzahl, optional).
 ## catalog: barracks, factory, optional airfield (BuildingData).
 static func decide(state: Dictionary, catalog: Dictionary) -> Array[Dictionary]:
 	var actions: Array[Dictionary] = []
-	var budget := float(state.get("supply", 0.0))
+	var budget := float(state.get("money", 0.0))
+	var metal_budget := float(state.get("metal", 0.0))
 	var barracks: BuildingData = catalog["barracks"]
 	var factory: BuildingData = catalog["factory"]
 	var reserve := 0.0
@@ -69,14 +71,17 @@ static func decide(state: Dictionary, catalog: Dictionary) -> Array[Dictionary]:
 			continue
 		var unit: UnitData = producer.get("unit")
 		if producer.has("options"):
-			unit = choose_unit(producer["options"], own_roles, state.get("enemy_roles", {}))
-		if unit == null:
+			var payable := (producer["options"] as Array).filter(func(option: UnitData) -> bool:
+				return float(option.metal_cost) <= metal_budget)
+			unit = choose_unit(payable, own_roles, state.get("enemy_roles", {}))
+		if unit == null or float(unit.metal_cost) > metal_budget:
 			continue
 		var saving := reserve > 0.0 and army >= MIN_ARMY
 		var available := budget - (reserve if saving else 0.0)
 		if available >= unit.cost:
 			actions.append({"type": "train", "producer": i, "unit": unit})
 			budget -= unit.cost
+			metal_budget -= unit.metal_cost
 			army += 1
 			own_roles[unit.role] = int(own_roles.get(unit.role, 0)) + 1
 	return actions
