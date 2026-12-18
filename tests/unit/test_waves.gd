@@ -67,7 +67,7 @@ func test_commander_launches_wave() -> void:
 	main.economy.get_team(Teams.Team.RED).money = 0.0
 	commander.think()
 	assert_eq(commander.waves_launched, 1)
-	var mobile := main.get_team_units(Teams.Team.RED).filter(func(u: Unit) -> bool: return not u.is_structure())
+	var mobile: Array = main.get_team_units(Teams.Team.RED).filter(func(u: Unit) -> bool: return not u.is_structure())
 	assert_eq(commander.wave.size(), mobile.size(), "alle freien Einheiten in der Welle, Türme bleiben stehen")
 	for unit in commander.wave:
 		assert_false((unit.ai_controller as AIController).is_idle(), "Welle hat ein Ziel")

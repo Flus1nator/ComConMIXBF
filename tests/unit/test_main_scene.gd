@@ -42,6 +42,8 @@ func test_each_base_starts_with_two_turrets_at_front_corners() -> void:
 func test_tanks_use_vehicle_navigation_map() -> void:
 	var map: TestMap = _main.get_node("TestMap")
 	for unit: Unit in _main.get_team_units(Teams.Team.BLUE):
+		if unit.is_structure():
+			continue  # Türme bewegen sich nicht und haben keinen NavigationAgent3D.
 		var agent := unit.get_node("NavigationAgent3D") as NavigationAgent3D
 		var expected := map.vehicle_navigation_map if unit is Tank else map.navigation_region.get_navigation_map()
 		assert_eq(agent.get_navigation_map(), expected, "Falsche Navigationskarte für %s" % unit.name)
