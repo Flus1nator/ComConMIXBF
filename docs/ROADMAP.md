@@ -98,7 +98,7 @@ Reihenfolge = empfohlene Bearbeitungsreihenfolge. **Definition of Done** für je
   - Rote Soldaten verteidigen ihre Startzone, blaue greifen nach Befehl an
   - *Abnahme:* GUT-Test Zielwahl; manuell: Gefecht zweier Trupps läuft ohne Eingriff ab
 
-- [ ] **AP 1.13 – Direkt zwischen Einheiten wechseln**
+- [x] **AP 1.13 – Direkt zwischen Einheiten wechseln**
   - Im Direktmodus mit `next_unit`/`prev_unit` direkt in die nächste eigene Einheit springen
     (Reihenfolge: Auswahl, sonst Entfernung)
   - *Abnahme:* GUT-Test Reihenfolge; manuell: Wechsel ohne Umweg über die Kommandoansicht

@@ -13,6 +13,8 @@ const SoldierScene := preload("res://src/units/soldier/soldier.tscn")
 @onready var orders: CommandOrders = $CommandOrders
 @onready var _mode_label: Label = $Hud/ModeLabel
 
+var _cycle := UnitCycle.new()
+
 
 func _ready() -> void:
 	print("[Main] Testkarte geladen (Godot %s)" % Engine.get_version_info().string)
@@ -20,6 +22,7 @@ func _ready() -> void:
 	_spawn_team(Teams.Team.RED)
 	ModeManager.possess_requested.connect(_on_possess_requested)
 	ModeManager.mode_changed.connect(_on_mode_changed)
+	ModeManager.switch_unit_requested.connect(_on_switch_unit_requested)
 	_update_mode_label(ModeManager.mode)
 
 
@@ -56,10 +59,26 @@ func _on_possess_requested() -> void:
 	ModeManager.possess(selected[0])
 
 
+## V/C im Direktmodus: springt direkt in die nächste/vorige eigene Einheit.
+## Gibt die neue Einheit zurück (oder null, wenn es keine andere gibt).
+func switch_unit(direction: int) -> Unit:
+	var current := ModeManager.possessed_unit
+	var next := _cycle.step(current, get_team_units(Teams.PLAYER_TEAM), selection.get_selected(), direction)
+	if next == null or not ModeManager.possess(next):
+		return null
+	return next as Unit
+
+
+func _on_switch_unit_requested(direction: int) -> void:
+	switch_unit(direction)
+
+
 func _on_mode_changed(new_mode: int, _old_mode: int) -> void:
 	_update_mode_label(new_mode)
+	if new_mode == ModeManager.Mode.COMMAND:
+		_cycle.reset()
 
 
 func _update_mode_label(mode: int) -> void:
-	var hint := "Linksklick: auswählen · Rechtsklick: bewegen · F: Übernehmen" if mode == ModeManager.Mode.COMMAND else "Linksklick: schießen · R: nachladen · Tab: Kommandoansicht"
+	var hint := "Linksklick: auswählen · Rechtsklick: bewegen · F: Übernehmen" if mode == ModeManager.Mode.COMMAND else "Linksklick: schießen · R: nachladen · V/C: nächste/vorige Einheit · Tab: Kommandoansicht"
 	_mode_label.text = "Modus: %s   (%s)" % [ModeManager.mode_name(mode), hint]

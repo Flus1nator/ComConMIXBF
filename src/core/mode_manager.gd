@@ -21,6 +21,9 @@ signal mode_changed(new_mode: Mode, old_mode: Mode)
 signal possess_requested
 ## Die übernommene Einheit hat sich geändert (null = keine).
 signal possessed_unit_changed(unit: Node3D)
+## Im Direktmodus wurde „nächste/vorige Einheit“ gedrückt (+1 / -1). Wer die
+## Einheiten kennt (die Hauptszene), wählt das Ziel und ruft possess() auf.
+signal switch_unit_requested(direction: int)
 ## Die Einheit wurde abgegeben (Kommandokamera fokussiert sie).
 signal unit_released(unit: Node3D)
 
@@ -45,6 +48,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("release") and mode == Mode.DIRECT:
 		release()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("next_unit") and mode == Mode.DIRECT:
+		switch_unit_requested.emit(1)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("prev_unit") and mode == Mode.DIRECT:
+		switch_unit_requested.emit(-1)
 		get_viewport().set_input_as_handled()
 
 
