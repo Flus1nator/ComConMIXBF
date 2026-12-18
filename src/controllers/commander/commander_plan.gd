@@ -20,7 +20,7 @@ const SECOND_BARRACKS_RESERVE := 400
 ## Zusätzlicher Nachschub, der vor dem Flugfeld übrig bleiben soll.
 const AIRFIELD_RESERVE := 300
 ## Höchstens so viele Verteidigungsbauwerke baut die KI.
-const MAX_DEFENSES := 2
+const MAX_DEFENSES := 4
 ## Zusätzliches Geld, das vor einem Verteidigungsbauwerk übrig bleiben soll.
 const DEFENSE_RESERVE := 500
 ## Gewünschtes Mischungsverhältnis je Rolle (0 = nur als Konter).

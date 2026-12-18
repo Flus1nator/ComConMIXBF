@@ -487,3 +487,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 0)
 
 [node name="Spawn6" type="Marker3D" parent="RedStartZone/SpawnPoints"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 0)
+
+[node name="StartDefenses" type="Node3D" parent="BlueStartZone"]
+
+[node name="Left" type="Marker3D" parent="BlueStartZone/StartDefenses"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0, -20)
+
+[node name="Right" type="Marker3D" parent="BlueStartZone/StartDefenses"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, -20)
+
+[node name="StartDefenses" type="Node3D" parent="RedStartZone"]
+
+[node name="Left" type="Marker3D" parent="RedStartZone/StartDefenses"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0, 20)
+
+[node name="Right" type="Marker3D" parent="RedStartZone/StartDefenses"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, 20)

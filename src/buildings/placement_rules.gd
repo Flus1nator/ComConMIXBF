@@ -28,6 +28,17 @@ static func near_own_base(center: Vector3, own_building_positions: Array[Vector3
 	return false
 
 
+## Würde eine Grundfläche (achsparallel, um `margin` vergrößert) einen dieser Ausgangspunkte zustellen?
+## So kann kein Gebäude mehr direkt vor dem Tor einer Kaserne oder Fabrik stehen.
+static func blocks_exit(center: Vector3, size: Vector3, exit_points: Array[Vector3], margin: float = 1.5) -> bool:
+	var half_x := size.x * 0.5 + margin
+	var half_z := size.z * 0.5 + margin
+	for point in exit_points:
+		if absf(point.x - center.x) <= half_x and absf(point.z - center.z) <= half_z:
+			return true
+	return false
+
+
 ## Grund, warum nicht gebaut werden kann ("" = alles in Ordnung).
 static func problem(center: Vector3, size: Vector3, own_building_positions: Array[Vector3], radius: float,
 		blocked: bool, can_afford: bool) -> String:

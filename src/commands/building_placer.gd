@@ -79,8 +79,24 @@ func check_placement(building_data: BuildingData, center: Vector3) -> String:
 		if not lacking.is_empty():
 			return lacking
 	var can_afford := account == null or account.can_afford(building_data.cost)
-	return PlacementRules.problem(center, building_data.size, positions, economy_data.build_radius,
+	var problem := PlacementRules.problem(center, building_data.size, positions, economy_data.build_radius,
 		is_blocked(building_data, center), can_afford)
+	if problem.is_empty() and PlacementRules.blocks_exit(center, building_data.size, exit_points(get_tree())):
+		return "Versperrt einen Gebäudeausgang"
+	return problem
+
+
+## Ausgänge aller Produktionsgebäude: Tor und Platz davor (Bauregel „Ausgang frei lassen“, Spieler und KI).
+static func exit_points(tree: SceneTree) -> Array[Vector3]:
+	var points: Array[Vector3] = []
+	for node in tree.get_nodes_in_group("buildings"):
+		var building := node as Building
+		if building == null or not building.is_alive() or building.get_production() == null:
+			continue
+		var spawn := building.get_production().get_spawn_transform()
+		points.append(spawn.origin)
+		points.append(spawn.origin - spawn.basis.z * 6.0)
+	return points
 
 
 ## Punkte, in deren Nähe (EconomyData.build_radius) `team` bauen darf: eigene Gebäude, bei
