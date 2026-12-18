@@ -16,3 +16,4 @@ building_damage_factor = 1.0
 vehicle_damage_factor = 0.6
 splash_radius = 2.5
 splash_damage = 15.0
+air_damage_factor = 0.6

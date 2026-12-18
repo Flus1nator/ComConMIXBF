@@ -236,7 +236,7 @@ Vorabversion im Updater.
   - KI-Jet fliegt Angriffsanflüge
   - *Abnahme:* GUT-Tests für Flugmodell und Anflugplanung
 
-- [ ] **AP 3.7 – Luftabwehr**
+- [x] **AP 3.7 – Luftabwehr**
   - Flugabwehrfahrzeug (Fabrik), trifft Luftziele gut und Bodenziele schlecht; Gewehre schaden Luftfahrzeugen kaum
   - *Abnahme:* GUT-Tests für Zielwahl Luft/Boden
 

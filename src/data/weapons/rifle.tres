@@ -14,3 +14,4 @@ spread_degrees = 0.8
 automatic = true
 building_damage_factor = 0.4
 vehicle_damage_factor = 0.08
+air_damage_factor = 0.08

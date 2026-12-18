@@ -21,6 +21,10 @@ extends Resource
 @export_range(0.0, 10.0) var building_damage_factor: float = 1.0
 ## Faktor für Schaden an Fahrzeugen (Gewehre prallen an Panzerung fast ab).
 @export_range(0.0, 10.0) var vehicle_damage_factor: float = 1.0
+## Faktor für Schaden an Luftfahrzeugen (0 = kann sie nicht bekämpfen; ersetzt den Fahrzeugfaktor).
+@export_range(0.0, 10.0) var air_damage_factor: float = 1.0
+## Faktor für Schaden an Bodeneinheiten (Flugabwehr trifft am Boden schlecht; 0 = nur Luftziele).
+@export_range(0.0, 10.0) var ground_damage_factor: float = 1.0
 ## Radius des Flächenschadens in Metern (0 = kein Flächenschaden).
 @export_range(0.0, 50.0) var splash_radius: float = 0.0
 ## Flächenschaden im Zentrum, fällt zum Rand linear auf 0.
@@ -33,3 +37,13 @@ extends Resource
 @export var indirect: bool = false
 ## Mindestreichweite in Metern (näher kann die Waffe nicht wirken).
 @export_range(0.0, 1000.0) var min_range: float = 0.0
+
+
+## Kann die Waffe Luftfahrzeuge bekämpfen?
+func can_hit_air() -> bool:
+	return air_damage_factor > 0.0
+
+
+## Kann die Waffe Bodeneinheiten bekämpfen?
+func can_hit_ground() -> bool:
+	return ground_damage_factor > 0.0

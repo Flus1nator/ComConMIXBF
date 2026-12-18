@@ -217,8 +217,15 @@ func _update_target() -> void:
 		if other != null and other != u and other.is_alive() and u.is_enemy_of(other):
 			enemies.append(other)
 			positions.append(other.global_position)
-	var index := TargetSelection.pick_nearest(u.global_position, positions, engage_range,
-		func(i: int) -> bool: return _can_engage(enemies[i]))
+	var index := -1
+	# Flugabwehr: Luftziele zuerst, auch wenn Bodenziele näher sind.
+	if u.weapon.data.air_damage_factor > u.weapon.data.ground_damage_factor:
+		index = TargetSelection.pick_nearest(u.global_position, positions, engage_range,
+			func(i: int) -> bool: return enemies[i].data != null and enemies[i].data.is_aircraft \
+				and _can_engage(enemies[i]))
+	if index < 0:
+		index = TargetSelection.pick_nearest(u.global_position, positions, engage_range,
+			func(i: int) -> bool: return _can_engage(enemies[i]))
 	var new_target: Unit = null if index < 0 else enemies[index]
 	if new_target != target:
 		target = new_target
@@ -229,6 +236,9 @@ func _update_target() -> void:
 ## Darf auf `other` geschossen werden? Direktfeuer braucht Sichtlinie, indirektes Feuer nur Mindestabstand.
 func _can_engage(other: Unit) -> bool:
 	var u := unit as Unit
+	# Waffen ohne Wirkung gegen Luft- oder Bodenziele ignorieren sie (Panzer gegen Hubschrauber).
+	if u.weapon != null and WeaponComponent.damage_factor(u.weapon.data, other) <= 0.0:
+		return false
 	var offset := other.global_position - u.global_position
 	if u.weapon != null and Vector2(offset.x, offset.z).length() < u.weapon.data.min_range:
 		return false
