@@ -12,6 +12,7 @@ const SoldierScene := preload("res://src/units/soldier/soldier.tscn")
 @onready var selection: SelectionManager = $SelectionManager
 @onready var orders: CommandOrders = $CommandOrders
 @onready var _mode_label: Label = $Hud/ModeLabel
+@onready var _command_hud: CommandHud = $Hud/CommandHud
 
 var _cycle := UnitCycle.new()
 
@@ -20,6 +21,7 @@ func _ready() -> void:
 	print("[Main] Testkarte geladen (Godot %s)" % Engine.get_version_info().string)
 	_spawn_team(Teams.Team.BLUE)
 	_spawn_team(Teams.Team.RED)
+	_command_hud.selection = selection
 	ModeManager.possess_requested.connect(_on_possess_requested)
 	ModeManager.mode_changed.connect(_on_mode_changed)
 	ModeManager.switch_unit_requested.connect(_on_switch_unit_requested)
@@ -80,5 +82,5 @@ func _on_mode_changed(new_mode: int, _old_mode: int) -> void:
 
 
 func _update_mode_label(mode: int) -> void:
-	var hint := "Linksklick: auswählen · Rechtsklick: bewegen · F: Übernehmen" if mode == ModeManager.Mode.COMMAND else "Linksklick: schießen · R: nachladen · V/C: nächste/vorige Einheit · Tab: Kommandoansicht"
+	var hint := "Linksklick: auswählen · Rechtsklick: bewegen · F: Übernehmen · Doppelklick: direkt übernehmen" if mode == ModeManager.Mode.COMMAND else "Linksklick: schießen · R: nachladen · V/C: nächste/vorige Einheit · Tab: Kommandoansicht"
 	_mode_label.text = "Modus: %s   (%s)" % [ModeManager.mode_name(mode), hint]
