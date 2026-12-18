@@ -63,8 +63,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Übernimmt die Einheit und wechselt in den Direktmodus.
 ## Ein Wechsel direkt von Einheit zu Einheit ist erlaubt. Gibt false zurück,
-## wenn die Einheit ungültig ist.
-func possess(unit: Node3D) -> bool:
+## wenn die Einheit ungültig ist. fly = false: ohne Kameraflug (der Aufrufer fliegt selbst).
+func possess(unit: Node3D, fly: bool = true) -> bool:
 	if unit == null or not is_instance_valid(unit) or not unit.is_inside_tree():
 		push_warning("ModeManager.possess: ungültige Einheit")
 		return false
@@ -88,7 +88,8 @@ func possess(unit: Node3D) -> bool:
 		player_controller.activate(u)
 	possessed_unit_changed.emit(possessed_unit)
 	_set_mode(Mode.DIRECT)
-	_fly_from(from)
+	if fly:
+		_fly_from(from)
 	return true
 
 
@@ -150,7 +151,8 @@ func enter_vehicle(soldier: Unit, vehicle: Tank) -> bool:
 	soldier.get_parent().remove_child(soldier)
 	vehicle.board(soldier)
 	print("[ModeManager] %s steigt in %s ein" % [soldier.name, vehicle.name])
-	var ok := possess(vehicle)
+	# Die Ego-Kamera des Soldaten ist mit ihm verschwunden: genau ein Flug, von seiner letzten Sicht aus.
+	var ok := possess(vehicle, false)
 	_fly_from(from)
 	return ok
 
@@ -162,7 +164,7 @@ func exit_vehicle(vehicle: Tank) -> Unit:
 	var soldier := vehicle.disembark()
 	if soldier == null:
 		return null
-	if soldier.name.is_empty() or soldier.name.begins_with("@"):
+	if not String(soldier.name).contains("_"):
 		soldier.name = "%s_Besatzung" % vehicle.name
 	soldier.transform = Transform3D(vehicle.global_basis.orthonormalized(), vehicle.get_exit_position())
 	vehicle.get_parent().add_child(soldier, true)

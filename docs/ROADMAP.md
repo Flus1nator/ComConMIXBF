@@ -7,7 +7,7 @@ Ziel: so schnell wie möglich eine **spielbare Testversion**, die das Kernerlebn
 |---|---|---|
 | **0 Grundgerüst** ✅ | Projekt, Regeln, Plan | Lauffähige leere Testszene, CLAUDE.md, diese Roadmap |
 | **1 Fundament** ✅ | Kernmechanik beweisen | Soldaten befehligen, übernehmen, schießen, zurückwechseln (**v0.1**) |
-| **2 Spielbarer Kern** | Eine echte Partie | Gegner-KI, Panzer, Sichtbereich/Nebel, Ressource + Basisbau, Sieg/Niederlage (**v0.2**) |
+| **2 Spielbarer Kern** ✅ | Eine echte Partie | Gegner-KI, Panzer, Sichtbereich/Nebel, Ressource + Basisbau, Sieg/Niederlage (**v0.2**) |
 | **3 Vielfalt** | Alle Einheitentypen | Sniper, Artillerie, Hubschrauber, Kampfjet (**v0.3**) |
 | **4 Politur & Skalierung** | Gefühl und Umfang | Grafik, Sound, Effekte, größere Karten, Performance, Menüs; danach Mehrspieler prüfen |
 
@@ -188,7 +188,7 @@ Vorabversion im Updater.
     zieht bei Angriff auf die eigene Basis Verteidiger ab; drei Schwierigkeitsstufen im Menü
   - *Abnahme:* GUT-Tests für Wellenbildung und Zielwahl
 
-- [ ] **AP 2.11 – Testversion v0.2** 🎯 *Meilenstein v0.2*
+- [x] **AP 2.11 – Testversion v0.2** 🎯 *Meilenstein v0.2*
   - Gefechtsszenario mit Basen, Balancing-Durchgang, Spieltest-Checkliste, Gameplay-Video aus der CI
   - Release v0.2.0
 

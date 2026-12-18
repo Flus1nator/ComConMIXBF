@@ -22,6 +22,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		if camera == null or selection == null:
 			return
 		var point: Variant = ground_point(camera, (event as InputEventMouseButton).position)
+		var clicked := selection.pick_object((event as InputEventMouseButton).position, camera)
+		var enemy_building := clicked as Building
+		if enemy_building != null and enemy_building.team != Teams.PLAYER_TEAM and enemy_building.visible \
+				and not selection.get_selected().is_empty():
+			order_attack_building(selection.get_selected(), enemy_building, Input.is_action_pressed("cmd_add_to_selection"))
+			_spawn_marker(enemy_building.global_position)
+			get_viewport().set_input_as_handled()
+			return
 		var building := selection.get_selected_building()
 		if point != null and building != null:
 			set_rally_point(building, point)
@@ -44,6 +52,20 @@ func order_move(units: Array, target: Vector3, queue: bool = false) -> Array[Vec
 		((movable[i] as Unit).ai_controller as AIController).move_to(targets[i], queue)
 	move_ordered.emit(movable, target)
 	return targets
+
+
+## Befiehlt den Einheiten, ein feindliches Gebäude anzugreifen. Gibt die Anzahl der Empfänger zurück.
+func order_attack_building(units: Array, building: Building, queue: bool = false) -> int:
+	var count := 0
+	for u: Variant in units:
+		if not (u is Unit) or not is_instance_valid(u):
+			continue
+		var ai := (u as Unit).ai_controller as AIController
+		if ai == null or not (u as Unit).is_enemy_of_team(building.team):
+			continue
+		ai.attack_building(building, queue)
+		count += 1
+	return count
 
 
 ## Setzt den Sammelpunkt eines Produktionsgebäudes. false = Gebäude produziert nichts.
