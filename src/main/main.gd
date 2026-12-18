@@ -59,5 +59,5 @@ func _on_mode_changed(new_mode: int, _old_mode: int) -> void:
 
 
 func _update_mode_label(mode: int) -> void:
-	var hint := "Linksklick: auswählen · Rechtsklick: bewegen · F: Übernehmen" if mode == ModeManager.Mode.COMMAND else "Tab: Kommandoansicht"
+	var hint := "Linksklick: auswählen · Rechtsklick: bewegen · F: Übernehmen" if mode == ModeManager.Mode.COMMAND else "Linksklick: schießen · R: nachladen · Tab: Kommandoansicht"
 	_mode_label.text = "Modus: %s   (%s)" % [ModeManager.mode_name(mode), hint]

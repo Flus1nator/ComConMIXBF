@@ -3,6 +3,8 @@
 [ext_resource type="PackedScene" path="res://src/units/unit.tscn" id="1_unit"]
 [ext_resource type="Resource" path="res://src/data/units/soldier.tres" id="2_data"]
 [ext_resource type="Script" path="res://src/controllers/ai_controller.gd" id="3_ai"]
+[ext_resource type="Script" path="res://src/components/weapon_component.gd" id="4_weapon"]
+[ext_resource type="Resource" path="res://src/data/weapons/rifle.tres" id="5_rifle"]
 
 [node name="Soldier" instance=ExtResource("1_unit")]
 data = ExtResource("2_data")
@@ -15,3 +17,8 @@ height = 1.75
 
 [node name="AIController" type="Node" parent="."]
 script = ExtResource("3_ai")
+
+[node name="Weapon" type="Node3D" parent="Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, -0.15, -0.5)
+script = ExtResource("4_weapon")
+data = ExtResource("5_rifle")

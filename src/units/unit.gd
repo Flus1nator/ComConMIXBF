@@ -23,6 +23,10 @@ var wants_jump: bool = false
 var snap_look: bool = false
 ## Neigung des Kopfes in Bogenmaß (Zielen nach oben/unten).
 var aim_pitch: float = 0.0
+## Abzug gedrückt halten (Dauerfeuer bei automatischen Waffen).
+var wants_fire: bool = false
+## Einmalig nachladen (wird nach Ausführung zurückgesetzt).
+var wants_reload: bool = false
 
 ## Von der Auswahl in der Kommandoansicht gesetzt (nur Darstellung).
 var is_selected: bool = false
@@ -32,6 +36,8 @@ var is_selected: bool = false
 ## KI-Steuerung (optional). Ist beim Start aktiv; der ModeManager tauscht sie beim
 ## Übernehmen gegen die Spielersteuerung (AP 1.10).
 @onready var ai_controller: UnitController = get_node_or_null("AIController")
+## Waffe (optional).
+@onready var weapon: WeaponComponent = get_node_or_null("Head/Weapon")
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 
@@ -53,6 +59,7 @@ func _physics_process(delta: float) -> void:
 	_apply_look(delta)
 	wants_jump = false
 	move_and_slide()
+	_apply_weapon_intents()
 
 
 ## Berechnet die neue Geschwindigkeit aus den Intents (ohne Seiteneffekte, testbar).
@@ -80,6 +87,8 @@ func clear_intents() -> void:
 	wants_jump = false
 	snap_look = false
 	aim_pitch = 0.0
+	wants_fire = false
+	wants_reload = false
 
 
 ## Schaden über die HealthComponent (Kurzform für Waffen).
@@ -111,6 +120,24 @@ func get_first_person_camera() -> Camera3D:
 ## Weltposition der Augen (Kamera im Direktmodus, Sichtprüfung der KI).
 func get_eye_position() -> Vector3:
 	return head.global_position
+
+
+## Zielrichtung (Blickrichtung des Kopfes) in Weltkoordinaten.
+func get_aim_direction() -> Vector3:
+	return -head.global_basis.z
+
+
+func _apply_weapon_intents() -> void:
+	if weapon == null:
+		wants_reload = false
+		return
+	if wants_reload:
+		weapon.reload()
+		wants_reload = false
+	if wants_fire:
+		weapon.try_fire(get_eye_position(), get_aim_direction(), self)
+		if not weapon.data.automatic:
+			wants_fire = false
 
 
 func _apply_look(delta: float) -> void:
