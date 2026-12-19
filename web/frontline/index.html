@@ -140,6 +140,7 @@ body.cm #bcmd,body.cm #bnext{display:flex}
 #bcmd,#bnext{left:max(8px,env(safe-area-inset-left));right:auto}#bcmd{top:calc(max(8px,env(safe-area-inset-top)) + 136px);width:104px}#bnext{top:calc(max(8px,env(safe-area-inset-top)) + 178px);width:104px}
 body.cmdv #ctl,body.cmdv #cross,body.cmdv #hp,body.cmdv #ammo,body.cmdv #hint,body.cmdv #pos,body.cmdv #scope,body.cmdv #hit,body.cmdv #lock,body.cmdv #vgn,body.cmdv #vig,body.cmdv #msg{display:none!important}
 #cmdui{position:fixed;inset:0;z-index:7}
+body.cmdv #feed{right:auto;left:max(10px,env(safe-area-inset-left));top:calc(max(8px,env(safe-area-inset-top)) + 136px);align-items:flex-start;text-align:left;z-index:8;pointer-events:none}
 #cmdlay{position:absolute;inset:0;touch-action:none;cursor:crosshair}
 #cbox{position:absolute;border:2px solid #7dff6a;background:rgba(125,255,106,.12);pointer-events:none}
 #ctop{position:absolute;top:calc(max(8px,env(safe-area-inset-top)) + 72px);left:50%;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:70%}
@@ -152,6 +153,13 @@ body.cmdv #ctl,body.cmdv #cross,body.cmdv #hp,body.cmdv #ammo,body.cmdv #hint,bo
 #czoom{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
 #czoom button{width:52px;height:46px;font-size:20px;padding:0}
 @media (max-height:520px){#ctop{left:auto;right:max(10px,env(safe-area-inset-right));top:max(52px,calc(env(safe-area-inset-top) + 50px));transform:none;flex-direction:column;align-items:stretch;gap:4px;max-width:none}#ctop button{padding:4px 9px;font-size:11px;border-radius:9px}#bposs{width:88px;height:88px;font-size:12px}#csel{font-size:11px;max-width:52%}#czoom button{width:44px;height:38px}}
+#cbld{position:absolute;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:5px}
+#cbld button{background:rgba(20,24,20,.88);border:2px solid rgba(255,255,255,.35);color:#fff;border-radius:11px;padding:5px 9px;font-weight:800;font-size:12px;min-width:84px;line-height:1.15}
+#cbld button small{display:block;font-weight:600;font-size:10px;opacity:.8}
+#cbld button.act{border-color:#d9a441;background:rgba(217,164,65,.5)}#cbld button.dis{opacity:.45}#cbld .sp{width:8px}
+#cbld button.u{background:rgba(40,70,120,.85)}
+#csel{bottom:max(62px,calc(env(safe-area-inset-bottom) + 54px))!important}
+@media (max-height:520px){#cbld button{min-width:0;padding:4px 7px;font-size:11px}#cbld button small{font-size:9px}#csel{bottom:max(54px,calc(env(safe-area-inset-bottom) + 48px))!important}}
 #cquit{right:max(10px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));width:38px;height:38px;font-size:18px;background:rgba(0,0,0,.5)}
 body.drone #brel,body.drone #bswap,body.drone #bgren,body.drone #bads,body.drone #bauto{visibility:hidden!important}
 </style>
@@ -199,6 +207,7 @@ body.drone #brel,body.drone #bswap,body.drone #bgren,body.drone #bads,body.drone
   <div id="ctop"><button id="callu">Alle</button><button id="cinf">Soldaten</button><button id="cveh">Panzer</button><button id="cboxb">▭ Rahmen</button><button id="cnone">Abwählen</button><button id="chome">⌂ Basis</button></div>
   <div id="cstat"></div><div id="csel"></div>
   <div id="czoom"><button id="czin">+</button><button id="czout">−</button></div>
+  <div id="cbld"><button id="cb_kas"></button><button id="cb_werk"></button><button id="cb_turm"></button><button id="cb_sperre"></button><span class="sp"></span><button class="u" id="cb_inf"></button><button class="u" id="cb_mbt"></button></div>
   <div class="btn" id="bposs">ÜBER-<br>NEHMEN</div><div class="btn" id="cquit">✕</div>
 </div>
 
@@ -818,9 +827,9 @@ function hurtBot(b,dmg,byPlayer,head){
 function updateBot(b,dt){
   if(b.remote||NET.guest){netBot(b,dt);return}
   if(b.poss)return;
-  if(b.dead){b.deadT-=dt;if(b.deadT<=0){b.g.rotation.x=0;b.mk.visible=true;spawnBot(b)}return}
+  if(b.dead){b.deadT-=dt;if(b.deadT<=0&&S.cmA){b.gone=true;scene.remove(b.g);return}if(b.deadT<=0){b.g.rotation.x=0;b.mk.visible=true;spawnBot(b)}return}
   b.think-=dt;
-  if(b.think<=0){b.think=.35+Math.random()*.3;const at=cmdAttackTarget(b);if(at){const p=at.pos();b.target=Math.hypot(p.x-b.x,p.z-b.z)<70&&los(b.x,b.y+1.5,b.z,p.x,p.y+1.2,p.z)?at:null}else b.target=findTarget(b)}
+  if(b.think<=0){b.think=.35+Math.random()*.3;const at=cmdAttackTarget(b);if(at){const p=at.pos();b.target=at.B?(boxDist(at.B,b.x,b.z)<40?at:null):Math.hypot(p.x-b.x,p.z-b.z)<70&&los(b.x,b.y+1.5,b.z,p.x,p.y+1.2,p.z)?at:null}else b.target=findTarget(b)}
   let tg=b.target,mvx=0,mvz=0,spd=3.6,shooting=false;
   if(tg&&!tg.alive()){tg=b.target=null}
   if(tg){
@@ -879,6 +888,7 @@ function findTarget(b){
   for(const o of bots){if(o.team!==b.team&&!o.dead){if(!bots.wrap.has(o))bots.wrap.set(o,wrapBot(o));test(bots.wrap.get(o),70)}}
   if(P.team!==b.team){if(P.tank&&!P.dead)test(tankTarget(P.tank),90);else test(playerTarget,70)}
   for(const t of tanks)if(t.team!==b.team&&!t.dead&&t.driver!=='player')test(tankTarget(t),90);
+  if(!best&&S.cmA){const B=nearestEnemyBld(b.team,b.x,b.z,40);if(B)best=B.wrap}
   return best;
 }
 
@@ -995,7 +1005,7 @@ function hurtTank(t,d,team){
     t.dead=true;t.deadT=45;t.driver===null||0;
     boomFx(t.x,t.y+2,t.z,8);snd(.9,.9,350,.5);
     const was=t.driver==='player';if(NET.host&&String(t.driver).startsWith('r:'))netSend({t:'vk',to:t.driver.slice(2),k:NET.credit});
-    t.g.visible=false;t.ai=false;
+    t.g.visible=false;t.ai=false;if(S.cmA){const E=ECO[enemyOf(t.team)];E.mt=Math.min(ECOV.capMt,E.mt+ECOV.salvage);if(t.team!==S.side)feed('+'+ECOV.salvage+' Metall aus Bergung')}
     if(was){P.tank=null;t.driver=null;P.x=t.x;P.z=t.z;P.y=heightAt(t.x,t.z);killPlayer(t.vt==='heli'?'Dein Hubschrauber wurde abgeschossen':'Dein Fahrzeug wurde zerstört')}
     else t.driver=null;
     addScore(enemyOf(t.team),2);
@@ -1012,7 +1022,8 @@ function updateTankAI(t,dt){
     const air=o=>o.vt==='heli'&&o.y-heightAt(o.x,o.z)>4;
     if(P.team!==t.team){if(P.tank&&!P.dead){if(!air(P.tank))test(tankTarget(P.tank))}else test(playerTarget)}
     for(const o of tanks)if(o.team!==t.team&&!o.dead&&o.driver!=='player'&&!air(o))test(tankTarget(o));
-    const at=cmdAttackTarget(t);if(at){const p=at.pos();best=Math.hypot(p.x-t.x,p.z-t.z)<130&&los(t.x,t.y+2.8,t.z,p.x,p.y+1.4,p.z)?at:null}
+    if(!best&&S.cmA){const B=nearestEnemyBld(t.team,t.x,t.z,110);if(B)best=B.wrap}
+    const at=cmdAttackTarget(t);if(at){const p=at.pos();best=at.B?(boxDist(at.B,t.x,t.z)<110?at:null):Math.hypot(p.x-t.x,p.z-t.z)<130&&los(t.x,t.y+2.8,t.z,p.x,p.y+1.4,p.z)?at:null}
     t.target=best;
   }
   let steerTo=null,throttle=0;
@@ -1037,7 +1048,7 @@ function updateTankAI(t,dt){
   }else{
     t.cool-=dt;
     if(t.cmo){const o=t.cmo,p=o.k==='at'?o.w.pos():o,md=Math.hypot(p.x-t.x,p.z-t.z);t.wp={x:p.x,z:p.z};if(o.k==='mv'&&md<6){t.wp=null;t.sp*=.9;t.stuck=0;t.tyaw+=clamp(angDiff(t.tyaw,t.yaw),-dt*.6,dt*.6);if(Math.abs(t.sp)>.05)driveTank(t,0,dt);else resolveTank(t);return}}
-    if(!t.wp||Math.hypot(t.wp.x-t.x,t.wp.z-t.z)<12){const en=BASE[enemyOf(t.team)];t.wp=Math.random()<.5?{x:rnd(-50,50),z:en.z*.5+rnd(-30,30)}:{x:rnd(-60,60),z:rnd(-BZ*.55,BZ*.55)};if(FLAGS.length&&Math.random()<.6){const fs=FLAGS.filter(f=>f.owner!==t.team);if(fs.length){const f=fs[(Math.random()*fs.length)|0];t.wp={x:f.x+rnd(-20,20),z:f.z+rnd(-20,20)}}}}
+    if(!t.wp||Math.hypot(t.wp.x-t.x,t.wp.z-t.z)<12){const en=BASE[enemyOf(t.team)];const eh=S.cmA&&Math.random()<.4?hqOf(enemyOf(t.team)):null;t.wp=eh?{x:eh.x+rnd(-15,15),z:eh.z+rnd(-15,15)}:Math.random()<.5?{x:rnd(-50,50),z:en.z*.5+rnd(-30,30)}:{x:rnd(-60,60),z:rnd(-BZ*.55,BZ*.55)};if(FLAGS.length&&Math.random()<.6){const fs=FLAGS.filter(f=>f.owner!==t.team);if(fs.length){const f=fs[(Math.random()*fs.length)|0];t.wp={x:f.x+rnd(-20,20),z:f.z+rnd(-20,20)}}}}
     const dx=t.wp.x-t.x,dz=t.wp.z-t.z;steerTo=Math.atan2(-dx,-dz);throttle=.7;
     t.tyaw+=clamp(angDiff(t.tyaw,t.yaw),-dt*.6,dt*.6);t.pitch*=.95;
   }
@@ -1100,7 +1111,7 @@ function crushInfantry(t){
 function updateTank(t,dt){
   if(NET.guest&&t.driver!=='player'){netVeh(t,dt);return}
   if(NET.host&&String(t.driver).startsWith('r:')){netVeh(t,dt);return}
-  if(t.dead){t.deadT-=dt;if(t.deadT<=0)resetTank(t);return}
+  if(t.dead){t.deadT-=dt;if(t.deadT<=0&&!S.cmA)resetTank(t);return}
   t.mgCool-=dt;t.msl-=dt;
   if(t.vt==='car'){if(Math.hypot(t.x-BASE[t.team].x,t.z-BASE[t.team].z)<28&&t.rk<8){t.rld=(t.rld||0)+dt;if(t.rld>1.2){t.rld=0;t.rk++}}for(let k=0;k<8;k++)t.crates[k].visible=k<t.rk}
   if(!t.ai&&!t.driver&&t.team===S.side&&(t.vt==='aa'||t.vt==='heli')&&S.mode==='play'){t.idle+=dt;if(t.idle>45&&Math.hypot(P.x-t.x,P.z-t.z)>30)t.ai=true}else t.idle=0;
@@ -1419,6 +1430,7 @@ function explode(x,y,z,R,byPlayer,team,tm){
   for(const b of bots){if(b.team===team||b.dead)continue;const d=Math.hypot(b.x-x,b.z-z,b.y+1-y);if(d<R)hurtBot(b,(R>9?330:260)*(1-d/R),byPlayer,false)}
   for(const t of tanks){if(t.team===team||t.dead)continue;const d=Math.hypot(t.x-x,t.z-z,t.y+1.5-y);if(d<R+3)hurtTank(t,(d<4?300:120)*(1-d/(R+3)*.6)*(tm===undefined?1:tm),team)}
   if(P.team!==team&&!P.dead&&!P.tank){const d=Math.hypot(P.x-x,P.z-z,P.y+1-y);if(d<R)hurtPlayer(240*(1-d/R))}
+  bldExplode(x,y,z,R,team,tm);
 }
 
 /* Handgranaten */
@@ -1493,6 +1505,7 @@ function buildResp(){
 $('rgo').onclick=()=>{if(P.rt>0||!P.dead)return;$('resp').classList.add('hide');respawnPlayer(S.rtype)};
 function addScore(team,n=1){
   if(S.mode!=='play'||NET.guest)return;
+  if(S.cmA){S.score[team]+=n;updateScore();return}
   if(S.rm==='tug'){const o=enemyOf(team);n=Math.min(n,S.score[o]);S.score[team]+=n;S.score[o]-=n;updateScore();if(S.score[o]<=0)endGame(team);return}
   S.score[team]+=n;updateScore();
   if(S.rm==='kills'&&S.score[team]>=S.target)endGame(team);
@@ -1500,6 +1513,7 @@ function addScore(team,n=1){
 function updateScore(){
   const a=S.score.us,b=S.score.de,me=S.side;
   let tx='Ziel '+S.target;if(S.rm==='tug'){const nu=FLAGS.filter(f=>f.owner==='us').length,nd=FLAGS.filter(f=>f.owner==='de').length;tx='Vorsprung · Sieg bei 100'+(nu!==nd?' · Bonus '+(nu>nd?'🇺🇸':'🇩🇪'):'')}
+  if(S.cmA)tx='Ziel: feindliches HQ zerstören';
   $('score').innerHTML=`🇺🇸 <b>${a}</b> : <b>${b}</b> 🇩🇪 &nbsp;<span style="opacity:.7;font-size:12px">${tx}</span>`;
 }
 function feed(t){
@@ -1924,7 +1938,7 @@ function netVeh(t,dt){
 function startGame(asGuest){
   if(NET.room&&NET.guest&&asGuest!==true){netSend({t:'req',to:'host'});return}
   initAudio();
-  S.cmA=!!S.cm&&!NET.room;S.poss=null;SEL.clear();S.view='direct';leaveCmdUI();document.body.classList.toggle('cm',S.cmA);
+  S.cmA=!!S.cm&&!NET.room;if(!S.cmA)clearBase();S.endWhy='';S.poss=null;SEL.clear();S.view='direct';leaveCmdUI();document.body.classList.toggle('cm',S.cmA);
   P.team=S.side;S.t=0;S.tugT=0;S.score=S.rm==='tug'?{us:50,de:50}:{us:0,de:0};S.kills=0;S.deaths=0;S.mode='play';S.paused=false;S.lastSec=-1;S.lockT=8;
   for(const f of FLAGS){f.owner=null;f.prog=0}S.rsp=null;endDrone();P.build=null;setCoord(null,null,true);if(ordMark){scene.remove(ordMark);ordMark=null}closeMap();$('tools').classList.add('hide');missiles.length=0;saveCfg(MS0);
   initBots();initTanks();shells.length=0;if(NET.guest)for(const t of tanks){t.ai=false;t.driver=null}
@@ -1933,14 +1947,14 @@ function startGame(asGuest){
   $('menu').classList.add('hide');$('over').classList.add('hide');$('hud').classList.remove('hide');$('ctl').classList.remove('hide');
   updateScore();feed(S.side==='us'?'Einsatz: Verteidige Basis Süd':'Einsatz: Verteidige Basis Nord');if(NET.room){netHello();feed('Mehrspieler: Raum '+NET.room)}
   $('msg').textContent='';
-  if(S.cmA){for(const b of bots)b.cmo=null;CC.yaw=BASE[S.side].yaw;CC.x=BASE[S.side].x;CC.z=BASE[S.side].z+(S.side==='us'?-30:30);CC.h=95;enterCmd(true);feed('Kommandant: Einheit antippen, dann Ziel antippen · „Übernehmen“ springt hinein')}
+  if(S.cmA){for(const b of bots)b.cmo=null;CC.yaw=BASE[S.side].yaw;CC.x=BASE[S.side].x;CC.z=BASE[S.side].z+(S.side==='us'?-30:30);CC.h=95;S.score={us:0,de:0};initBase();updateScore();enterCmd(true);feed('Kommandant: Einheit antippen, dann Ziel antippen · „Übernehmen“ springt hinein')}
 }
 function endGame(winner){
   if(NET.host)netSend({t:'end',w:winner});NET.ingame=false;
   S.mode='over';const win=winner===S.side;S.paused=false;if(S.cmA){S.poss=null;leaveCmdUI()}
   $('resp').classList.add('hide');$('quit').classList.add('hide');
   $('overt').textContent=!winner?'UNENTSCHIEDEN':win?'SIEG':'NIEDERLAGE';$('overt').style.color=!winner?'#e0c060':win?'#79c55a':'#ff5a4a';
-  $('overs').textContent=`Stand ${S.score.us} : ${S.score.de} · Deine Abschüsse: ${S.kills} · Tode: ${S.deaths}`;
+  $('overs').textContent=(S.cmA&&S.endWhy?S.endWhy+' · ':'')+`Stand ${S.score.us} : ${S.score.de} · Deine Abschüsse: ${S.kills} · Tode: ${S.deaths}`;
   $('over').classList.remove('hide');$('ctl').classList.add('hide');
   if(document.exitPointerLock)try{document.exitPointerLock()}catch(_){}
 }
@@ -2095,7 +2109,7 @@ function twApply(dt){if(TW.t<=0)return;TW.t=Math.max(0,TW.t-dt);const k=sm(0,1,1
 function isVeh(u){return u&&u.kind==='tank'}
 function unitAlive(u){return u&&!u.dead}
 function ownUnits(){const L=[];for(const b of bots)if(b.team===S.side&&!b.dead&&!b.remote)L.push(b);for(const t of tanks)if(t.team===S.side&&!t.dead&&!String(t.driver||'').startsWith('r:')&&t.driver!=='player')L.push(t);return L}
-function unitName(u){return isVeh(u)?VN[u.team][u.vt]:(u.name||'Soldat')}
+function unitName(u){if(u.kind==='bld')return u.D.n;return isVeh(u)?VN[u.team][u.vt]:(u.name||'Soldat')}
 function canOrder(u){return !isVeh(u)||u.vt==='mbt'}
 function setCmdCfg(){const s=S.cm&&!NET.room;document.querySelectorAll('#gmode .chip').forEach(b=>b.classList.toggle('sel',(b.dataset.g==='cm')===s))}
 document.querySelectorAll('#gmode .chip').forEach(b=>b.onclick=()=>{S.cm=b.dataset.g==='cm';if(S.cm&&NET.room)flashMsg('Kommandant gibt es nur ohne Mehrspieler-Raum');setCmdCfg()});
@@ -2144,7 +2158,7 @@ function possDied(){
   setTimeout(()=>{if(S.mode==='play'&&S.cmA&&S.view==='direct'&&P.dead)enterCmd()},900);
 }
 /* --- Befehle --- */
-function wrapFor(u){return isVeh(u)?tankTarget(u):(bots.wrap.get(u)||(bots.wrap.set(u,wrapBot(u)),bots.wrap.get(u)))}
+function wrapFor(u){if(u.kind==='bld')return u.wrap;return isVeh(u)?tankTarget(u):(bots.wrap.get(u)||(bots.wrap.set(u,wrapBot(u)),bots.wrap.get(u)))}
 function orderMove(x,z){
   const L=[...SEL].filter(u=>unitAlive(u)&&canOrder(u));if(!L.length){if(SEL.size)flashMsg('Diese Fahrzeuge kannst du nur übernehmen');return}
   const inf=L.filter(u=>!isVeh(u)),veh=L.filter(isVeh),yaw=CC.yaw,[fx,fz]=fwd(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
@@ -2184,12 +2198,13 @@ function scr(u){_v3.set(u.x,(u.y||0)+(isVeh(u)?1.8:1),u.z).project(camera);const
 function spotted(u){return bots.some(f=>f.team===S.side&&!f.dead&&Math.hypot(f.x-u.x,f.z-u.z)<75)||tanks.some(f=>f.team===S.side&&!f.dead&&Math.hypot(f.x-u.x,f.z-u.z)<110)||(S.poss&&Math.hypot(P.x-u.x,P.z-u.z)<90)}
 function pickUnit(cx,cy,own){let best=null,bd=1e9;
   const test=u=>{const s=scr(u);if(!s.ok)return;const d=Math.hypot(s.x-cx,s.y-cy),lim=isVeh(u)?46:30;if(d<lim&&d<bd){bd=d;best=u}};
-  if(own){for(const u of ownUnits())test(u)}else{for(const b of bots)if(b.team!==S.side&&!b.dead&&spotted(b))test(b);for(const t of tanks)if(t.team!==S.side&&!t.dead&&spotted(t))test(t)}return best}
+  if(own){for(const u of ownUnits())test(u)}else{for(const b of bots)if(b.team!==S.side&&!b.dead&&spotted(b))test(b);for(const t of tanks)if(t.team!==S.side&&!t.dead&&spotted(t))test(t);if(!best&&S.cmA)for(const B of blds){if(B.dead||B.team===S.side)continue;const s=scr(B),d=Math.hypot(s.x-cx,s.y-cy);if(s.ok&&d<70&&d<bd){bd=d;best=B}}}return best}
 /* --- Auswahl --- */
 function selSet(list,add){if(!add)SEL.clear();for(const u of list)SEL.add(u);cmdSync()}
 function selType(u){const vis=ownUnits().filter(o=>{const s=scr(o),r=cmdlay.getBoundingClientRect();return s.ok&&s.x>=r.left&&s.x<=r.right&&s.y>=r.top&&s.y<=r.bottom});selSet(vis.filter(o=>isVeh(o)===isVeh(u)&&(!isVeh(u)||o.vt===u.vt)))}
 function selBox(x0,y0,x1,y1){const a=Math.min(x0,x1),b=Math.max(x0,x1),c=Math.min(y0,y1),d=Math.max(y0,y1);selSet(ownUnits().filter(u=>{const s=scr(u);return s.ok&&s.x>=a&&s.x<=b&&s.y>=c&&s.y<=d}))}
 function cmdTap(cx,cy,order,dbl){
+  if(S.place&&!order){tryPlace(cx,cy);return}
   const own=pickUnit(cx,cy,true);
   if(own&&!order){if(dbl)selType(own);else selSet([own]);return}
   const en=pickUnit(cx,cy,false);
@@ -2234,7 +2249,7 @@ let cmk=null;function cmdMark(x,z,col){if(!cmk){cmk=new THREE.Mesh(new THREE.Rin
 function cmdVisuals(dt){
   let n=0;const show=S.view==='cmd';
   if(show){for(const u of SEL){if(!unitAlive(u)){SEL.delete(u);continue}const r=ring(n++,0x7dff6a),s=isVeh(u)?Math.max(u.vt==='heli'?6:4.8,CC.h*.055):Math.max(1.2,CC.h*.02);r.scale.setScalar(s);r.position.set(u.x,(isVeh(u)&&u.vt==='heli'?u.y:heightAt(u.x,u.z))+.25,u.z);
-      const o=u.cmo;if(o&&o.k==='at'&&o.w.alive()){const e=o.e,r2=ring(n++,0xff3a2a);r2.scale.setScalar(isVeh(e)?Math.max(5.2,CC.h*.06):Math.max(1.5,CC.h*.024));r2.position.set(e.x,heightAt(e.x,e.z)+.3,e.z)}}}
+      const o=u.cmo;if(o&&o.k==='at'&&o.w.alive()){const e=o.e,r2=ring(n++,0xff3a2a);r2.scale.setScalar(e.kind==='bld'?Math.max(e.D.w*.75,CC.h*.06):isVeh(e)?Math.max(5.2,CC.h*.06):Math.max(1.5,CC.h*.024));r2.position.set(e.x,heightAt(e.x,e.z)+.3,e.z)}}}
   for(let i=n;i<rings.length;i++)rings[i].visible=false;
   if(cmk&&cmk.visible){cmk.t-=dt;cmk.scale.setScalar((2+(1-cmk.t)*3)*(1+CC.h/300));cmk.material.opacity=Math.max(0,cmk.t);if(cmk.t<=0||!show)cmk.visible=false}
 }
@@ -2242,13 +2257,157 @@ let csT=0;function cmdSync(){csT=0}
 function cmdHud(dt){
   csT-=dt;if(csT>0)return;csT=.25;
   const L=[...SEL].filter(unitAlive),inf=L.filter(u=>!isVeh(u)),veh=L.filter(isVeh),all=ownUnits(),ai=all.filter(u=>!isVeh(u)).length,av=all.length-ai;
-  let t='';if(!L.length)t=PC?'Klick = wählen · Ziehen = Rahmen · Doppelklick = gleicher Typ · Rechtsklick = Befehl · WASD/Mausrad = Kamera · Enter = übernehmen':'Einheit antippen · doppelt = alle dieses Typs · dann Boden = marschieren, Feind = angreifen · wischen = Kamera, zwei Finger = Zoom';
+  let t='';if(S.place)t='Tippe auf den Bauplatz für: '+BLD[S.place].n+' (nahe deinem HQ'+(S.place==='turm'||S.place==='sperre'?' oder einem eroberten Punkt':'')+') · Knopf nochmal = abbrechen';else if(!L.length)t=PC?'Klick wählt · Ziehen = Rahmen · Rechtsklick = Befehl · Enter = übernehmen':'Einheit antippen, dann Boden oder Feind antippen';
   else if(L.length===1){const u=L[0];t=unitName(u)+' · '+Math.round(isVeh(u)?u.hp/u.max*100:u.hp)+' %'+(u.cmo?(u.cmo.k==='at'?' · greift an':' · marschiert'):' · handelt selbst')+(canOrder(u)?'':' · nur übernehmen')}
   else t=L.length+' gewählt: '+inf.length+' Soldaten'+(veh.length?', '+veh.length+' Fahrzeuge':'');
-  $('csel').textContent=t;$('cstat').textContent='Truppe: '+ai+' Soldaten · '+av+' Fahrzeuge';
+  $('csel').textContent=t;$('cstat').textContent=(S.cmA?bldHud()+' · ':'')+'Truppe: '+ai+' Soldaten · '+av+' Fahrzeuge';
   $('cboxb').classList.toggle('act',boxMode);$('bposs').classList.toggle('dis',!L.length);
   mmT-=.25;if(mmT<=0){mmT=.12;drawMini()}
   if(!$('map').classList.contains('hide'))drawMap();
+}
+
+/* ================= Kommandant: Aufbau (HQ, Geld, Gebäude, Produktion, Gegner-KI) ================= */
+// Werte an einem Ort, damit das Balancing ohne Suchen im Code geht.
+const BLD={
+ hq:{n:'HQ',cost:0,hp:3000,w:12,d:10,h:7},
+ kas:{n:'Kaserne',cost:400,hp:1200,w:10,d:8,h:5,make:'inf'},
+ werk:{n:'Fahrzeugwerk',cost:700,hp:1600,w:14,d:12,h:7,make:'mbt'},
+ turm:{n:'Geschützturm',cost:350,hp:700,w:3,d:3,h:3.2,range:50},
+ sperre:{n:'Panzersperre',cost:60,hp:260,w:2.4,d:2.4,h:1.4,explosive:true}};
+const UNIT={inf:{n:'Soldat',m:100,mt:0,t:5},mbt:{n:'Kampfpanzer',m:350,mt:100,t:14}};
+const ECOV={startM:1500,startMt:200,inc:6,flagInc:3,capM:6000,capMt:1000,reserveMt:150,reserveRate:.5,salvage:80,maxInf:24,maxMbt:8,baseR:85,flagR:35};
+const ECO={us:{m:0,mt:0},de:{m:0,mt:0}};const blds=[];S.place=null;
+const bldMat={conc:M(0x9a9c98,{map:plasterT,bumpMap:plasterT,bumpScale:.4}),dark:M(0x3a3d3a),steel:M(0x4b4f4a,{metalness:.4,roughness:.6}),accent:{us:M(0x3a6fd8),de:M(0xc8382a)}};
+function bldFront(team){return fwd(BASE[team].yaw)}
+// Bauplatz prüfen: nahe HQ (oder für Turm/Sperre nahe einem eigenen Punkt), frei, nicht zu steil
+function bldCheck(team,type,x,z){
+  const D=BLD[type],hq=blds.find(b=>b.team===team&&b.type==='hq'&&!b.dead);
+  const nearHQ=hq&&Math.hypot(x-hq.x,z-hq.z)<ECOV.baseR,nearFlag=(type==='turm'||type==='sperre')&&FLAGS.some(f=>f.owner===team&&Math.hypot(x-f.x,z-f.z)<ECOV.flagR);
+  if(!nearHQ&&!nearFlag)return type==='turm'||type==='sperre'?'Nur nahe deinem HQ oder einem eroberten Punkt':'Nur nahe deinem HQ bauen';
+  if(!ENDLESS&&(Math.abs(x)>HALF-12||Math.abs(z)>HALFZ-12))return'Zu nah am Kartenrand';
+  const m=type==='sperre'?1:3,hw=D.w/2+m,hd=D.d/2+m;
+  for(const w of walls){if(x+hw>w.x0&&x-hw<w.x1&&z+hd>w.z0&&z-hd<w.z1)return'Platz ist belegt'}
+  for(const b of blds){if(b.dead||!BLD[b.type].make)continue;const [fx,fz]=bldFront(b.team),ex=b.x+fx*(b.D.d/2+6),ez=b.z+fz*(b.D.d/2+6);if(Math.hypot(x-ex,z-ez)<6+D.w/2)return'Würde einen Gebäudeausgang zustellen'}
+  for(const t of tanks)if(!t.dead&&Math.abs(t.x-x)<hw+2&&Math.abs(t.z-z)<hd+2)return'Fahrzeug steht im Weg';
+  let lo=1e9,hi=-1e9;for(const [a,c] of[[-1,-1],[1,-1],[-1,1],[1,1],[0,0]]){const h=heightAt(x+a*D.w/2,z+c*D.d/2);lo=Math.min(lo,h);hi=Math.max(hi,h)}if(hi-lo>2.6)return'Gelände zu steil';
+  return null;
+}
+function hpBar(B){const c=B.bc||(B.bc=document.createElement('canvas'));c.width=64;c.height=8;const x=c.getContext('2d'),k=Math.max(0,B.hp/B.D.hp);x.fillStyle='rgba(0,0,0,.7)';x.fillRect(0,0,64,8);x.fillStyle=k<.2?'#e0503a':'#5fd04a';x.fillRect(1,1,62*k,6);if(B.bar)B.bar.material.map.needsUpdate=true}
+function makeBld(team,type,x,z){
+  const D=BLD[type],gy=heightAt(x,z),g=new THREE.Group(),yaw=BASE[team].yaw,acc=bldMat.accent[team];g.position.set(x,gy,z);
+  const add=(geo,mat,px,py,pz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(px,py,pz);m.castShadow=m.receiveShadow=true;g.add(m);return m};
+  const B={team,type,D,x,z,gy,y:gy+2,hp:D.hp,dead:false,kind:'bld',g,q:[],pt:0,cool:rnd(0,.5),yaw:0};
+  if(type==='turm'){add(new THREE.BoxGeometry(3,2.6,3),bldMat.conc,0,.8,0);add(new THREE.BoxGeometry(3.2,.25,3.2),acc,0,2.2,0);
+    const tg=new THREE.Group();tg.position.set(0,2.9,0);g.add(tg);const h=new THREE.Mesh(new THREE.BoxGeometry(1.4,.9,1.6),bldMat.steel);h.castShadow=true;tg.add(h);
+    const br=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,2.2,8).rotateX(Math.PI/2),bldMat.dark);br.position.set(0,.1,-1.6);tg.add(br);B.tg=tg;B.y=gy+3.2}
+  else if(type==='sperre'){for(const [rx,rz] of[[0,0],[Math.PI/2,0],[0,Math.PI/2]]){const m=add(new THREE.BoxGeometry(.22,.22,2.6),bldMat.steel,0,.75,0);m.rotation.set(rx+.62,0,rz)}B.y=gy+1}
+  else{add(new THREE.BoxGeometry(D.w,D.h+1,D.d),bldMat.conc,0,(D.h-1)/2,0);add(new THREE.BoxGeometry(D.w+.4,.4,D.d+.4),bldMat.dark,0,D.h,0);add(new THREE.BoxGeometry(D.w+.06,.6,D.d+.06),acc,0,D.h-1,0);
+    const [fx,fz]=[Math.sin(yaw)*-1,Math.cos(yaw)*-1];
+    if(type==='werk'||type==='kas'){const dw=type==='werk'?7:2.4,dh=type==='werk'?5:2.6,door=add(new THREE.BoxGeometry(dw,dh,.2),bldMat.dark,fx*(D.d/2+.05),dh/2,fz*(D.d/2+.05));door.rotation.y=yaw}
+    if(type==='hq'){add(new THREE.CylinderGeometry(.08,.08,8,6),bldMat.steel,D.w/2-1.5,D.h+4,0);const fl=add(new THREE.BoxGeometry(.05,1.4,2.4),acc,D.w/2-1.5,D.h+7.2,1.25);fl.castShadow=false;add(new THREE.BoxGeometry(4,1.2,4),bldMat.steel,-2,D.h+.8,-1)}
+    if(type==='werk')add(new THREE.CylinderGeometry(.5,.6,4,8),bldMat.dark,D.w/2-2,D.h+2,D.d/2-2);
+    B.y=gy+D.h*.5}
+  scene.add(g);
+  B.w={x0:x-D.w/2,x1:x+D.w/2,y0:gy-1,y1:gy+D.h,z0:z-D.d/2,z1:z+D.d/2,move:true,bld:B};walls.push(B.w);
+  hpBar(B);const tex=new THREE.CanvasTexture(B.bc);B.bar=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false,transparent:true,sizeAttenuation:false}));B.bar.scale.set(.07,.009,1);B.bar.position.set(x,gy+D.h+2,z);B.bar.renderOrder=7;scene.add(B.bar);
+  B.wrap={B,kind:'bld',pos:()=>({x:B.x,y:B.gy+.5,z:B.z}),alive:()=>!B.dead,hurt:(d,tm)=>hurtBld(B,d*.25,tm)};
+  blds.push(B);return B;
+}
+function hurtBld(B,d,team,explosive){
+  if(B.dead||team===B.team)return;if(B.D.explosive&&!explosive)return;
+  B.hp-=d;hpBar(B);
+  if(B.hp<=0){B.dead=true;boomFx(B.x,B.gy+2,B.z,Math.max(6,B.D.w*.8));smokeFx(B.x,B.gy+2,B.z,Math.max(5,B.D.w*.6));scene.remove(B.g);scene.remove(B.bar);const i=walls.indexOf(B.w);if(i>=0)walls.splice(i,1);
+    feed((B.team===S.side?'Verloren: ':'Zerstört: ')+(B.team===S.side?'':'feindliches ')+B.D.n);
+    if(B.type==='hq'&&S.mode==='play'){S.endWhy=B.team===S.side?'Dein HQ wurde zerstört':'Feindliches HQ zerstört';endGame(enemyOf(B.team))}}
+}
+function boxDist(B,x,z){const w=B.w,dx=Math.max(w.x0-x,0,x-w.x1),dz=Math.max(w.z0-z,0,z-w.z1);return Math.hypot(dx,dz)}
+// Explosionen (Granate, Panzergranate, Mörser, Artillerie, Panzerfaust) treffen Gebäude
+function bldExplode(x,y,z,R,team,tm){if(!S.cmA)return;for(const B of blds){if(B.dead||B.team===team)continue;const d=boxDist(B,x,z);if(d<R+1.5&&y<B.w.y1+R)hurtBld(B,(d<2?260:140)*(1-d/(R+1.5)*.6)*(tm===undefined?1:tm),team,true)}}
+function hqOf(team){return blds.find(b=>b.team===team&&b.type==='hq'&&!b.dead)||null}
+function nearestEnemyBld(team,x,z,maxd){let best=null,bd=maxd;for(const B of blds){if(B.dead||B.team===team)continue;const d=boxDist(B,x,z);if(d<bd){bd=d;best=B}}return best}
+/* --- Produktion --- */
+const bnameN={us:0,de:0};
+function cntUnits(team,k){return k==='inf'?bots.filter(b=>b.team===team&&(!b.dead||b.poss)&&!b.gone).length:tanks.filter(t=>t.team===team&&!t.dead&&t.vt==='mbt').length}
+function queueUnit(team,k,quiet){
+  const E=ECO[team],U=UNIT[k],cap=k==='inf'?ECOV.maxInf:ECOV.maxMbt,src=blds.filter(b=>b.team===team&&!b.dead&&BLD[b.type].make===k);
+  const say=t=>{if(!quiet)flashMsg(t)};
+  if(!src.length){say(k==='inf'?'Erst eine Kaserne bauen':'Erst ein Fahrzeugwerk bauen');return false}
+  const queued=src.reduce((a,b)=>a+b.q.length,0);if(cntUnits(team,k)+queued>=cap){say('Obergrenze erreicht ('+cap+')');return false}
+  if(E.m<U.m){say('Nicht genug Geld');return false}if(E.mt<U.mt){say('Nicht genug Metall – zerstöre feindliche Fahrzeuge');return false}
+  E.m-=U.m;E.mt-=U.mt;src.sort((a,b)=>a.q.length-b.q.length)[0].q.push(k);if(!quiet)snd(.05,.08,1300,1.5);return true;
+}
+function spawnUnit(B,k){
+  const [fx,fz]=bldFront(B.team),off=B.D.d/2+(k==='mbt'?7:3),x=B.x+fx*off,z=B.z+fz*off,team=B.team;let u;
+  if(k==='inf'){const s2=makeSoldier(team);u={team,...s2};bots.push(u);spawnBot(u);u.x=x+rnd(-1.5,1.5);u.z=z+rnd(-1.5,1.5);u.y=heightAt(u.x,u.z);u.yaw=BASE[team].yaw;u.g.position.set(u.x,u.y,u.z);
+    nameTag(u,NAMES[team][(bnameN[team]++)%10]+' '+(2+Math.floor(bnameN[team]/10)),team===S.side?'#9fd0ff':'#ff9a8a')}
+  else{u=makeTank(team,1,'mbt');u.aiDefault=true;u.home={x,z,yaw:BASE[team].yaw};resetTank(u);u.ai=true}
+  if(team===S.side){const r=k==='mbt'?16:11;u.cmo={k:'mv',x:x+fx*r+rnd(-5,5),z:z+fz*r+rnd(-5,5)};feed('Bereit: '+UNIT[k].n)}
+}
+/* --- Bauen (Spieler) --- */
+function tryPlace(cx,cy){
+  const type=S.place,g=groundAt(cx,cy);if(!type||!g)return;const D=BLD[type],E=ECO[S.side];
+  if(E.m<D.cost){flashMsg2('Nicht genug Geld');return}
+  const why=bldCheck(S.side,type,g.x,g.z);if(why){flashMsg2(why);return}
+  E.m-=D.cost;makeBld(S.side,type,g.x,g.z);snd(.15,.15,500,.8);feed('Gebaut: '+D.n);if(type!=='sperre')S.place=null;cmdSync();
+}
+function flashMsg2(t){const el=$('csel');el.textContent=t;el.style.color='#ffb0a0';csT=1.4;setTimeout(()=>el.style.color='',1400)}
+/* --- Gegner-KI: baut und produziert wie der Spieler --- */
+function aiSite(team,type){
+  const hq=blds.find(b=>b.team===team&&b.type==='hq'&&!b.dead);if(!hq)return null;const [fx,fz]=bldFront(team),C=[];
+  // Ringsuche um das HQ: Türme bevorzugt zur Front, Produktion zur Seite und nach hinten
+  for(const r of[18,26,34,44,54,64,74])for(let k=0;k<16;k++){const a=k/16*TAU,x=hq.x+Math.cos(a)*r,z=hq.z+Math.sin(a)*r,front=(Math.cos(a)*fx+Math.sin(a)*fz);C.push({x,z,s:(type==='turm'?-front*30:Math.abs(front)*15)+r+rnd(0,6)})}
+  C.sort((a,b)=>a.s-b.s);for(const c of C)if(!bldCheck(team,type,c.x,c.z))return c;return null;
+}
+let aiT=0;
+function aiEconomy(dt){
+  aiT-=dt;if(aiT>0)return;aiT=2;const team=enemyOf(S.side),E=ECO[team],has=t=>blds.filter(b=>b.team===team&&!b.dead&&b.type===t).length;
+  const want=!has('kas')?'kas':!has('werk')&&S.t>40?'werk':has('turm')<2&&S.t>70?'turm':has('kas')<2&&S.t>200?'kas':has('turm')<4&&S.t>260?'turm':null;
+  if(want&&E.m>=BLD[want].cost+60){const p=aiSite(team,want);if(p){E.m-=BLD[want].cost;makeBld(team,want,p.x,p.z)}}
+  const busy=k=>blds.filter(b=>b.team===team&&!b.dead&&BLD[b.type].make===k).reduce((a,b)=>a+b.q.length,0);
+  if(busy('mbt')<1&&E.mt>=UNIT.mbt.mt&&E.m>=UNIT.mbt.m+150)queueUnit(team,'mbt',true);
+  if(busy('inf')<2&&E.m>=UNIT.inf.m+(want?BLD[want].cost:0))queueUnit(team,'inf',true);
+}
+/* --- Ablauf pro Bild --- */
+let defT=0;
+function updateBase(dt){
+  for(const team of['us','de']){const E=ECO[team],fl=FLAGS.filter(f=>f.owner===team).length;
+    if(blds.some(b=>b.team===team&&b.type==='hq'&&!b.dead))E.m=Math.min(ECOV.capM,E.m+(ECOV.inc+ECOV.flagInc*fl)*dt);
+    if(E.mt<ECOV.reserveMt)E.mt=Math.min(ECOV.reserveMt,E.mt+ECOV.reserveRate*dt)}
+  for(const B of blds){if(B.dead)continue;
+    B.bar.visible=S.view==='cmd'||B.hp<B.D.hp;
+    if(B.q.length){B.pt+=dt;if(B.pt>=UNIT[B.q[0]].t){B.pt=0;spawnUnit(B,B.q.shift())}}
+    if(B.type==='turm')turretTick(B,dt)}
+  aiEconomy(dt);
+  defT-=dt;if(defT<=0){defT=2;for(const team of['us','de']){const alive=bots.some(b=>b.team===team&&(!b.dead||b.poss)&&!b.gone)||tanks.some(t=>t.team===team&&!t.dead)||blds.some(b=>b.team===team&&!b.dead&&BLD[b.type].make);if(!alive&&S.mode==='play'){S.endWhy=team===S.side?'Keine Truppen und keine Produktion mehr':'Gegner hat keine Truppen mehr';endGame(enemyOf(team));return}}}
+}
+// Geschützturm: schießt selbst auf Feinde in Reichweite (nur Darstellung + Schaden über die normalen Wege)
+function turretTick(B,dt){
+  B.cool-=dt;if(B.cool>0)return;B.cool=.35;const R=B.D.range,ox=B.x,oy=B.gy+3.3,oz=B.z;let best=null,bd=R,kind=null;
+  for(const b of bots){if(b.team===B.team||b.dead)continue;const d=Math.hypot(b.x-ox,b.z-oz);if(d<bd&&los(ox,oy,oz,b.x,b.y+1.2,b.z)){bd=d;best=b;kind='bot'}}
+  for(const t of tanks){if(t.team===B.team||t.dead||t.vt==='heli')continue;const d=Math.hypot(t.x-ox,t.z-oz);if(d<bd&&los(ox,oy,oz,t.x,t.y+1.6,t.z)){bd=d;best=t;kind='tank'}}
+  if(P.team!==B.team&&!P.dead){const d=Math.hypot(P.x-ox,P.z-oz);if(d<bd&&los(ox,oy,oz,P.x,P.y+1.2,P.z)){bd=d;best=P;kind=P.tank?'ptank':'player'}}
+  if(!best){B.cool=.6;return}
+  const tx=best.x,ty=(best.y||0)+(kind==='tank'||kind==='ptank'?1.6:1.1),tz=best.z;B.tg.rotation.y=Math.atan2(-(tx-ox),-(tz-oz));
+  const hit=Math.random()<clamp(.7-bd/120,.25,.6),j=hit?0:rnd(-1.2,1.2);tracer(ox,oy,oz,tx+j,ty+(hit?0:rnd(-.6,.6)),tz+j);
+  const dp=Math.hypot(ox-P.x,oz-P.z);snd(.08,.16*clamp(1-dp/110,0,1),1800,.9);
+  if(hit){if(kind==='bot')hurtBot(best,16,false,false);else if(kind==='tank')hurtTank(best,4,B.team);else if(kind==='ptank')hurtTank(P.tank,4,B.team);else hurtPlayer(8)}
+}
+function clearBase(){for(const B of blds){scene.remove(B.g);scene.remove(B.bar);const i=walls.indexOf(B.w);if(i>=0)walls.splice(i,1)}blds.length=0;S.place=null}
+function initBase(){
+  clearBase();aiT=3;defT=4;
+  for(const team of['us','de']){ECO[team].m=ECOV.startM;ECO[team].mt=ECOV.startMt;const b=BASE[team],[fx,fz]=bldFront(team);
+    let ok=null;for(const [ox,oz] of[[50,-8],[-52,-8],[50,6],[-52,6],[0,-26],[62,-14],[-62,-14]]){const x=b.x+ox,z=b.z+fz*oz;if(!walls.some(w=>x+9>w.x0&&x-9<w.x1&&z+8>w.z0&&z-8<w.z1)){ok={x,z};break}}
+    makeBld(team,'hq',ok?ok.x:b.x+50,ok?ok.z:b.z)}
+}
+/* --- Oberfläche: Bau- und Produktionsleiste --- */
+function bbtn(id,fn){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fn()})}
+for(const t of['kas','werk','turm','sperre'])bbtn('cb_'+t,()=>{S.place=S.place===t?null:t;cmdSync()});
+bbtn('cb_inf',()=>{queueUnit(S.side,'inf');cmdSync()});bbtn('cb_mbt',()=>{queueUnit(S.side,'mbt');cmdSync()});
+function bldHud(){
+  const E=ECO[S.side],has=t=>blds.some(b=>b.team===S.side&&!b.dead&&b.type===t),q=k=>blds.filter(b=>b.team===S.side&&!b.dead&&BLD[b.type].make===k).reduce((a,b)=>a+b.q.length,0);
+  for(const t of['kas','werk','turm','sperre']){const el=$('cb_'+t);el.innerHTML=BLD[t].n+'<small>'+BLD[t].cost+' $</small>';el.classList.toggle('act',S.place===t);el.classList.toggle('dis',E.m<BLD[t].cost)}
+  for(const k of['inf','mbt']){const el=$('cb_'+k),U=UNIT[k],src=k==='inf'?'kas':'werk',n=q(k);el.innerHTML=U.n+(n?' ('+n+')':'')+'<small>'+U.m+' $'+(U.mt?' · '+U.mt+' ⚙':'')+'</small>';el.classList.toggle('dis',!has(src)||E.m<U.m||E.mt<U.mt)}
+  return '💰 '+Math.floor(E.m)+' $ · ⚙ '+Math.floor(E.mt)+' Metall';
 }
 
 let last=performance.now(),orbit=0;
@@ -2271,6 +2430,7 @@ function frame(now){
     if(S.view!=='cmd')updatePlayer(dt);
     for(const b of bots)updateBot(b,dt);
     for(const t of tanks)updateTank(t,dt);
+    if(S.cmA){for(let i=bots.length-1;i>=0;i--)if(bots[i].gone)bots.splice(i,1);updateBase(dt)}
     updateShells(dt);updateGrens(dt);updateMissiles(dt);updateFlags(dt);netTick(dt);
     {const big=P.mdep&&!P.ads?Math.max(1,P.mdist/60):1;for(const b of bots)b.mk.scale.setScalar(big);for(const t of tanks)if(t.mk)t.mk.scale.setScalar(big)}
     updateTags(dt);updateChunks(dt);
@@ -2293,7 +2453,7 @@ function initBotsPreview(){}
 applyQuality();
 requestAnimationFrame(frame);
 {let rc=null;try{rc=new URLSearchParams(location.hash.slice(1)).get('room')||CFG.room}catch(_){}if(rc&&/^[A-Z0-9]{5}$/.test(rc))setTimeout(()=>netConnect(rc),300);mpUI()}
-window.__dbg={NET,netMsg,inp,FLAGS,missiles,S,P,bots,tanks,TRN,shells,CH,issueOrder,buildTrench,startDrone,takeAmmo,setCoord,crdToXZ,crd,openMap,artyAim,mortarAim,resupply,startGame,possess,enterCmd,possessNext,orderMove,orderAttack,SEL,CC,selSet,ownUnits,cmdTap,scr,heightAt,walls,hurtPlayer,endGame,grens,playerThrow,toggleCrouch,toggleMortar,setSlot,aimScan};
+window.__dbg={NET,netMsg,inp,FLAGS,missiles,S,P,bots,tanks,TRN,shells,CH,issueOrder,buildTrench,startDrone,takeAmmo,setCoord,crdToXZ,crd,openMap,artyAim,mortarAim,resupply,startGame,blds,ECO,aiEconomy,updateBase,queueUnit,makeBld,bldCheck,hurtBld,possess,enterCmd,possessNext,orderMove,orderAttack,SEL,CC,selSet,ownUnits,cmdTap,scr,heightAt,walls,hurtPlayer,endGame,grens,playerThrow,toggleCrouch,toggleMortar,setSlot,aimScan};
 })();
 </script>
 </body>
