@@ -48,15 +48,21 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Schickt die Einheiten in Formation zum Ziel. Gibt die Zielpunkte zurück.
+## Jede Einheit behält ihre Lage in der Gruppe, Fahrzeuge stehen hinter den Fußtruppen, und alle laufen im
+## Tempo der langsamsten Einheit (`MoveGroup`).
 func order_move(units: Array, target: Vector3, queue: bool = false) -> Array[Vector3]:
 	var movable: Array = units.filter(func(u): return u is Unit and is_instance_valid(u) \
 		and (u as Unit).ai_controller is AIController and not (u as Unit).is_structure())
 	if movable.is_empty():
 		return []
 	var positions: Array = movable.map(func(u): return (u as Unit).global_position)
-	var targets := FormationMath.formation_targets(positions, target, formation_spacing)
+	var radii: Array = movable.map(func(u): return ((u as Unit).ai_controller as AIController).footprint_radius())
+	var targets := FormationMath.mixed_formation_targets(positions, radii, target, formation_spacing)
+	var group := MoveGroup.new(movable) if movable.size() > 1 else null
 	for i in movable.size():
-		((movable[i] as Unit).ai_controller as AIController).move_to(targets[i], queue)
+		var ai := (movable[i] as Unit).ai_controller as AIController
+		targets[i] = ai.reachable_point(targets[i])
+		ai.move_to(targets[i], queue, group)
 	move_ordered.emit(movable, target)
 	return targets
 

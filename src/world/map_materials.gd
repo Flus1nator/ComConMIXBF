@@ -15,15 +15,17 @@ const BASE_COLORS := {
 	&"wood": Color(0.42, 0.3, 0.19),
 	&"rock": Color(0.45, 0.43, 0.4),
 	&"painted_metal": Color(0.32, 0.36, 0.3),
-	&"roof": Color(0.55, 0.22, 0.14),
+	&"roof": Color(0.42, 0.26, 0.19),
 	&"sand": Color(0.76, 0.68, 0.5),
 	&"hedge": Color(0.14, 0.24, 0.08),
 	&"container_red": Color(0.55, 0.16, 0.12),
 	&"container_blue": Color(0.12, 0.26, 0.45),
 }
-## Einfärbung der Texturen: Dächer rötlich (Ziegeltextur), Asphalt dunkler (die Textur ist sehr hell).
+## Einfärbung der Texturen: Dächer verwittert braunrot (Ziegeltextur), Putz staubig-ocker,
+## Asphalt dunkler (die Textur ist sehr hell).
 const TEXTURE_TINTS := {
-	&"roof": Color(1.0, 0.75, 0.7),
+	&"roof": Color(0.72, 0.58, 0.52),
+	&"plaster": Color(0.92, 0.86, 0.74),
 	&"asphalt": Color(0.5, 0.5, 0.52),
 	&"concrete": Color(0.85, 0.85, 0.83),
 }

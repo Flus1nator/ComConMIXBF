@@ -117,8 +117,8 @@ func _draw() -> void:
 	if camera != null:
 		var focus := world_to_minimap(camera.global_position, bounds, area)
 		var view := Vector2(camera.get_distance(), camera.get_distance() * 0.6) / Vector2(bounds.size.x, bounds.size.y) * area
-		draw_rect(Rect2(focus - view * 0.5, view), Color(1, 1, 1, 0.8), false, 1.5)
-	draw_rect(Rect2(Vector2.ZERO, area), Color(0.8, 0.8, 0.8, 0.8), false, 1.0)
+		draw_rect(Rect2(focus - view * 0.5, view), HudStyle.ACCENT, false, 1.5)
+	draw_rect(Rect2(Vector2.ZERO, area), HudStyle.BORDER, false, 2.0)
 
 
 func _gui_input(event: InputEvent) -> void:

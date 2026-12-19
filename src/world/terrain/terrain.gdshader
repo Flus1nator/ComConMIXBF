@@ -1,15 +1,16 @@
 shader_type spatial;
 // Gelände-Shader (AP 4.4): überblendet Gras, trockenes Gras, Erde und Fels nach Steigung,
 // Höhe und Rauschen in Weltkoordinaten, damit Kacheln nicht sichtbar werden.
+// Farben gedeckt-oliv und staubig (Bildstimmung v0.7).
 // Mit use_textures = true werden echte Albedo-Texturen (CC0, assets/textures) statt der Grundfarben genutzt.
 
 render_mode diffuse_burley, specular_schlick_ggx;
 
-uniform vec3 grass_color : source_color = vec3(0.16, 0.27, 0.08);
-uniform vec3 grass_light_color : source_color = vec3(0.30, 0.38, 0.12);
-uniform vec3 dry_color : source_color = vec3(0.45, 0.40, 0.22);
-uniform vec3 dirt_color : source_color = vec3(0.30, 0.23, 0.15);
-uniform vec3 rock_color : source_color = vec3(0.38, 0.36, 0.33);
+uniform vec3 grass_color : source_color = vec3(0.19, 0.24, 0.10);
+uniform vec3 grass_light_color : source_color = vec3(0.33, 0.35, 0.17);
+uniform vec3 dry_color : source_color = vec3(0.50, 0.44, 0.28);
+uniform vec3 dirt_color : source_color = vec3(0.35, 0.28, 0.19);
+uniform vec3 rock_color : source_color = vec3(0.42, 0.40, 0.36);
 uniform vec3 snow_color : source_color = vec3(0.86, 0.88, 0.92);
 uniform float snow_height = 9999.0;
 uniform float rock_slope_start = 0.22;

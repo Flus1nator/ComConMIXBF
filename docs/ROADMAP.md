@@ -396,4 +396,16 @@ Ein Pull Request für den ganzen Block.
   Fabrik, Flugfeld) als echte Bauwerke mit Teamakzenten und Requisiten; Fluss ohne Nähte, Uferschaum am echten
   Ufer; dunkler Asphalt; dezente Startzonen; Geschütztürme aus Beton und Metall.
 
+## Phase 4c – Bildstimmung und Marschordnung (v0.7.0)
+
+Robins Wunsch: Optik an Battlefield 2 anlehnen (vorher Websuche nach Referenzen), ohne es nachzubauen; Einheiten sollen
+sich in der Gruppe geordneter bewegen und nicht selbst blockieren. Ein Pull Request für den Block.
+
+- [x] **AP 4c.1 – Bildstimmung:** Websuche und Auswertung (docs/ART_DIRECTION.md); warme Sonne mit Bloom, dunstiger
+  Himmel, Sichtweiten-Dunst je Karte (klar aus der Kommandoansicht), Farbstimmung, gedeckte Landschaft, Tarnfarben
+  für Einheiten, nüchterne Anzeigen. Standbilder-Werkzeug mit Ansicht aus Augenhöhe.
+- [x] **AP 4c.2 – Marschordnung:** Formationsplätze ohne kreuzende Wege, Fahrzeuge hinter den Fußtruppen mit eigenem
+  Abstand, gemeinsames Tempo der Gruppe, Abstandhalten und Ausweichen, wartende Soldaten machen Fahrzeugen Platz,
+  Ankunft im Gedränge, breiterer Navmesh-Abstand zu Kanten. Marschtest `tools/group_audit` in der CI.
+
 *Später (Phase 5+):* Speichern/Laden, Kampagne/Szenarien, Mehrspieler-Machbarkeit.

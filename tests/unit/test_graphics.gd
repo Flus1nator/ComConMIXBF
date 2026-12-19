@@ -84,3 +84,29 @@ func test_options_menu_text() -> void:
 	assert_true(menu.visible)
 	menu.close()
 	assert_false(menu.visible)
+
+
+func test_haze_moves_back_with_camera_height() -> void:
+	var ground := WorldLighting.haze_range(0.0, 70.0, 380.0)
+	assert_almost_eq(ground.x, 70.0, 0.001, "am Boden gelten die Kartenwerte")
+	assert_almost_eq(ground.y, 380.0, 0.001)
+	var high := WorldLighting.haze_range(100.0, 70.0, 380.0)
+	assert_gt(high.x, 100.0 * 1.4, "aus der Kommandoansicht bleibt das Schlachtfeld klar")
+	assert_gt(high.y, high.x)
+
+
+func test_grade_is_warm_in_highlights_and_neutral_without_warmth() -> void:
+	var warm := WorldLighting.grade_gradient(1.0)
+	var white := warm.sample(1.0)
+	assert_gt(white.r, white.b, "Lichter warm")
+	var neutral := WorldLighting.grade_gradient(0.0)
+	assert_almost_eq(neutral.sample(1.0).b, 1.0, 0.01)
+	assert_almost_eq(neutral.sample(0.5).r, neutral.sample(0.5).b, 0.01)
+
+
+func test_team_model_tint_is_muted() -> void:
+	for team in [Teams.Team.BLUE, Teams.Team.RED]:
+		var tint := Teams.model_tint(team)
+		assert_lt(tint.s, Teams.color_of(team).s, "Tarnfarbe gedeckter als die Markierungsfarbe")
+	assert_gt(Teams.model_tint(Teams.Team.BLUE).b - Teams.model_tint(Teams.Team.BLUE).r,
+		Teams.model_tint(Teams.Team.RED).b - Teams.model_tint(Teams.Team.RED).r, "Teams unterscheidbar")
