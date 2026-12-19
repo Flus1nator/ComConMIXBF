@@ -135,6 +135,24 @@ body.heli #bmg{right:max(88px,calc(env(safe-area-inset-right) + 84px));bottom:ma
 #lany .tr{position:absolute;left:41px;top:22px;width:10px;height:160px;border-radius:5px;background:repeating-linear-gradient(#c9b27a 0 8px,#9c8656 8px 14px)}
 #lany .k{position:absolute;left:16px;top:6px;width:60px;height:44px;border-radius:12px;background:#d9a441;color:#111;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center;text-align:center;border:2px solid #fff}
 #lany .l{position:absolute;bottom:-4px;width:100%;text-align:center;font-size:11px;font-weight:800;text-shadow:0 1px 3px #000}
+body.cm #bcmd,body.cm #bnext{display:flex}
+#bcmd,#bnext{display:none;top:max(8px,env(safe-area-inset-top));height:38px;border-radius:19px;font-size:12px;background:rgba(40,70,120,.7)}
+#bcmd,#bnext{left:max(8px,env(safe-area-inset-left));right:auto}#bcmd{top:calc(max(8px,env(safe-area-inset-top)) + 136px);width:104px}#bnext{top:calc(max(8px,env(safe-area-inset-top)) + 178px);width:104px}
+body.cmdv #ctl,body.cmdv #cross,body.cmdv #hp,body.cmdv #ammo,body.cmdv #hint,body.cmdv #pos,body.cmdv #scope,body.cmdv #hit,body.cmdv #lock,body.cmdv #vgn,body.cmdv #vig,body.cmdv #msg{display:none!important}
+#cmdui{position:fixed;inset:0;z-index:7}
+#cmdlay{position:absolute;inset:0;touch-action:none;cursor:crosshair}
+#cbox{position:absolute;border:2px solid #7dff6a;background:rgba(125,255,106,.12);pointer-events:none}
+#ctop{position:absolute;top:calc(max(8px,env(safe-area-inset-top)) + 72px);left:50%;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:70%}
+#ctop button,#czoom button{background:rgba(20,24,20,.85);border:2px solid rgba(255,255,255,.35);color:#fff;border-radius:12px;padding:7px 11px;font-weight:800;font-size:13px}
+#ctop button.act{border-color:#d9a441;background:rgba(217,164,65,.45)}
+#csel{position:absolute;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));background:rgba(0,0,0,.6);padding:7px 14px;border-radius:10px;font-size:13px;font-weight:700;max-width:58%;text-align:center;pointer-events:none}
+#cstat{position:absolute;left:max(10px,env(safe-area-inset-left));top:calc(max(8px,env(safe-area-inset-top)) + 112px);background:rgba(0,0,0,.5);padding:3px 8px;border-radius:8px;font-size:11px;font-weight:700;pointer-events:none}
+#bposs{right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));width:112px;height:112px;font-size:14px;background:rgba(217,164,65,.55)}
+#bposs.dis{opacity:.45}
+#czoom{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+#czoom button{width:52px;height:46px;font-size:20px;padding:0}
+@media (max-height:520px){#ctop{left:auto;right:max(10px,env(safe-area-inset-right));top:max(52px,calc(env(safe-area-inset-top) + 50px));transform:none;flex-direction:column;align-items:stretch;gap:4px;max-width:none}#ctop button{padding:4px 9px;font-size:11px;border-radius:9px}#bposs{width:88px;height:88px;font-size:12px}#csel{font-size:11px;max-width:52%}#czoom button{width:44px;height:38px}}
+#cquit{right:max(10px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));width:38px;height:38px;font-size:18px;background:rgba(0,0,0,.5)}
 body.drone #brel,body.drone #bswap,body.drone #bgren,body.drone #bads,body.drone #bauto{visibility:hidden!important}
 </style>
 </head>
@@ -173,12 +191,24 @@ body.drone #brel,body.drone #bswap,body.drone #bgren,body.drone #bads,body.drone
   <div id="cbar" class="hide">Ziel O<input id="ce" inputmode="numeric" maxlength="5">N<input id="cn" inputmode="numeric" maxlength="5"><button id="cset">Setzen</button><button id="cmap">Karte</button><button id="cclr">✕</button><span id="cinfo"></span></div>
   <div id="lany" class="hide"><div class="tr"></div><div class="k" id="lyk">⬇ ZIEHEN</div><div class="l">Abzugsleine</div></div>
   <div class="btn" id="bauto">AUTO</div>
+  <div class="btn" id="bcmd">⌖ Kommando</div><div class="btn" id="bnext">Nächste ⇥</div>
   <div class="btn hide" id="benter">Einsteigen</div>
+</div>
+
+<div id="cmdui" class="hide"><div id="cmdlay"></div><div id="cbox" class="hide"></div>
+  <div id="ctop"><button id="callu">Alle</button><button id="cinf">Soldaten</button><button id="cveh">Panzer</button><button id="cboxb">▭ Rahmen</button><button id="cnone">Abwählen</button><button id="chome">⌂ Basis</button></div>
+  <div id="cstat"></div><div id="csel"></div>
+  <div id="czoom"><button id="czin">+</button><button id="czout">−</button></div>
+  <div class="btn" id="bposs">ÜBER-<br>NEHMEN</div><div class="btn" id="cquit">✕</div>
 </div>
 
 <div id="menu">
   <h1>Frontline <span>2025</span></h1>
   <p class="sub">USA gegen Deutschland · moderne Gefechte · Ego-Perspektive · Panzer fahren</p>
+  <div class="row" id="gmode">
+    <button class="chip" data-g="ego" style="width:230px">Klassisch<small>Du bist ein Soldat im Ego-Einsatz</small></button>
+    <button class="chip" data-g="cm" style="width:230px">Kommandant<small>Truppen aus der Vogelperspektive führen und jederzeit in eine Einheit springen (ohne Mehrspieler)</small></button>
+  </div>
   <div class="row" id="sides">
     <button class="card sel" data-side="us">🇺🇸 USA<small>U.S. Army · Basis Süd · M1A2 Abrams</small></button>
     <button class="card" data-side="de">🇩🇪 Deutschland<small>Bundeswehr · Basis Nord · Leopard 2A7</small></button>
@@ -258,9 +288,9 @@ const SIDEARM={us:{n:'M17',d:'Pistole 9 mm',type:'pistol',dmg:30,rate:.17,mag:17
 const ALLWC={us:WEAPONS.us.concat([SIDEARM.us]),de:WEAPONS.de.concat([SIDEARM.de])};function ALLW(sd){return ALLWC[sd]}
 const CFG=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('fl25')||'{}')||{}}catch(_){}try{const h=new URLSearchParams(location.hash.slice(1));if(h.get('ms'))for(const [k,v] of h)o[k]=v}catch(_){}return o})();
 const MS0=clamp(Math.round(+CFG.ms)||2,1,4),ENDLESS=MS0===4,MS=ENDLESS?3:MS0;
-function saveCfg(ms){const o={ms,side:S.side,lo:S.lo.join('.'),nf:S.nf,ne:S.ne,rm:S.rm,kt:S.target,q:Q.hi?1:0,a:S.auto?1:0};try{localStorage.setItem('fl25',JSON.stringify(o))}catch(_){}if(typeof NET!=='undefined'&&NET.room)o.room=NET.room;try{history.replaceState(null,'','#'+new URLSearchParams(o).toString())}catch(_){try{location.hash=new URLSearchParams(o).toString()}catch(__){}}}
+function saveCfg(ms){const o={ms,side:S.side,lo:S.lo.join('.'),nf:S.nf,ne:S.ne,rm:S.rm,kt:S.target,q:Q.hi?1:0,a:S.auto?1:0,cm:S.cm?1:0};try{localStorage.setItem('fl25',JSON.stringify(o))}catch(_){}if(typeof NET!=='undefined'&&NET.room)o.room=NET.room;try{history.replaceState(null,'','#'+new URLSearchParams(o).toString())}catch(_){try{location.hash=new URLSearchParams(o).toString()}catch(__){}}}
 const S={lo:[0,1,4,9],tugT:0,rm:'kills',paused:false,lockT:0,lastSec:-1,rtype:'inf',nf:5,ne:5,side:'us',wi:0,slot:0,auto:true,mode:'menu',score:{us:0,de:0},kills:0,deaths:0,target:30};
-if(CFG.side==='us'||CFG.side==='de')S.side=CFG.side;if(CFG.lo){const a=String(CFG.lo).split('.').map(v=>+v).filter((v,i,A)=>Number.isInteger(v)&&v>=0&&v<=9&&A.indexOf(v)===i).slice(0,4);if(a.length)S.lo=a}if(CFG.nf)S.nf=clamp(+CFG.nf|0,1,10);if(CFG.ne)S.ne=clamp(+CFG.ne|0,1,10);if(CFG.rm==='tug'||CFG.rm==='kills')S.rm=CFG.rm;if(CFG.kt)S.target=clamp(+CFG.kt|0,1,999);
+if(CFG.side==='us'||CFG.side==='de')S.side=CFG.side;if(CFG.lo){const a=String(CFG.lo).split('.').map(v=>+v).filter((v,i,A)=>Number.isInteger(v)&&v>=0&&v<=9&&A.indexOf(v)===i).slice(0,4);if(a.length)S.lo=a}if(CFG.nf)S.nf=clamp(+CFG.nf|0,1,10);if(CFG.ne)S.ne=clamp(+CFG.ne|0,1,10);if(CFG.rm==='tug'||CFG.rm==='kills')S.rm=CFG.rm;if(CFG.kt)S.target=clamp(+CFG.kt|0,1,999);S.cm=String(CFG.cm)==='1';S.cmA=false;
 const BZ=[0,135,300,462][MS];const BASE={us:{x:0,z:BZ,yaw:0},de:{x:0,z:-BZ,yaw:Math.PI}};
 const VN={us:{mbt:'M1A2 Abrams',aa:'M-SHORAD (Stryker)',heli:'AH-64E Apache',car:'JLTV Munitionsfahrzeug',spg:'M109A7 Paladin',how:'M777 Haubitze'},de:{mbt:'Leopard 2A7',aa:'Skyranger 30 (Boxer)',heli:'Tiger UHT',car:'Caracal Munitionsfahrzeug',spg:'Panzerhaubitze 2000',how:'FH 155-1 Haubitze'}};
 const VD={mbt:'Kampfpanzer',aa:'Flugabwehr',heli:'Kampfhubschrauber',car:'Munition für das Team',spg:'Artillerie · Koordinaten',how:'Geschütz · Abzugsleine'};
@@ -756,11 +786,11 @@ function nameTag(b,text,col){if(b.tag)b.g.remove(b.tag);const c=document.createE
   const t=new THREE.CanvasTexture(c);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,sizeAttenuation:false}));sp.scale.set(.2,.044,1);sp.position.y=2.45;sp.renderOrder=5;b.g.add(sp);b.tag=sp;b.name=text}
 function botNames(){const n={us:0,de:0};for(const b of bots){if(b.remote)continue;nameTag(b,NAMES[b.team][n[b.team]++%10],b.team===S.side?'#9fd0ff':'#ff9a8a')}}
 let tagT=0;function updateTags(dt){tagT-=dt;if(tagT>0)return;tagT=.15;const aimO=P.aim&&P.aim.obj;
-  for(const b of bots){if(!b.tag)continue;const d=Math.hypot(b.x-P.x,b.z-P.z),fr=b.team===S.side;b.tag.visible=!b.dead&&!b._dp&&(fr?d<90:(aimO===b&&d<140)||(b.remote&&d<25))}}
+  for(const b of bots){if(!b.tag)continue;const d=Math.hypot(b.x-P.x,b.z-P.z),fr=b.team===S.side;b.tag.visible=!b.dead&&!b._dp&&(S.view==='cmd'?fr&&SEL.has(b)&&SEL.size<=2:fr?d<90:(aimO===b&&d<140)||(b.remote&&d<25))}}
 function initBots(){
   for(const b of bots)scene.remove(b.g);bots.length=0;for(const p of NET.peers.values())p.av=null;
   if(NET.guest&&NET.bt){for(const team of NET.bt){const s2=makeSoldier(team);const b={team,...s2};bots.push(b);spawnBot(b);b.nx=undefined}botNames();return}
-  let teams=[];const nF=S.nf-1,nE=S.ne;for(let i=0;i<nF+nE;i++)teams.push(i<nF?S.side:enemyOf(S.side));
+  let teams=[];const nF=S.cmA?S.nf:S.nf-1,nE=S.ne;for(let i=0;i<nF+nE;i++)teams.push(i<nF?S.side:enemyOf(S.side));
   if(NET.host){const hum={us:0,de:0};for(const p of NET.peers.values())hum[p.side]++;for(const tm of['us','de'])for(let k=0;k<hum[tm];k++){const j=teams.indexOf(tm);if(j>=0)teams.splice(j,1)}}
   for(const team of teams){const s2=makeSoldier(team);const b={team,...s2};bots.push(b);spawnBot(b)}
   botNames();
@@ -787,9 +817,10 @@ function hurtBot(b,dmg,byPlayer,head){
 }
 function updateBot(b,dt){
   if(b.remote||NET.guest){netBot(b,dt);return}
+  if(b.poss)return;
   if(b.dead){b.deadT-=dt;if(b.deadT<=0){b.g.rotation.x=0;b.mk.visible=true;spawnBot(b)}return}
   b.think-=dt;
-  if(b.think<=0){b.think=.35+Math.random()*.3;b.target=findTarget(b)}
+  if(b.think<=0){b.think=.35+Math.random()*.3;const at=cmdAttackTarget(b);if(at){const p=at.pos();b.target=Math.hypot(p.x-b.x,p.z-b.z)<70&&los(b.x,b.y+1.5,b.z,p.x,p.y+1.2,p.z)?at:null}else b.target=findTarget(b)}
   let tg=b.target,mvx=0,mvz=0,spd=3.6,shooting=false;
   if(tg&&!tg.alive()){tg=b.target=null}
   if(tg){
@@ -797,8 +828,10 @@ function updateBot(b,dt){
     const want=Math.atan2(-dx,-dz);b.yaw+=angDiff(b.yaw,want)*Math.min(1,dt*8);
     b.strafeT-=dt;if(b.strafeT<=0){b.strafeT=rnd(.8,2.2);b.strafe=-b.strafe}
     const [fx,fz]=fwd(b.yaw);
+    const mo=b.cmo&&b.cmo.k==='mv'?b.cmo:null,md=mo?Math.hypot(mo.x-b.x,mo.z-b.z):0;
+    if(mo&&md>2){mvx=(mo.x-b.x)/md;mvz=(mo.z-b.z)/md}else if(mo){}else{
     if(dist>32){mvx=fx*.7;mvz=fz*.7}else if(dist<10){mvx=-fx*.6;mvz=-fz*.6}
-    mvx+=-fz*b.strafe*.55;mvz+=fx*b.strafe*.55;
+    mvx+=-fz*b.strafe*.55;mvz+=fx*b.strafe*.55}
     b.cool-=dt;b.gcd-=dt;
     if(b.gcd<=0&&dist>14&&dist<40&&tg.kind!=='tank'&&Math.random()<dt*.4){b.gcd=rnd(14,24);botThrow(b,tp)}
     if(b.cool<=0){
@@ -810,6 +843,10 @@ function updateBot(b,dt){
       const dp=Math.hypot(tp.x-P.x,tp.z-P.z);snd(.12,.12*clamp(1-dp/90,0,1),1500,1+Math.random()*.3);
       if(hit)tg.hurt(tg.kind==='tank'?2:(tg.kind==='player'?9:20),b.team);
     }
+  }else if(b.cmo){
+    const o=b.cmo,p=o.k==='at'?o.w.pos():o,dx=p.x-b.x,dz=p.z-b.z,L=Math.hypot(dx,dz)||1;
+    if(o.k==='at'||L>1.5){b.yaw+=angDiff(b.yaw,Math.atan2(-dx,-dz))*Math.min(1,dt*5);mvx=dx/L;mvz=dz/L}
+    if(o.k==='mv'&&L<=1.5)b.stuck=0;
   }else{
     if(!b.wp||Math.hypot(b.wp.x-b.x,b.wp.z-b.z)<5)b.wp=(b.wp&&b.wp.flag&&b.wp.flag.owner!==b.team)?{x:b.wp.flag.x+rnd(-8,8),z:b.wp.flag.z+rnd(-8,8),flag:b.wp.flag}:pickWp(b);
     const dx=b.wp.x-b.x,dz=b.wp.z-b.z,L=Math.hypot(dx,dz)||1;
@@ -825,7 +862,7 @@ function updateBot(b,dt){
     separate(b);
   }
   b.stuck+=dt;
-  if(b.stuck>1.5){if(Math.hypot(b.x-b.lx,b.z-b.lz)<.8){b.wp=pickWp(b);b.strafe=-b.strafe}b.lx=b.x;b.lz=b.z;b.stuck=0}
+  if(b.stuck>1.5){if(Math.hypot(b.x-b.lx,b.z-b.lz)<.8&&!b.cmo){b.wp=pickWp(b);b.strafe=-b.strafe}b.lx=b.x;b.lz=b.z;b.stuck=0}
   b.y=heightAt(b.x,b.z);
   b._mv=L>.01;b.g.position.set(b.x,b.y,b.z);b.g.rotation.y=b.yaw;
   const sw=L>.01?Math.sin(b.walk)*.7:0;b.legs[0].rotation.x=sw;b.legs[1].rotation.x=-sw;
@@ -903,7 +940,7 @@ function resetTank(t){t.vx=t.vy=t.vz=0;t.rk=t.vt==='car'?8:38;t.req=null;t.msl=0
 function initTanks(){
   for(const t of tanks)scene.remove(t.g);tanks.length=0;
   for(const team of['us','de'])for(const [vt,s] of[['mbt',0],['mbt',1],['aa',2],['heli',3],['car',4],['spg',5],['how',6]]){
-    const t=makeTank(team,s,vt);t.aiDefault=vt==='car'?false:(team!==S.side&&!(NET.host&&[...NET.peers.values()].some(p=>p.side===team)))||s===1;resetTank(t);if(vt==='car')t.rk=8;
+    const t=makeTank(team,s,vt);t.aiDefault=vt==='car'?false:(S.cmA&&team===S.side)||(team!==S.side&&!(NET.host&&[...NET.peers.values()].some(p=>p.side===team)))||s===1;resetTank(t);if(vt==='car')t.rk=8;
   }
 }
 function placeTank(t){
@@ -975,6 +1012,7 @@ function updateTankAI(t,dt){
     const air=o=>o.vt==='heli'&&o.y-heightAt(o.x,o.z)>4;
     if(P.team!==t.team){if(P.tank&&!P.dead){if(!air(P.tank))test(tankTarget(P.tank))}else test(playerTarget)}
     for(const o of tanks)if(o.team!==t.team&&!o.dead&&o.driver!=='player'&&!air(o))test(tankTarget(o));
+    const at=cmdAttackTarget(t);if(at){const p=at.pos();best=Math.hypot(p.x-t.x,p.z-t.z)<130&&los(t.x,t.y+2.8,t.z,p.x,p.y+1.4,p.z)?at:null}
     t.target=best;
   }
   let steerTo=null,throttle=0;
@@ -983,7 +1021,9 @@ function updateTankAI(t,dt){
     const want=Math.atan2(-dx,-dz);
     t.tyaw+=clamp(angDiff(t.tyaw,want),-dt*.9,dt*.9);
     const hd=Math.hypot(p.y+1.4-(t.y+2.9),dist);t.pitch=clamp(Math.atan2(p.y+1.4-(t.y+2.9),dist)+.5*SHELLG*(dist/230)*(dist/230)/dist*1.0,-.15,.35);
-    if(dist>60){steerTo=want;throttle=.6}else if(dist<30){throttle=-.4}
+    const mo=t.cmo&&t.cmo.k==='mv'?t.cmo:null;
+    if(mo){const md=Math.hypot(mo.x-t.x,mo.z-t.z);if(md>6){steerTo=Math.atan2(-(mo.x-t.x),-(mo.z-t.z));throttle=.6}}
+    else if(dist>60){steerTo=want;throttle=.6}else if(dist<30){throttle=-.4}
     t.cool-=dt;
     if(t.cool<=0&&Math.abs(angDiff(t.tyaw,want))<.05){const m=muzzle(t);fireTank(t,m.dx,m.dy,m.dz,false)}
     t.mgCool-=dt;
@@ -996,6 +1036,7 @@ function updateTankAI(t,dt){
     }
   }else{
     t.cool-=dt;
+    if(t.cmo){const o=t.cmo,p=o.k==='at'?o.w.pos():o,md=Math.hypot(p.x-t.x,p.z-t.z);t.wp={x:p.x,z:p.z};if(o.k==='mv'&&md<6){t.wp=null;t.sp*=.9;t.stuck=0;t.tyaw+=clamp(angDiff(t.tyaw,t.yaw),-dt*.6,dt*.6);if(Math.abs(t.sp)>.05)driveTank(t,0,dt);else resolveTank(t);return}}
     if(!t.wp||Math.hypot(t.wp.x-t.x,t.wp.z-t.z)<12){const en=BASE[enemyOf(t.team)];t.wp=Math.random()<.5?{x:rnd(-50,50),z:en.z*.5+rnd(-30,30)}:{x:rnd(-60,60),z:rnd(-BZ*.55,BZ*.55)};if(FLAGS.length&&Math.random()<.6){const fs=FLAGS.filter(f=>f.owner!==t.team);if(fs.length){const f=fs[(Math.random()*fs.length)|0];t.wp={x:f.x+rnd(-20,20),z:f.z+rnd(-20,20)}}}}
     const dx=t.wp.x-t.x,dz=t.wp.z-t.z;steerTo=Math.atan2(-dx,-dz);throttle=.7;
     t.tyaw+=clamp(angDiff(t.tyaw,t.yaw),-dt*.6,dt*.6);t.pitch*=.95;
@@ -1425,7 +1466,7 @@ function killPlayer(text){
   if(P.mdep)toggleMortar();P.tz=false;P.mcam=null;
   if(P.tank){const t=P.tank;t.driver=null;t.ai=false;P.tank=null}
   addScore(enemyOf(P.team));
-  $('msg').textContent='';if(S.mode!=='play')return;showResp(text);
+  $('msg').textContent='';if(S.mode!=='play')return;if(S.cmA){possDied();return}showResp(text);
 }
 function freeTank(vt){let best=null,bd=1e9;for(const t of tanks){if(t.team!==P.team||t.dead||t.driver||t.ai||(vt&&t.vt!==vt))continue;const d=Math.hypot(t.x-BASE[P.team].x,t.z-BASE[P.team].z);if(d<bd&&d<70){bd=d;best=t}}return best}
 function respawnPlayer(type){
@@ -1600,7 +1641,7 @@ function nearTank(){
   return best;
 }
 function toggleTank(){
-  if(P.dead)return;if(P.drone){endDrone('Drohne gelandet');return}
+  if(P.dead)return;if(S.cmA&&S.poss&&S.poss.kind==='tank'&&P.tank){enterCmd();return}if(P.drone){endDrone('Drohne gelandet');return}
   if(P.tank){
     const t=P.tank,rx=Math.cos(t.yaw),rz=-Math.sin(t.yaw);
     if(t.vt==='heli'&&t.y-heightAt(t.x,t.z)>2.5){$('msg').textContent='Erst landen';setTimeout(()=>{if($('msg').textContent==='Erst landen')$('msg').textContent=''},1200);return}
@@ -1638,7 +1679,7 @@ lz.addEventListener('pointermove',e=>{
 const lend=e=>{if(e.pointerId!==lid)return;lid=null;if(e.pointerType==='mouse'){if(e.button===2){if(curW().type!=='sn')P.ads=false;inp.mg=false}else inp.fire=false}};
 lz.addEventListener('pointerup',lend);lz.addEventListener('pointercancel',lend);
 let wheelT=0;
-addEventListener('wheel',e=>{if(S.mode!=='play'||performance.now()-wheelT<180)return;wheelT=performance.now();if(P.ads&&(curW().type==='sn'||curW().type==='mt')&&!P.tank)P.zl=clamp(P.zl+(e.deltaY<0?1:-1),1,3);else swapWeapon()},{passive:true});
+addEventListener('wheel',e=>{if(S.mode!=='play'||S.view==='cmd'||performance.now()-wheelT<180)return;wheelT=performance.now();if(P.ads&&(curW().type==='sn'||curW().type==='mt')&&!P.tank)P.zl=clamp(P.zl+(e.deltaY<0?1:-1),1,3);else swapWeapon()},{passive:true});
 function hold(id,on,off){const el=$(id);
   el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);el.classList.add('on');on();e.preventDefault()});
   const up=e=>{el.classList.remove('on');off&&off()};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
@@ -1651,6 +1692,8 @@ document.querySelectorAll('#qual .chip[data-a]').forEach(b=>b.onclick=()=>{S.aut
 const keys={};
 addEventListener('keydown',e=>{
   if(S.mode!=='play')return;if(e.target&&e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(keys[k])return;keys[k]=true;
+  if(S.cmA&&S.view==='cmd'){cmdKey(k);if(k===' '||k.startsWith('arrow')||k==='tab')e.preventDefault();return}
+  if(S.cmA&&k==='tab'){e.preventDefault();enterCmd();return}if(S.cmA&&k==='n'){possessNext();return}
   if(k==='r')startReload();if(k==='e')toggleTank();if(k==='z')toggleAds();if(k==='q')swapWeapon();
   if(k==='1')setSlot(0);if(k==='2')setSlot(1);if(k==='3')setSlot(2);if(k==='4')setSlot(3);if(k==='c')toggleCrouch();if(k==='g')playerThrow();if(k==='t')toggleAutoBtn();if(k==='m'){$('map').classList.contains('hide')?openMap('tgt'):closeMap()}if(k==='x'){P.drone?endDrone('Drohne gelandet'):startDrone()}if(k==='b')startTrench();if(k==='v')openMap('att');if(k==='h')takeAmmo();if(k==='escape')closeMap();
   if(k===' '||k.startsWith('arrow')||k==='tab')e.preventDefault();
@@ -1881,6 +1924,7 @@ function netVeh(t,dt){
 function startGame(asGuest){
   if(NET.room&&NET.guest&&asGuest!==true){netSend({t:'req',to:'host'});return}
   initAudio();
+  S.cmA=!!S.cm&&!NET.room;S.poss=null;SEL.clear();S.view='direct';leaveCmdUI();document.body.classList.toggle('cm',S.cmA);
   P.team=S.side;S.t=0;S.tugT=0;S.score=S.rm==='tug'?{us:50,de:50}:{us:0,de:0};S.kills=0;S.deaths=0;S.mode='play';S.paused=false;S.lastSec=-1;S.lockT=8;
   for(const f of FLAGS){f.owner=null;f.prog=0}S.rsp=null;endDrone();P.build=null;setCoord(null,null,true);if(ordMark){scene.remove(ordMark);ordMark=null}closeMap();$('tools').classList.add('hide');missiles.length=0;saveCfg(MS0);
   initBots();initTanks();shells.length=0;if(NET.guest)for(const t of tanks){t.ai=false;t.driver=null}
@@ -1889,10 +1933,11 @@ function startGame(asGuest){
   $('menu').classList.add('hide');$('over').classList.add('hide');$('hud').classList.remove('hide');$('ctl').classList.remove('hide');
   updateScore();feed(S.side==='us'?'Einsatz: Verteidige Basis Süd':'Einsatz: Verteidige Basis Nord');if(NET.room){netHello();feed('Mehrspieler: Raum '+NET.room)}
   $('msg').textContent='';
+  if(S.cmA){for(const b of bots)b.cmo=null;CC.yaw=BASE[S.side].yaw;CC.x=BASE[S.side].x;CC.z=BASE[S.side].z+(S.side==='us'?-30:30);CC.h=95;enterCmd(true);feed('Kommandant: Einheit antippen, dann Ziel antippen · „Übernehmen“ springt hinein')}
 }
 function endGame(winner){
   if(NET.host)netSend({t:'end',w:winner});NET.ingame=false;
-  S.mode='over';const win=winner===S.side;S.paused=false;
+  S.mode='over';const win=winner===S.side;S.paused=false;if(S.cmA){S.poss=null;leaveCmdUI()}
   $('resp').classList.add('hide');$('quit').classList.add('hide');
   $('overt').textContent=!winner?'UNENTSCHIEDEN':win?'SIEG':'NIEDERLAGE';$('overt').style.color=!winner?'#e0c060':win?'#79c55a':'#ff5a4a';
   $('overs').textContent=`Stand ${S.score.us} : ${S.score.de} · Deine Abschüsse: ${S.kills} · Tode: ${S.deaths}`;
@@ -1903,7 +1948,7 @@ $('go').onclick=()=>startGame();
 function openQuit(){if(S.mode!=='play')return;S.paused=!NET.ws;inp.fire=false;inp.mg=false;inp.sx=inp.sy=0;if(document.exitPointerLock)try{document.exitPointerLock()}catch(_){}$('quit').classList.remove('hide')}
 $('bquit').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();openQuit()});
 $('qno').onclick=()=>{S.paused=false;$('quit').classList.add('hide')};
-$('qyes').onclick=()=>{if(NET.host)netSend({t:'abort'});NET.ingame=false;S.paused=false;S.mode='menu';setTimeout(()=>{netHello();mpUI()},50);for(const k of['quit','resp','over'])$(k).classList.add('hide');$('hud').classList.add('hide');$('ctl').classList.add('hide');$('menu').classList.remove('hide');try{window.close()}catch(_){}};
+$('qyes').onclick=()=>{if(S.cmA){S.poss=null;leaveCmdUI()}if(NET.host)netSend({t:'abort'});NET.ingame=false;S.paused=false;S.mode='menu';setTimeout(()=>{netHello();mpUI()},50);for(const k of['quit','resp','over'])$(k).classList.add('hide');$('hud').classList.add('hide');$('ctl').classList.add('hide');$('menu').classList.remove('hide');try{window.close()}catch(_){}};
 $('again').onclick=()=>{S.mode='menu';setTimeout(()=>{netHello();mpUI()},50);$('ctl').classList.add('hide');$('over').classList.add('hide');$('hud').classList.add('hide');$('menu').classList.remove('hide')};
 
 /* ================= Update ================= */
@@ -2038,6 +2083,174 @@ function updateHud(dt){
   if(!$('map').classList.contains('hide')){mapT-=dt;if(mapT<=0){mapT=.4;drawMap()}}
   if(ordMark&&ordMark.until<S.t){scene.remove(ordMark);ordMark=null}
 }
+/* ================= Kommandant: Kommandoansicht, Befehle, Übernehmen ================= */
+// Ein Zustand: S.view ist 'cmd' (Vogelperspektive) oder 'direct' (Ego). Nur enterCmd/possess wechseln ihn.
+S.view='direct';S.poss=null;const SEL=new Set();
+const CC={x:0,z:0,h:95,yaw:0,pitch:.95};
+const cmdui=$('cmdui'),cmdlay=$('cmdlay'),cbox=$('cbox');
+const _v3=new THREE.Vector3(),_ray=new THREE.Raycaster(),_ndc=new THREE.Vector2();
+const TW={t:0,dur:.55,p:new THREE.Vector3(),q:new THREE.Quaternion()};
+function twStart(){TW.t=TW.dur;TW.p.copy(camera.position);TW.q.copy(camera.quaternion)}
+function twApply(dt){if(TW.t<=0)return;TW.t=Math.max(0,TW.t-dt);const k=sm(0,1,1-TW.t/TW.dur);camera.position.lerpVectors(TW.p,camera.position.clone(),k);const q=camera.quaternion.clone();camera.quaternion.copy(TW.q).slerp(q,k)}
+function isVeh(u){return u&&u.kind==='tank'}
+function unitAlive(u){return u&&!u.dead}
+function ownUnits(){const L=[];for(const b of bots)if(b.team===S.side&&!b.dead&&!b.remote)L.push(b);for(const t of tanks)if(t.team===S.side&&!t.dead&&!String(t.driver||'').startsWith('r:')&&t.driver!=='player')L.push(t);return L}
+function unitName(u){return isVeh(u)?VN[u.team][u.vt]:(u.name||'Soldat')}
+function canOrder(u){return !isVeh(u)||u.vt==='mbt'}
+function setCmdCfg(){const s=S.cm&&!NET.room;document.querySelectorAll('#gmode .chip').forEach(b=>b.classList.toggle('sel',(b.dataset.g==='cm')===s))}
+document.querySelectorAll('#gmode .chip').forEach(b=>b.onclick=()=>{S.cm=b.dataset.g==='cm';if(S.cm&&NET.room)flashMsg('Kommandant gibt es nur ohne Mehrspieler-Raum');setCmdCfg()});
+setCmdCfg();
+/* --- Wechsel der Ansicht --- */
+function enterCmd(silent){
+  if(!S.cmA)return;
+  if(S.view==='direct'&&!silent)twStart();
+  releasePoss();
+  S.view='cmd';P.dead=true;P.tank=null;P.ads=false;P.tz=false;P.mcam=null;inp.fire=false;inp.mg=false;inp.sx=inp.sy=0;
+  if(document.exitPointerLock)try{document.exitPointerLock()}catch(_){}
+  document.body.classList.add('cmdv');cmdui.classList.remove('hide');$('tools').classList.add('hide');closeMap();$('resp').classList.add('hide');
+  camera.far=2400;camera.updateProjectionMatrix();gun.visible=false;mlight.intensity=0;
+  cmdSync();
+}
+function leaveCmdUI(){document.body.classList.remove('cmdv');cmdui.classList.add('hide');camera.far=700;camera.updateProjectionMatrix();scene.fog.near=110;scene.fog.far=450}
+// gibt die übernommene Einheit an ihre KI zurück
+function releasePoss(){
+  const ps=S.poss;S.poss=null;if(!ps)return;
+  endDrone();P.build=null;if(P.mdep)toggleMortar();mortarMesh.visible=false;
+  if(ps.kind==='bot'){const b=ps.u;
+    if(P.tank){const t=P.tank,rx=Math.cos(t.yaw),rz=-Math.sin(t.yaw);t.driver=null;t.ai=t.aiDefault;P.tank=null;P.x=t.x+rx*3.6;P.z=t.z+rz*3.6}
+    b.x=P.x;b.z=P.z;b.y=heightAt(b.x,b.z);b.yaw=P.yaw;b.hp=Math.max(1,P.hp);b.dead=false;b.poss=false;b.g.visible=true;b.g.rotation.set(0,b.yaw,0);b.mk.visible=true;b.target=null;b.wp=null;b.cmo=null;
+  }else{const t=ps.u;if(!t.dead){t.driver=null;t.ai=t.aiDefault;t.cmo=null}P.tank=null}
+}
+function possess(u){
+  if(!S.cmA||!unitAlive(u)||u.team!==S.side)return;
+  twStart();const fromCmd=S.view==='cmd';releasePoss();
+  S.view='direct';leaveCmdUI();
+  P.dead=false;P.rt=0;P.ads=false;P.tz=false;P.mcam=null;P.crouch=false;P.cr=0;P.vy=0;P.rel=0;P.cool=0;P.lastHit=0;P.pitch=0;
+  if(isVeh(u)){initSlots();buildGun(curW());const t=u;if(t.vt==='heli')t.tyaw=t.yaw;t.driver='player';t.ai=false;t.cmo=null;P.tank=t;P.x=t.x;P.z=t.z;P.y=t.y;P.yaw=t.tyaw;P.hp=100;S.poss={kind:'tank',u:t};feed('Du steuerst: '+VN[t.team][t.vt])}
+  else{const b=u;initSlots();buildGun(curW());P.tank=null;P.x=b.x;P.z=b.z;P.y=b.y;P.yaw=b.yaw;P.hp=b.hp;b.poss=true;b.dead=true;b.g.visible=false;b.cmo=null;SEL.delete(b);S.poss={kind:'bot',u:b};feed('Du steuerst: '+unitName(b))}
+  S.lockT=fromCmd?6:0;$('msg').textContent='';
+}
+function toggleCmd(){if(!S.cmA||S.mode!=='play')return;if(S.view==='cmd'){const u=[...SEL].find(unitAlive);if(u)possess(u)}else enterCmd()}
+// direkt in die nächste eigene Einheit springen (ohne Umweg über die Kommandoansicht)
+function possessNext(){
+  if(!S.cmA)return;const cur=S.poss&&S.poss.u,veh=isVeh(cur);let L=ownUnits().filter(u=>u!==cur&&isVeh(u)===veh);if(!L.length)L=ownUnits().filter(u=>u!==cur);if(!L.length){flashMsg('Keine weitere Einheit verfügbar');return}
+  L.sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z));possess(L[0]);
+}
+// übernommene Einheit gefallen: zurück in die Kommandoansicht
+function possDied(){
+  const ps=S.poss;S.poss=null;P.tank=null;
+  if(ps&&ps.kind==='bot'){const b=ps.u;b.poss=false;b.dead=true;b.deadT=6+Math.random()*3;b.x=P.x;b.z=P.z;b.y=heightAt(b.x,b.z);b.g.visible=true;b.g.rotation.set(-Math.PI/2,P.yaw,0);b.g.position.set(b.x,b.y+.15,b.z);b.mk.visible=false}
+  CC.x=P.x;CC.z=P.z;feed(ps&&ps.kind==='tank'?'Fahrzeug verloren – zurück im Kommando':'Einheit gefallen – zurück im Kommando');
+  setTimeout(()=>{if(S.mode==='play'&&S.cmA&&S.view==='direct'&&P.dead)enterCmd()},900);
+}
+/* --- Befehle --- */
+function wrapFor(u){return isVeh(u)?tankTarget(u):(bots.wrap.get(u)||(bots.wrap.set(u,wrapBot(u)),bots.wrap.get(u)))}
+function orderMove(x,z){
+  const L=[...SEL].filter(u=>unitAlive(u)&&canOrder(u));if(!L.length){if(SEL.size)flashMsg('Diese Fahrzeuge kannst du nur übernehmen');return}
+  const inf=L.filter(u=>!isVeh(u)),veh=L.filter(isVeh),yaw=CC.yaw,[fx,fz]=fwd(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
+  const place=(arr,sp,back)=>{const n=arr.length,cols=Math.ceil(Math.sqrt(n));
+    // Plätze nach Querlage sortiert vergeben, damit sich Wege möglichst nicht kreuzen
+    const slots=[];for(let i=0;i<n;i++){const r=Math.floor(i/cols),c=i%cols,w=Math.min(cols,n-r*cols);slots.push({x:x+rx*(c-(w-1)/2)*sp-fx*(r*sp+back),z:z+rz*(c-(w-1)/2)*sp-fz*(r*sp+back)})}
+    const side=o=>(o.x-x)*rx+(o.z-z)*rz;arr.slice().sort((a,b)=>side(a)-side(b)).forEach((u,i)=>{const s=slots.slice().sort((a,b)=>side(a)-side(b))[i];u.cmo={k:'mv',x:s.x,z:s.z};u.wp=null;u.target=null})};
+  place(inf,3.2,0);place(veh,10,inf.length?Math.ceil(inf.length/Math.ceil(Math.sqrt(inf.length)))*3.2+6:0);
+  cmdMark(x,z,0x7dff6a);snd(.05,.08,1200,1.4);
+}
+function orderAttack(e){
+  const L=[...SEL].filter(u=>unitAlive(u)&&canOrder(u));if(!L.length)return;
+  const w=wrapFor(e);for(const u of L){u.cmo={k:'at',w,e};u.target=null;u.wp=null}
+  cmdMark(e.x,e.z,0xff4a3a);snd(.05,.08,900,1.2);feed('Angriff auf '+unitName(e));
+}
+// Ziel eines Angriffsbefehls (null = keiner oder Ziel tot → Befehl endet, KI wählt selbst)
+function cmdAttackTarget(u){const o=u.cmo;if(!o||o.k!=='at')return null;if(!o.w.alive()){u.cmo=null;return null}return o.w}
+/* --- Kamera der Kommandoansicht --- */
+function cmdBounds(){const bx2=ENDLESS?520:HALF-10,bz=ENDLESS?560:HALFZ-10;CC.x=clamp(CC.x,-bx2,bx2);CC.z=clamp(CC.z,-bz,bz);CC.h=clamp(CC.h,35,ENDLESS?320:Math.max(160,HALFZ*.75))}
+function cmdCam(dt){
+  const kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),kz=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
+  if(kx||kz){const [fx,fz]=fwd(CC.yaw),rx=Math.cos(CC.yaw),rz=-Math.sin(CC.yaw),sp=CC.h*1.1*dt;CC.x+=(rx*kx+fx*kz)*sp;CC.z+=(rz*kx+fz*kz)*sp}
+  if(keys.q)CC.h*=1+dt*1.2;if(keys.e)CC.h*=1-dt*1.2;
+  cmdBounds();
+  const g=Math.max(0,heightAt(CC.x,CC.z)),[fx,fz]=fwd(CC.yaw),d=CC.h/Math.tan(CC.pitch);
+  camera.position.set(CC.x-fx*d,g+CC.h,CC.z-fz*d);camera.rotation.set(-CC.pitch,CC.yaw,0);
+  const fov=60*fs;if(Math.abs(camera.fov-fov)>.1){camera.fov=fov;camera.updateProjectionMatrix()}
+  scene.fog.near=CC.h*1.3+80;scene.fog.far=CC.h*3+520;
+  P.x=CC.x;P.z=CC.z;P.y=g;P.yaw=CC.yaw;
+}
+function groundAt(cx,cy){
+  const r=cmdlay.getBoundingClientRect();_ndc.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);_ray.setFromCamera(_ndc,camera);
+  const o=_ray.ray.origin,d=_ray.ray.direction;let a=0,b=0;for(let t=2;t<3000;t+=3){const y=o.y+d.y*t;if(y<heightAt(o.x+d.x*t,o.z+d.z*t)){b=t;break}a=t}if(!b)return null;
+  for(let i=0;i<14;i++){const m=(a+b)/2,y=o.y+d.y*m;if(y<heightAt(o.x+d.x*m,o.z+d.z*m))b=m;else a=m}return{x:o.x+d.x*b,z:o.z+d.z*b}
+}
+function scr(u){_v3.set(u.x,(u.y||0)+(isVeh(u)?1.8:1),u.z).project(camera);const r=cmdlay.getBoundingClientRect();return{x:r.left+(_v3.x+1)/2*r.width,y:r.top+(1-_v3.y)/2*r.height,ok:_v3.z<1}}
+function spotted(u){return bots.some(f=>f.team===S.side&&!f.dead&&Math.hypot(f.x-u.x,f.z-u.z)<75)||tanks.some(f=>f.team===S.side&&!f.dead&&Math.hypot(f.x-u.x,f.z-u.z)<110)||(S.poss&&Math.hypot(P.x-u.x,P.z-u.z)<90)}
+function pickUnit(cx,cy,own){let best=null,bd=1e9;
+  const test=u=>{const s=scr(u);if(!s.ok)return;const d=Math.hypot(s.x-cx,s.y-cy),lim=isVeh(u)?46:30;if(d<lim&&d<bd){bd=d;best=u}};
+  if(own){for(const u of ownUnits())test(u)}else{for(const b of bots)if(b.team!==S.side&&!b.dead&&spotted(b))test(b);for(const t of tanks)if(t.team!==S.side&&!t.dead&&spotted(t))test(t)}return best}
+/* --- Auswahl --- */
+function selSet(list,add){if(!add)SEL.clear();for(const u of list)SEL.add(u);cmdSync()}
+function selType(u){const vis=ownUnits().filter(o=>{const s=scr(o),r=cmdlay.getBoundingClientRect();return s.ok&&s.x>=r.left&&s.x<=r.right&&s.y>=r.top&&s.y<=r.bottom});selSet(vis.filter(o=>isVeh(o)===isVeh(u)&&(!isVeh(u)||o.vt===u.vt)))}
+function selBox(x0,y0,x1,y1){const a=Math.min(x0,x1),b=Math.max(x0,x1),c=Math.min(y0,y1),d=Math.max(y0,y1);selSet(ownUnits().filter(u=>{const s=scr(u);return s.ok&&s.x>=a&&s.x<=b&&s.y>=c&&s.y<=d}))}
+function cmdTap(cx,cy,order,dbl){
+  const own=pickUnit(cx,cy,true);
+  if(own&&!order){if(dbl)selType(own);else selSet([own]);return}
+  const en=pickUnit(cx,cy,false);
+  if(en&&SEL.size){orderAttack(en);return}
+  if(!SEL.size){if(own)selSet([own]);return}
+  const g=groundAt(cx,cy);if(g)orderMove(g.x,g.z);
+}
+/* Eingabe: Tippen = wählen/Befehl, Ziehen = schwenken (oder Rahmen), zwei Finger = Zoom; PC: Linksklick wählen, Linksziehen Rahmen, Rechtsklick Befehl */
+const ptr=new Map();let pinch0=0,h0=0,boxMode=false,lastTap={t:0,x:0,y:0},drag=null;
+cmdlay.addEventListener('pointerdown',e=>{e.preventDefault();cmdlay.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,b:e.button,mouse:e.pointerType==='mouse'});
+  if(ptr.size===2){const [a,b]=[...ptr.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);h0=CC.h;drag=null;cbox.classList.add('hide')}
+  else if(ptr.size===1)drag={id:e.pointerId,moved:false,box:(boxMode&&!(e.pointerType==='mouse'))||(e.pointerType==='mouse'&&e.button===0),pan:e.pointerType==='mouse'&&(e.button===1||e.button===2)}});
+cmdlay.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(ptr.size>=2){const [a,b]=[...ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0>0){CC.h=h0*pinch0/Math.max(20,d);cmdBounds()}return}
+  if(!drag||drag.id!==e.pointerId)return;if(Math.hypot(e.clientX-p.sx,e.clientY-p.sy)>9)drag.moved=true;if(!drag.moved)return;
+  if(drag.box){const a=Math.min(p.sx,e.clientX),b=Math.min(p.sy,e.clientY);cbox.style.left=a+'px';cbox.style.top=b+'px';cbox.style.width=Math.abs(e.clientX-p.sx)+'px';cbox.style.height=Math.abs(e.clientY-p.sy)+'px';cbox.classList.remove('hide');return}
+  const k=CC.h*1.6/Math.max(300,cmdlay.clientHeight),[fx,fz]=fwd(CC.yaw),rx=Math.cos(CC.yaw),rz=-Math.sin(CC.yaw);CC.x-=(rx*dx-fx*dy*1.4)*k;CC.z-=(rz*dx-fz*dy*1.4)*k;cmdBounds()});
+const cmdUp=e=>{const p=ptr.get(e.pointerId);ptr.delete(e.pointerId);if(ptr.size<2)pinch0=0;if(!p||!drag||drag.id!==e.pointerId){if(!ptr.size)drag=null;return}
+  const d=drag;drag=null;cbox.classList.add('hide');if(e.type==='pointercancel')return;
+  if(d.box&&d.moved){selBox(p.sx,p.sy,e.clientX,e.clientY);return}
+  if(d.moved)return;
+  const now=performance.now(),dbl=now-lastTap.t<330&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<30;lastTap={t:now,x:e.clientX,y:e.clientY};
+  if(p.mouse)cmdTap(e.clientX,e.clientY,p.b===2,dbl);else cmdTap(e.clientX,e.clientY,false,dbl)};
+cmdlay.addEventListener('pointerup',cmdUp);cmdlay.addEventListener('pointercancel',cmdUp);
+function cbtn(id,fn){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fn()})}
+cbtn('callu',()=>selSet(ownUnits()));cbtn('cinf',()=>selSet(ownUnits().filter(u=>!isVeh(u))));cbtn('cveh',()=>selSet(ownUnits().filter(u=>isVeh(u)&&u.vt==='mbt')));
+cbtn('cboxb',()=>{boxMode=!boxMode;cmdSync()});cbtn('cnone',()=>selSet([]));cbtn('cquit',openQuit);
+cbtn('bposs',()=>{const u=[...SEL].find(unitAlive);if(u)possess(u);else flashMsg('Erst eine eigene Einheit antippen')});
+cbtn('czin',()=>{CC.h*=.75;cmdBounds()});cbtn('czout',()=>{CC.h*=1.33;cmdBounds()});
+cbtn('chome',()=>{CC.x=BASE[S.side].x;CC.z=BASE[S.side].z+(S.side==='us'?-25:25)});
+hold('bcmd',()=>enterCmd());hold('bnext',possessNext);
+function cmdKey(k){
+  if(k==='enter'||k==='tab'){const u=[...SEL].find(unitAlive);if(u)possess(u);return}
+  if(k==='escape'){selSet([]);return}
+  if(k==='h'){CC.x=BASE[S.side].x;CC.z=BASE[S.side].z}
+}
+addEventListener('wheel',e=>{if(S.mode==='play'&&S.view==='cmd'){CC.h*=e.deltaY>0?1.12:.89;cmdBounds()}},{passive:true});
+/* --- Anzeige: Auswahlringe, Zielkreise, Infozeile --- */
+const ringG=new THREE.RingGeometry(.82,1,28).rotateX(-Math.PI/2);
+const rings=[];function ring(i,col){let r=rings[i];if(!r){r=new THREE.Mesh(ringG,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.9,depthTest:false,fog:false}));r.renderOrder=8;scene.add(r);rings[i]=r}r.material.color.setHex(col);r.visible=true;return r}
+let cmk=null;function cmdMark(x,z,col){if(!cmk){cmk=new THREE.Mesh(new THREE.RingGeometry(.5,1,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:col,transparent:true,depthTest:false,fog:false}));cmk.renderOrder=9;scene.add(cmk)}cmk.material.color.setHex(col);cmk.position.set(x,heightAt(x,z)+.3,z);cmk.t=1;cmk.visible=true}
+function cmdVisuals(dt){
+  let n=0;const show=S.view==='cmd';
+  if(show){for(const u of SEL){if(!unitAlive(u)){SEL.delete(u);continue}const r=ring(n++,0x7dff6a),s=isVeh(u)?Math.max(u.vt==='heli'?6:4.8,CC.h*.055):Math.max(1.2,CC.h*.02);r.scale.setScalar(s);r.position.set(u.x,(isVeh(u)&&u.vt==='heli'?u.y:heightAt(u.x,u.z))+.25,u.z);
+      const o=u.cmo;if(o&&o.k==='at'&&o.w.alive()){const e=o.e,r2=ring(n++,0xff3a2a);r2.scale.setScalar(isVeh(e)?Math.max(5.2,CC.h*.06):Math.max(1.5,CC.h*.024));r2.position.set(e.x,heightAt(e.x,e.z)+.3,e.z)}}}
+  for(let i=n;i<rings.length;i++)rings[i].visible=false;
+  if(cmk&&cmk.visible){cmk.t-=dt;cmk.scale.setScalar((2+(1-cmk.t)*3)*(1+CC.h/300));cmk.material.opacity=Math.max(0,cmk.t);if(cmk.t<=0||!show)cmk.visible=false}
+}
+let csT=0;function cmdSync(){csT=0}
+function cmdHud(dt){
+  csT-=dt;if(csT>0)return;csT=.25;
+  const L=[...SEL].filter(unitAlive),inf=L.filter(u=>!isVeh(u)),veh=L.filter(isVeh),all=ownUnits(),ai=all.filter(u=>!isVeh(u)).length,av=all.length-ai;
+  let t='';if(!L.length)t=PC?'Klick = wählen · Ziehen = Rahmen · Doppelklick = gleicher Typ · Rechtsklick = Befehl · WASD/Mausrad = Kamera · Enter = übernehmen':'Einheit antippen · doppelt = alle dieses Typs · dann Boden = marschieren, Feind = angreifen · wischen = Kamera, zwei Finger = Zoom';
+  else if(L.length===1){const u=L[0];t=unitName(u)+' · '+Math.round(isVeh(u)?u.hp/u.max*100:u.hp)+' %'+(u.cmo?(u.cmo.k==='at'?' · greift an':' · marschiert'):' · handelt selbst')+(canOrder(u)?'':' · nur übernehmen')}
+  else t=L.length+' gewählt: '+inf.length+' Soldaten'+(veh.length?', '+veh.length+' Fahrzeuge':'');
+  $('csel').textContent=t;$('cstat').textContent='Truppe: '+ai+' Soldaten · '+av+' Fahrzeuge';
+  $('cboxb').classList.toggle('act',boxMode);$('bposs').classList.toggle('dis',!L.length);
+  mmT-=.25;if(mmT<=0){mmT=.12;drawMini()}
+  if(!$('map').classList.contains('hide'))drawMap();
+}
+
 let last=performance.now(),orbit=0;
 function frame(now){
   requestAnimationFrame(frame);
@@ -2055,13 +2268,14 @@ function frame(now){
   }else{mark.visible=false;updateChunks(dt)}
   if(S.mode==='play'&&(!S.paused||NET.ws)){
     if(S.paused){inp.sx=inp.sy=0;inp.fire=false}
-    updatePlayer(dt);
+    if(S.view!=='cmd')updatePlayer(dt);
     for(const b of bots)updateBot(b,dt);
     for(const t of tanks)updateTank(t,dt);
     updateShells(dt);updateGrens(dt);updateMissiles(dt);updateFlags(dt);netTick(dt);
     {const big=P.mdep&&!P.ads?Math.max(1,P.mdist/60):1;for(const b of bots)b.mk.scale.setScalar(big);for(const t of tanks)if(t.mk)t.mk.scale.setScalar(big)}
     updateTags(dt);updateChunks(dt);
-    updateCam(dt);updateHud(dt);
+    if(S.view==='cmd'){cmdCam(dt);cmdHud(dt)}else{updateCam(dt);updateHud(dt)}
+    twApply(dt);cmdVisuals(dt);
   }else{
     orbit+=dt*.06;
     camera.position.set(Math.cos(orbit)*120,60+Math.sin(orbit*2)*10,Math.sin(orbit)*120);
@@ -2079,7 +2293,7 @@ function initBotsPreview(){}
 applyQuality();
 requestAnimationFrame(frame);
 {let rc=null;try{rc=new URLSearchParams(location.hash.slice(1)).get('room')||CFG.room}catch(_){}if(rc&&/^[A-Z0-9]{5}$/.test(rc))setTimeout(()=>netConnect(rc),300);mpUI()}
-window.__dbg={NET,netMsg,inp,FLAGS,missiles,S,P,bots,tanks,TRN,shells,CH,issueOrder,buildTrench,startDrone,takeAmmo,setCoord,crdToXZ,crd,openMap,artyAim,mortarAim,resupply,startGame,heightAt,walls,hurtPlayer,endGame,grens,playerThrow,toggleCrouch,toggleMortar,setSlot,aimScan};
+window.__dbg={NET,netMsg,inp,FLAGS,missiles,S,P,bots,tanks,TRN,shells,CH,issueOrder,buildTrench,startDrone,takeAmmo,setCoord,crdToXZ,crd,openMap,artyAim,mortarAim,resupply,startGame,possess,enterCmd,possessNext,orderMove,orderAttack,SEL,CC,selSet,ownUnits,cmdTap,scr,heightAt,walls,hurtPlayer,endGame,grens,playerThrow,toggleCrouch,toggleMortar,setSlot,aimScan};
 })();
 </script>
 </body>
