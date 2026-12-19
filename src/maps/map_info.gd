@@ -15,6 +15,16 @@ extends Resource
 @export_range(0.0, 0.05) var fog_density: float = 0.006
 ## Farbe des Dunsts.
 @export var fog_color: Color = Color(0.62, 0.68, 0.74)
+## Sichtweiten-Dunst (Look klassischer Militär-Shooter): ab hier (m vor der Kamera) beginnt er …
+@export var haze_begin: float = 70.0
+## … und erreicht hier seine volle Stärke. In der Kommandoansicht wandern beide mit der Kamerahöhe nach hinten.
+@export var haze_end: float = 380.0
+## Größte Deckkraft des Dunsts in der Ferne (0 = aus, 1 = Horizont verschwindet ganz).
+@export_range(0.0, 1.0) var haze_max: float = 0.85
+## Farbstimmung: 0 = neutral, 1 = warm-staubig (Lichter gelblich, Schatten kühl).
+@export_range(0.0, 1.0) var warmth: float = 0.5
+## Farbsättigung des Bilds (unter 1 = entsättigt, gedeckte Militärfarben).
+@export_range(0.5, 1.5) var saturation: float = 0.85
 
 
 ## Größte Kantenlänge (m).

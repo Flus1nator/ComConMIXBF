@@ -19,9 +19,7 @@ var _note_left := 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_font_size_override("font_size", 20)
-	add_theme_color_override("font_outline_color", Color.BLACK)
-	add_theme_constant_override("outline_size", 6)
+	HudStyle.style_label(self, 18)
 	set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
 	grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

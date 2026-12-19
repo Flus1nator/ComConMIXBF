@@ -56,4 +56,4 @@ func test_team_color_applied() -> void:
 	var body := red.get_node("Body") as MeshInstance3D
 	var material := body.material_override as StandardMaterial3D
 	assert_not_null(material)
-	assert_eq(material.albedo_color, Teams.color_of(Teams.Team.RED))
+	assert_eq(material.albedo_color, Teams.model_tint(Teams.Team.RED))

@@ -6,6 +6,8 @@ extends ProceduralMap
 
 const SEA_X := 95.0
 const WATER_Y := -1.6
+## Höhe der Kaimauern an Kaikante und Mole (m), über der Stufenhöhe der Einheiten.
+const KERB_HEIGHT := 1.0
 const PLAZA := Rect2(-52, -20, 44, 40)
 const MARKET := Rect2(-140, -18, 40, 36)
 ## Abstand der Containerterminal-Punkte von der Mittellinie (z).
@@ -49,6 +51,14 @@ func _build_sea() -> void:
 	add_water("SeaOuterSouth", Rect2(SEA_X, 180, 150 - SEA_X, 520), WATER_Y, false, false, 3.0, 2.4, false)
 	add_block("QuayWallNorth", Vector3(SEA_X - 0.6, WATER_Y - 3.0, -93), Vector3(1.2, 3.4, 174), &"concrete")
 	add_block("QuayWallSouth", Vector3(SEA_X - 0.6, WATER_Y - 3.0, 93), Vector3(1.2, 3.4, 174), &"concrete")
+	# Kaikante und Mole fallen steil ins Becken ab. Niedrige Kaimauern (höher als eine Stufe) halten Einheiten
+	# oben, sonst rutschen sie im Gedränge den Hang hinab und stecken zwischen Hang und Wassersperre fest.
+	for side in [-1.0, 1.0]:
+		add_block("QuayRail%s" % ("N" if side < 0 else "S"), Vector3(SEA_X - 2.6, 0, side * 92.3),
+			Vector3(0.5, KERB_HEIGHT, 175.3), &"concrete")
+		add_block("MoleRail%s" % ("N" if side < 0 else "S"), Vector3(SEA_X + 18.5, 0, side * 4.9),
+			Vector3(42.7, KERB_HEIGHT, 0.5), &"concrete")
+	add_block("MoleRailEnd", Vector3(SEA_X + 39.6, 0, 0), Vector3(0.5, KERB_HEIGHT, 10.3), &"concrete")
 
 
 ## Häuserblöcke in einem Raster mit 9–12 m breiten Gassen, gespiegelt an z = 0.

@@ -88,10 +88,10 @@ func _apply_look(delta: float) -> void:
 	head.rotation.y = TankMath.turret_step(head.rotation.y, rotation.y, world_yaw, speed, delta)
 
 
-## Wanne und Turm in Teamfarbe.
+## Wanne und Turm im Tarnton des Teams.
 func _apply_team_color() -> void:
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Teams.color_of(team).lerp(Color(0.2, 0.22, 0.16), 0.2)
+	material.albedo_color = Teams.model_tint(team)
 	for path in ["Body", "Head/Turret", "Head/Barrel", "Head/Barrel2"]:
 		var mesh := get_node_or_null(path) as MeshInstance3D
 		if mesh != null:

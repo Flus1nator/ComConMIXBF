@@ -15,6 +15,9 @@ const VEHICLE_AGENT_RADIUS := 2.0
 ## Höchste Stufe, die die Wegfindung verbindet (m). Bewusst eine Zelle (0,25 m): durch die Rundung auf Zellen
 ## entspricht das echten Kanten bis etwa 0,5 m, die Einheiten mit `UnitData.step_height` noch übersteigen.
 const NAV_MAX_CLIMB := 0.25
+## Radius der Fußtruppen beim Backen des Navmeshs (m). Etwas größer als die Kapsel (0,5 m), damit Pfade
+## Kanten, Geländer und Hausecken mit Abstand umrunden und Soldaten nicht an Ecken hängen bleiben.
+const NAV_AGENT_RADIUS := 0.75
 ## Steilster Hang, den die Fahrzeug-Wegfindung nutzt (Grad). Flacher als für Soldaten, weil Fahrzeuge an
 ## steilen Hängen hängen bleiben oder abrutschen.
 const VEHICLE_MAX_SLOPE := 30.0
@@ -38,6 +41,7 @@ func _ready() -> void:
 	# darf nicht mit dem Start der nächsten kollidieren.
 	navigation_region.navigation_mesh = navigation_region.navigation_mesh.duplicate()
 	navigation_region.navigation_mesh.agent_max_climb = NAV_MAX_CLIMB
+	navigation_region.navigation_mesh.agent_radius = NAV_AGENT_RADIUS
 	_build_layout()
 	_style_start_zones()
 	_create_vehicle_navigation()

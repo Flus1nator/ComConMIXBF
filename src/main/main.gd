@@ -67,6 +67,8 @@ func _ready() -> void:
 	for node in get_tree().get_nodes_in_group("buildings"):
 		register_building(node as Building)
 	_result_label.visible = false
+	HudStyle.style_label(_mode_label, 14)
+	_mode_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_update_mode_label(ModeManager.mode)
 	_create_minimap()
 	var markers := AttackMarkers.new()
@@ -334,4 +336,4 @@ func _on_mode_changed(new_mode: int, _old_mode: int) -> void:
 
 func _update_mode_label(mode: int) -> void:
 	var hint := "LMT: auswählen · Doppelklick: ganzer Typ · Strg+Zahl: Gruppe · RMT: Befehl · F: übernehmen" if mode == ModeManager.Mode.COMMAND else "Linksklick: schießen · Rechtsklick: zielen · R: nachladen · E: ein-/aussteigen · V/C: nächste/vorige Einheit · Tab: Kommandoansicht"
-	_mode_label.text = "Modus: %s   (%s)" % [ModeManager.mode_name(mode), hint]
+	_mode_label.text = "%s\n%s" % [ModeManager.mode_name(mode).to_upper(), hint]

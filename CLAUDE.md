@@ -29,6 +29,7 @@ für Terminal-Ausgaben immer die `_console`-Variante verwenden).
 | Rauchtest Hauptszene | `godot --headless --path . -s res://tests/smoke/smoke_main_scene.gd` |
 | GUT-Tests | `godot --headless --path . -s res://addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json` |
 | Fahrtest aller Karten | `godot --headless --fixed-fps 60 --path . res://tools/nav_audit/nav_audit.tscn` |
+| Marschtest für Trupps | `godot --headless --fixed-fps 60 --path . res://tools/group_audit/group_audit.tscn` |
 | Standbilder (Forward+, z. B. mit lavapipe + xvfb-run) | `godot --path . --resolution 1280x720 res://tools/shots/shots.tscn -- /ziel` |
 | Alles zusammen | `GODOT=/pfad/zu/godot tools/check.sh` |
 
@@ -109,7 +110,9 @@ einer Sache liegen nebeneinander.
    Ziel in Sichtweite (`pick_next_target`). Lebensbalken und roter Zielkreis sind reine Darstellung
    (`StatusMarkers` an Unit/Building). Gesteuert werden sie von Auswahl, `AttackMarkers` und HUD, nie von der Spiellogik.
 12. **Karten.** Jede Karte erbt von `GameMap` und hat eine `MapInfo` (`src/data/maps/*.tres`, Liste in
-   `MapCatalog`). Grenzen, Zoom, Licht, Nebel und Minikarte kommen aus der Karte, nie aus festen Zahlen.
+   `MapCatalog`). Grenzen, Zoom, Licht, Nebel, Sichtweiten-Dunst, Farbstimmung und Minikarte kommen aus der Karte,
+   nie aus festen Zahlen. Die Bildstimmung (Battlefield-2-artig, nicht nachgebaut) steht in docs/ART_DIRECTION.md;
+   der Dunst rückt mit der Kamerahöhe nach hinten, damit über dem Schlachtfeld kein Schleier liegt.
    `MatchSetup` tauscht den Knoten „Map“ in main.tscn vor dem Start gegen die gewählte Karte. Neue Karten bauen
    ihren Inhalt in `_build_layout()` mit den Helfern von `ProceduralMap`; alles Blockierende liegt unter „Navigation“.
    Navmeshes werden nur beim Kartenstart synchron gebacken; im Spiel `GameMap.rebake_navigation()` (Hintergrund).
@@ -117,7 +120,12 @@ einer Sache liegen nebeneinander.
    nur Hänge bis `GameMap.VEHICLE_MAX_SLOPE`. Bodeneinheiten steigen per `Unit.move_with_step()` über Kanten bis
    `UnitData.step_height`. Erhöhte Flächen (Brücken, Rampen) bekommen Auffahrten und seitliche Geländer
    (`ProceduralMap.add_bridge`/`add_ramp`), damit niemand seitlich hinaufsteigt oder abstürzt. Nach Kartenänderungen
-   muss `tools/nav_audit` grün sein (läuft in der CI).
+   muss `tools/nav_audit` grün sein (läuft in der CI). Fußtruppen-Navmeshes werden mit `GameMap.NAV_AGENT_RADIUS`
+   (0,75 m, größer als die Kapsel) gebacken, damit Pfade Kanten mit Abstand umrunden.
+   **Gruppen:** `CommandOrders.order_move` verteilt Formationsplätze ohne kreuzende Wege (`FormationMath`), stellt
+   Fahrzeuge hinter die Fußtruppen und gibt allen eine gemeinsame `MoveGroup` (Tempo der langsamsten Einheit).
+   Der `AIController` weicht Nachbarn aus (`GroupSteering`), nicht aber an Pfadecken; im Gedränge kurz vor dem Ziel gilt
+   eine Einheit als angekommen. `tools/group_audit` prüft das (läuft in der CI).
 14. **Auswahl.** Doppelklick = alle sichtbaren eigenen Einheiten desselben Typs, Gruppen (`ControlGroups`) über
    Strg/Shift + Zahl. Gebäude sehen nach `BuildingData.visual_style` aus (`BuildingVisuals`), Teamfarbe nur als Akzent.
 15. **Keine Netzwerkannahmen jetzt, aber keine Sackgassen.** Spielzustand ändert sich nur in der
@@ -153,6 +161,8 @@ einer Sache liegen nebeneinander.
 
 - **Ein Arbeitspaket (AP) = ein Branch = ein Pull Request.** Die APs stehen in `docs/ROADMAP.md`.
   Ausnahme Phase 4: ein Pull Request pro Block (Robins Entscheidung).
+- **Optik:** Anzeigen nutzen `HudStyle`; Einheitenmodelle tragen Tarnfarben (`Teams.model_tint`), Signalfarben
+  (`Teams.color_of`) nur für Markierungen, Minikarte und Akzente.
 - **Assets:** Jede Datei unter `assets/` braucht eine Zeile in `assets/CREDITS.md` (Test `test_assets.gd`).
   Größenbudget statt Git LFS. Grafikqualität kommt aus `GraphicsSettings`, nie fest im Code.
 - Vor dem Start: AP und Abnahmekriterien lesen; bei Unklarheit die wahrscheinlichste Auslegung

@@ -290,7 +290,7 @@ func _apply_team_color() -> void:
 	if body == null:
 		return
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Teams.color_of(team)
+	material.albedo_color = Teams.model_tint(team)
 	body.material_override = material
 
 
@@ -353,7 +353,7 @@ func _apply_model() -> void:
 			mesh.visible = false
 	model_aabb = ModelFitter.attach(self, model, data.model_length, data.model_yaw_degrees, data.model_fit_height)
 	model_transform = model.transform
-	ModelFitter.apply_team_overlay(model, Teams.color_of(team))
+	ModelFitter.apply_team_overlay(model, Teams.model_tint(team), 0.3)
 	if data.model_turret_split > 0.0:
 		_split_turret(model)
 	if not data.is_vehicle and not data.is_structure:

@@ -38,3 +38,7 @@ jobs:
       # Panzer, Artillerie und Soldaten fahren auf jeder Karte zu allen Punkten (Kanten, Brücken, Abstürze).
       - name: Fahrtest aller Karten
         run: ~/godot/godot --headless --fixed-fps 60 --path . res://tools/nav_audit/nav_audit.tscn
+
+      # Gemischter Trupp marschiert auf jeder Karte zu allen Punkten (Formation, Gedränge, Ausweichen).
+      - name: Marschtest für Trupps
+        run: ~/godot/godot --headless --fixed-fps 60 --path . res://tools/group_audit/group_audit.tscn

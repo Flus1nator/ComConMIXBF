@@ -87,7 +87,7 @@ func _apply_look(delta: float) -> void:
 func _apply_team_color() -> void:
 	var team_color := Teams.color_of(team)
 	var metal := MapMaterials.get_material(&"painted_metal").duplicate() as StandardMaterial3D
-	metal.albedo_color = metal.albedo_color.lerp(team_color, 0.3)
+	metal.albedo_color = metal.albedo_color.lerp(Teams.model_tint(team), 0.3)
 	for path in ["Head/Gun", "Head/Shield", "Head/Barrel"]:
 		var mesh := get_node_or_null(path) as MeshInstance3D
 		if mesh != null:

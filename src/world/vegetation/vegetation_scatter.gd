@@ -130,16 +130,16 @@ func _make_instance(mesh: Mesh, color: Color, wind: float, transforms: Array[Tra
 func _parts() -> Array[Dictionary]:
 	match kind:
 		Kind.BUSH:
-			return [{"mesh": VegetationMeshes.bush(), "color": Color(0.16, 0.26, 0.08), "wind": 0.04}]
+			return [{"mesh": VegetationMeshes.bush(), "color": Color(0.19, 0.25, 0.11), "wind": 0.04}]
 		Kind.CONIFER:
 			return [
 				{"mesh": VegetationMeshes.trunk(3.0, 0.22), "color": Color(0.24, 0.17, 0.11), "wind": 0.0},
-				{"mesh": VegetationMeshes.conifer_crown(), "color": Color(0.07, 0.17, 0.08), "wind": 0.03},
+				{"mesh": VegetationMeshes.conifer_crown(), "color": Color(0.09, 0.15, 0.08), "wind": 0.03},
 			]
 		Kind.BROADLEAF:
 			return [
 				{"mesh": VegetationMeshes.trunk(3.6, 0.28), "color": Color(0.28, 0.21, 0.14), "wind": 0.0},
-				{"mesh": VegetationMeshes.broadleaf_crown(), "color": Color(0.17, 0.30, 0.09), "wind": 0.05},
+				{"mesh": VegetationMeshes.broadleaf_crown(), "color": Color(0.20, 0.27, 0.11), "wind": 0.05},
 			]
 		_:
-			return [{"mesh": VegetationMeshes.grass_tuft(), "color": Color(0.24, 0.36, 0.11), "wind": 0.12}]
+			return [{"mesh": VegetationMeshes.grass_tuft(), "color": Color(0.29, 0.33, 0.15), "wind": 0.12}]

@@ -13,7 +13,7 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label = Label.new()
-	_label.add_theme_font_size_override("font_size", 20)
+	HudStyle.style_label(_label, 18)
 	_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 24)
 	_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	add_child(_label)

@@ -30,7 +30,7 @@ func _attach_rotor_model() -> void:
 	_rotor.position = Vector3(model_transform.origin.x, _rotor.position.y, model_transform.origin.z)
 	_rotor.add_child(rotor_model)
 	rotor_model.transform = _rotor.transform.affine_inverse() * model_transform
-	ModelFitter.apply_team_overlay(rotor_model, Teams.color_of(team), 0.2)
+	ModelFitter.apply_team_overlay(rotor_model, Teams.model_tint(team), 0.2)
 
 
 func _physics_process(delta: float) -> void:
@@ -67,7 +67,7 @@ func _animate(delta: float, altitude: float) -> void:
 
 func _apply_team_color() -> void:
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Teams.color_of(team).lerp(Color(0.18, 0.2, 0.18), 0.2)
+	material.albedo_color = Teams.model_tint(team)
 	for path in ["Body", "Body/Tail", "Body/Cockpit"]:
 		var mesh := get_node_or_null(path) as MeshInstance3D
 		if mesh != null:

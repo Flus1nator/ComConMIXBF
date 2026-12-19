@@ -5,6 +5,8 @@ extends GameMap
 ## Halbe Kantenlänge und Höhe des Hügelplateaus in der Mitte.
 const PLATEAU_HALF := 15.0
 const PLATEAU_HEIGHT := 4.0
+## So viel kürzer (m) sind die Rampengeländer am Fuß der Rampe.
+const RAIL_FOOT_GAP := 1.5
 
 
 ## Bodenhöhe: das Plateau in der Mitte, sonst flach.
@@ -25,8 +27,10 @@ func _build_layout() -> void:
 		var shape := ramp.get_node("Collision") as CollisionShape3D
 		var size := (shape.shape as BoxShape3D).size
 		for side in [-1.0, 1.0]:
-			var rail_position := Vector3(side * (size.x * 0.5 - 0.25), size.y * 0.5 + 0.45, 0.0)
-			var rail_size := Vector3(0.5, 0.9, size.z)
+			# Am Rampenfuß (lokal +z) endet das Geländer etwas früher: Dort liegt die Fahrbahn fast auf dem Boden,
+			# und ein bis in den Boden reichendes, schräges Geländerende hielt Soldaten an der Ecke fest.
+			var rail_position := Vector3(side * (size.x * 0.5 - 0.25), size.y * 0.5 + 0.45, -RAIL_FOOT_GAP * 0.5)
+			var rail_size := Vector3(0.5, 0.9, size.z - RAIL_FOOT_GAP)
 			var rail_mesh := MeshInstance3D.new()
 			rail_mesh.name = "Rail%s" % ("L" if side < 0 else "R")
 			var box := BoxMesh.new()

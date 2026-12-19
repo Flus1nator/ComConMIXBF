@@ -19,7 +19,7 @@ func _ready() -> void:
 	scope.name = "ScopeOverlay"
 	add_child(scope)
 	_ammo = Label.new()
-	_ammo.add_theme_font_size_override("font_size", 22)
+	HudStyle.style_label(_ammo, 22)
 	_ammo.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 24)
 	_ammo.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_ammo.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -30,7 +30,7 @@ func _ready() -> void:
 	health_box.custom_minimum_size = Vector2(220, 0)
 	add_child(health_box)
 	_health = Label.new()
-	_health.add_theme_font_size_override("font_size", 22)
+	HudStyle.style_label(_health, 22, false)
 	health_box.add_child(_health)
 	_health_bar = ProgressBar.new()
 	_health_bar.show_percentage = false
