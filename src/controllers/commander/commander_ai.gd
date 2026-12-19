@@ -99,7 +99,8 @@ func think() -> void:
 			_build(action["building"])
 		elif action["type"] == "train":
 			producers[int(action["producer"])].order_unit(action["unit"])
-	wave = wave.filter(func(u: Unit) -> bool: return is_instance_valid(u) and u.is_alive())
+	# filter() liefert ein untypisiertes Array; assign() übernimmt es in das typisierte Array[Unit].
+	wave.assign(wave.filter(func(u: Variant) -> bool: return is_instance_valid(u) and (u as Unit).is_alive()))
 	if _defend_base(units, buildings):
 		return
 	_send_to_supply_points(units)
