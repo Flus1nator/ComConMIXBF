@@ -5,7 +5,7 @@ extends ProceduralMap
 ## Punktsymmetrisch (x, z) → (-x, -z).
 
 const SADDLE_HEIGHT := 12.0
-const PLATEAU_HEIGHT := 20.0
+const PLATEAU_HEIGHT := 15.0
 const GORGE_X := 55.0
 
 
@@ -13,8 +13,8 @@ func _build_layout() -> void:
 	setup_navigation()
 	var features: Array = [
 		{"rect": Rect2(-130, -25, 260, 50), "height": SADDLE_HEIGHT, "mode": "add", "blend": 75.0},
-		{"rect": Rect2(-118, -22, 38, 44), "height": PLATEAU_HEIGHT, "blend": 32.0},
-		{"rect": Rect2(80, -22, 38, 44), "height": PLATEAU_HEIGHT, "blend": 32.0},
+		{"rect": Rect2(-118, -22, 38, 44), "height": PLATEAU_HEIGHT, "blend": 42.0},
+		{"rect": Rect2(80, -22, 38, 44), "height": PLATEAU_HEIGHT, "blend": 42.0},
 		# Schluchtwände flach genug für Fahrzeuge (mit dem Sattelhang unter 30°), sonst bleiben sie am Schluchtende hängen.
 		{"rect": Rect2(-GORGE_X - 5, -80, 10, 160), "height": -6.0, "mode": "add", "blend": 26.0},
 		{"rect": Rect2(GORGE_X - 5, -80, 10, 160), "height": -6.0, "mode": "add", "blend": 26.0},
